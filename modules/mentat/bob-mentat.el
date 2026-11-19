@@ -228,7 +228,7 @@ the login under the Keychain account that the bridge reads."
   (mentat-agents-auto-show nil)
   (mentat-show-injected-reminders nil)
   (mentat-tool-default-display-state 'summary)
-  (mentat-streaming-tool-display-state 'expanded)
+  (mentat-streaming-tool-display-state 'live-tail)
   (mentat-voice-transcript 'minimal)
   (mentat-voice-name 'cove)
   (mentat-pi-directory (expand-file-name "~/.pi/agent"))
