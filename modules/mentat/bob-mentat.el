@@ -194,6 +194,14 @@ the login under the Keychain account that the bridge reads."
      mentat-diagnostic-delete-session-captures)
     ("X" "Delete all saved" mentat-diagnostic-delete-all-captures)]])
 
+(defconst bob/mentat-deferred-tools
+  '("hindsight_remember" "hindsight_reflect"
+    "session_create" "session_reload"
+    "session_change_directory" "session_close"
+    "session_kill" "voice_stop"
+    "subagent" "subagent_progress")
+  "Rarely used tools that codemode finds on demand instead of declaring.")
+
 (defconst bob/mentat-profile-tools
   '("emacs_read"
     "emacs_read_buffer"
@@ -296,12 +304,7 @@ the login under the Keychain account that the bridge reads."
       :subagents (explorer pr-reviewer reviewer worker ci-watcher ui-manual-qa)
       :tools ,bob/mentat-profile-tools
       :disabled-tools ("grep" "find" "ls")
-      ;; Rarely used and cheap to miss; codemode finds them on demand.
-      :deferred-tools ("hindsight_remember" "hindsight_reflect"
-                       "session_create" "session_reload"
-                       "session_change_directory" "session_close"
-                       "session_kill" "voice_stop"
-                       "subagent" "subagent_progress"))
+      :deferred-tools ,bob/mentat-deferred-tools)
      ("Gist Orchestrator"
       :directory "~/.pi/agent-gist-orchestrator"
       :environment (("MENTAT_LEDGER_ACTIVE" . "true")
@@ -362,7 +365,8 @@ the login under the Keychain account that the bridge reads."
               "session_kill"
               "codemode"
               "voice_stop")
-      :disabled-tools ("grep" "find" "ls"))))
+      :disabled-tools ("grep" "find" "ls")
+      :deferred-tools ,bob/mentat-deferred-tools)))
 
   (mentat-enabled-models
    '("azure/gpt-6.2-sol"
