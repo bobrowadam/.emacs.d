@@ -143,6 +143,18 @@ sets it."
   (mentat-run-extension-command
    (string-trim (format "/mentat-voice diagnose %s" (or seconds "")))))
 
+(defvar bob/mentat-work-claude-directory nil
+  "Claude config directory for Work, or nil for the default login.")
+
+(defun bob/mentat-select-work-claude-account (account)
+  "Select the Claude login for new or reloaded Work sessions."
+  (interactive
+   (list (completing-read "Work Claude account: " '("First" "Second") nil t)))
+  (setq bob/mentat-work-claude-directory
+        (when (equal account "Second")
+          (expand-file-name "~/.claude-work-2")))
+  (message "Claude account %s selected for new or reloaded Work sessions" account))
+
 (defun bob/mentat-claude-bridge-login ()
   "Sign in to Claude for Claude Bridge in a chosen Mentat profile.
 Use the profile's environment and set USER explicitly, so Claude stores
@@ -268,7 +280,8 @@ the login under the Keychain account that the bridge reads."
   (mentat-pi-profiles
    `(("Work"
       :directory "~/.pi/agent"
-      :environment (("MENTAT_LEDGER_ACTIVE" . "true")
+      :environment (("CLAUDE_CONFIG_DIR" . ,(lambda () bob/mentat-work-claude-directory))
+                    ("MENTAT_LEDGER_ACTIVE" . "true")
                     ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
                     ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
       :extensions (codex worktree-skills claude-bridge)
