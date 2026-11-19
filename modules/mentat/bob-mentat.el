@@ -287,7 +287,8 @@ the login under the Keychain account that the bridge reads."
       :deferred-tools ("hindsight_remember" "hindsight_reflect"
                        "session_create" "session_reload"
                        "session_change_directory" "session_close"
-                       "session_kill" "voice_stop"))
+                       "session_kill" "voice_stop"
+                       "subagent" "subagent_progress"))
      ("Gist Orchestrator"
       :directory "~/.pi/agent-gist-orchestrator"
       :environment (("MENTAT_LEDGER_ACTIVE" . "true")
