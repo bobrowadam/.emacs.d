@@ -283,7 +283,12 @@ the login under the Keychain account that the bridge reads."
                                 "claude-bridge/claude-opus-5-5")
       :subagents (explorer pr-reviewer reviewer worker ci-watcher ui-manual-qa)
       :tools ,bob/mentat-profile-tools
-      :disabled-tools ("grep" "find" "ls"))
+      :disabled-tools ("grep" "find" "ls")
+      ;; Rarely used and cheap to miss; codemode finds them on demand.
+      :deferred-tools ("hindsight_remember" "hindsight_reflect"
+                       "session_create" "session_send" "session_reload"
+                       "session_change_directory" "session_close"
+                       "session_kill" "voice_stop"))
      ("Gist Orchestrator"
       :directory "~/.pi/agent-gist-orchestrator"
       :environment (("MENTAT_LEDGER_ACTIVE" . "true")
