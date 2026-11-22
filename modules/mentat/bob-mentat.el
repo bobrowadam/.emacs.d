@@ -437,6 +437,8 @@ the login under the Keychain account that the bridge reads."
     (keymap-set mentat-buffer-mode-map "C-c C-o" #'mentat-open)
     (keymap-set mentat-buffer-mode-map "C-c C-l" #'mentat-session-list)
     (keymap-set mentat-buffer-mode-map "C-c C-j" #'mentat-jump))
+  (with-eval-after-load 'mentat-ui
+    (keymap-set mentat-session-list-mode-map "C-c C-o" #'mentat-open))
   (mentat-define-extension claude-bridge
     :source "npm:pi-claude-bridge@0.9.3")
   (mentat-define-extension web-search
