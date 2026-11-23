@@ -1726,6 +1726,75 @@ just org files in a directory + ripgrep.
     (advice-add 'magit-worktree-branch :around #'bob/remember-worktree-project-advice)
     (advice-add 'magit-worktree-delete :around #'bob/remove-project-roots-advice)
 
+    (defun bob/magit-worktree-delete-dwim ()
+      "Delete the selected worktrees, or the worktree at point.
+Confirm once, then clean each worktree in turn as `magit-worktree-delete'
+would, asking about existing origin branches."
+      (interactive)
+      (if-let* ((worktrees (magit-region-values 'worktree t)))
+          (let* ((all (magit-list-worktrees))
+                 (primary (caar all))
+                 (status (current-buffer))
+                 (dirty (seq-filter (lambda (worktree)
+                                      (let ((default-directory worktree))
+                                        (or (magit-anything-modified-p)
+                                            (magit-untracked-files))))
+                                    worktrees))
+                 (failures nil))
+            (dolist (worktree worktrees)
+              (cond ((file-equal-p worktree primary)
+                     (user-error "Cannot delete the primary worktree"))
+                    ((nth 5 (assoc worktree all))
+                     (user-error "Cannot delete locked %s" worktree))
+                    ((not (file-directory-p worktree))
+                     (user-error "Missing worktree %s; prune it instead" worktree))))
+            (magit-confirm (cond (dirty 'danger)
+                                 (magit-delete-by-moving-to-trash 'trash)
+                                 ('delete))
+              nil
+              (format "Delete %%d worktrees%s"
+                      (if dirty (format " (%d with uncommitted changes)" (length dirty)) ""))
+              nil worktrees)
+            (cl-labels
+                ((next (remaining)
+                   (if (null remaining)
+                       (progn
+                         (when (buffer-live-p status)
+                           (with-current-buffer status (magit-refresh)))
+                         (message "Cleaned %d of %d worktrees%s"
+                                  (- (length worktrees) (length failures))
+                                  (length worktrees)
+                                  (if failures
+                                      (format "; failed: %s" (string-join (nreverse failures) "; "))
+                                    "")))
+                     (let* ((worktree (car remaining))
+                            (fail (lambda (reason)
+                                    (push (format "%s: %s" (file-name-nondirectory
+                                                            (directory-file-name worktree))
+                                                  reason)
+                                          failures)
+                                    (next (cdr remaining)))))
+                       (condition-case err
+                           (bob/clean-worktree
+                            worktree
+                            (lambda (branch)
+                              (yes-or-no-p (format "Delete remote branch origin/%s? " branch)))
+                            (lambda (_result) (next (cdr remaining)))
+                            fail
+                            (lambda (directory)
+                              (let ((default-directory primary))
+                                (if magit-delete-by-moving-to-trash
+                                    (let ((delete-by-moving-to-trash t))
+                                      (delete-directory directory t t))
+                                  (magit-call-git "worktree" "remove" "--force" directory))
+                                (magit-call-git "worktree" "prune"))))
+                         (error (funcall fail (error-message-string err))))))))
+              (next worktrees)))
+        (call-interactively #'magit-worktree-delete)))
+
+    (keymap-set magit-worktree-section-map "<remap> <magit-delete-thing>"
+                #'bob/magit-worktree-delete-dwim)
+
     (defun bob/magit-read-worktree-directory (prompt branch)
       "Read worktree directory under the main repository's .worktrees directory."
       (let ((main-directory
