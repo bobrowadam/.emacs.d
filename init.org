@@ -1093,6 +1093,16 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
     (run-with-idle-timer 1 nil #'recentf-mode))
 #+end_src
 
+* PDF Tools
+#+begin_src elisp
+  (use-package pdf-loader
+    :ensure pdf-tools
+    :demand t
+    :config
+    ;; Let PDF Tools build epdfinfo, but not install system packages.
+    (pdf-loader-install nil t))
+#+end_src
+
 * Markdown
 ** markdown-mode
 #+begin_src elisp
