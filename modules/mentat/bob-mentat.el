@@ -454,7 +454,7 @@ the login under the Keychain account that the bridge reads."
     :tools (exa_search jina_reader))
   ;; Loaded from the worktree so Work keeps running the main checkout.
   (mentat-define-extension lisp-kernel
-    :source "/Users/bob/source/mentat/.worktrees/lisp-kernel/pi-extensions/src/mentat-lisp-kernel.ts"
+    :source "/Users/bob/source/mentat/pi-extensions/src/mentat-lisp-kernel.ts"
     :tools (lisp))
 
   (mentat-reset-subagent-definitions)
