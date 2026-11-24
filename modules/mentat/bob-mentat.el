@@ -366,6 +366,54 @@ the login under the Keychain account that the bridge reads."
               "codemode"
               "voice_stop")
       :disabled-tools ("grep" "find" "ls")
+      :deferred-tools ,bob/mentat-deferred-tools)
+     ("Lisp Kernel"
+      :directory "~/.pi/agent-lisp-kernel"
+      :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
+                    ("MENTAT_LEDGER_ACTIVE" . "false"))
+      :extensions (codex worktree-skills claude-bridge lisp-kernel)
+      :arguments ("--extension" "builtin:codemode")
+      :default-provider "openai-codex"
+      :default-model "gpt-6.2-sol"
+      :enabled-models ("openai-codex/gpt-6.1-terra"
+                       "openai-codex/gpt-6.2-sol"
+                       "openai-codex/gpt-6-astra"
+                       "claude-bridge/claude-opus-5-5")
+      :subagent-enabled-models ("openai-codex/gpt-6.2-sol"
+                                "openai-codex/gpt-6-luna"
+                                "claude-bridge/claude-opus-5-5")
+      :subagents (explorer pr-reviewer reviewer worker ci-watcher ui-manual-qa)
+      :tools ("read"
+              "edit"
+              "write"
+              "bash"
+              "grep"
+              "find"
+              "lisp"
+              "emacs_read_buffer"
+              "emacs_eval_elisp"
+              "emacs_eval_async"
+              "emacs_elisp_call"
+              "hindsight_recall"
+              "hindsight_remember"
+              "hindsight_reflect"
+              "subagent"
+              "subagent_progress"
+              "ledger_recall"
+              "ledger_search"
+              "ledger_retrieve"
+              "session_list"
+              "session_search"
+              "session_read"
+              "session_search_history"
+              "session_create"
+              "session_message"
+              "session_reload"
+              "session_change_directory"
+              "session_close"
+              "session_kill"
+              "codemode"
+              "voice_stop")
       :deferred-tools ,bob/mentat-deferred-tools)))
 
   (mentat-enabled-models
@@ -439,6 +487,10 @@ the login under the Keychain account that the bridge reads."
   (mentat-define-extension web-search
     :source "/Users/bob/.pi/agent/extensions/src/web-search/index.ts"
     :tools (exa_search jina_reader))
+  ;; Loaded from the worktree so Work keeps running the main checkout.
+  (mentat-define-extension lisp-kernel
+    :source "/Users/bob/source/mentat/.worktrees/lisp-kernel/pi-extensions/src/mentat-lisp-kernel.ts"
+    :tools (lisp))
 
   (mentat-reset-subagent-definitions)
 
