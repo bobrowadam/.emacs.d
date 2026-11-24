@@ -371,64 +371,15 @@ the login under the Keychain account that the bridge reads."
       :directory "~/.pi/agent-lisp-kernel"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
                     ("MENTAT_LEDGER_ACTIVE" . "false"))
+      :agent-features nil
       :extensions (codex worktree-skills claude-bridge lisp-kernel)
-      :arguments ("--extension" "builtin:codemode")
       :default-provider "openai-codex"
       :default-model "gpt-6.2-sol"
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6-astra"
                        "claude-bridge/claude-opus-5-5")
-      :subagent-enabled-models ("openai-codex/gpt-6.2-sol"
-                                "openai-codex/gpt-6-luna"
-                                "claude-bridge/claude-opus-5-5")
-      :subagents (explorer pr-reviewer reviewer worker ci-watcher ui-manual-qa)
-      :tools ("read"
-              "edit"
-              "write"
-              "bash"
-              "lisp"
-              "hindsight_recall"
-              "hindsight_remember"
-              "hindsight_reflect"
-              "subagent"
-              "subagent_progress"
-              "ledger_recall"
-              "ledger_search"
-              "ledger_retrieve"
-              "session_list"
-              "session_search"
-              "session_read"
-              "session_search_history"
-              "session_create"
-              "session_message"
-              "session_reload"
-              "session_change_directory"
-              "session_close"
-              "session_kill"
-              "codemode"
-              "voice_stop")
-      ;; Everything except Pi's file tools, lisp and codemode is
-      ;; reachable only from codemode.
-      :deferred-tools ("hindsight_recall"
-                       "hindsight_remember"
-                       "hindsight_reflect"
-                       "subagent"
-                       "subagent_progress"
-                       "ledger_recall"
-                       "ledger_search"
-                       "ledger_retrieve"
-                       "session_list"
-                       "session_search"
-                       "session_read"
-                       "session_search_history"
-                       "session_create"
-                       "session_message"
-                       "session_reload"
-                       "session_change_directory"
-                       "session_close"
-                       "session_kill"
-                       "voice_stop"))))
+      :tools ("read" "edit" "write" "bash" "lisp"))))
 
   (mentat-enabled-models
    '("azure/gpt-6.2-sol"
