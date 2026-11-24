@@ -2141,6 +2141,7 @@ A Magit extension that primes the magit cache in parallel before refresh, reduci
                       (lisp-interaction-mode . bob/paredit-mode-maybe)
                       (sema-mode . paredit-mode)
                       (lisp-mode . paredit-mode)
+                      (lisp-ts-mode . paredit-mode)
                       (lisp-data-mode . paredit-mode)
                       (clojure-ts-mode . paredit-mode)
                       (cider-repl-mode . paredit-mode))
@@ -2403,7 +2404,9 @@ M-TAB still opens Corfu with all candidates."
 ** common-lisp
 *** lisp-ts-mode
 #+begin_src emacs-lisp
-  (use-package lisp-ts-mode)
+  (use-package lisp-ts-mode
+    ;; lisp-ts-mode derives from prog-mode, so lisp-mode-hook never runs.
+    :hook (lisp-ts-mode . sly-editing-mode))
 #+end_src
 *** Sly
 #+begin_src elisp
@@ -3388,6 +3391,7 @@ Mode for better syntax highlighting in `emacs-lisp-mode`
             (js-mode         . js-ts-mode)
             (java-mode       . java-ts-mode)
             (js-json-mode    . json-ts-mode)
+            (lisp-mode       . lisp-ts-mode)
             (python-mode     . python-ts-mode)
             ;; (sh-mode         . bash-ts-mode)
             (rust-mode       . rust-ts-mode)))
