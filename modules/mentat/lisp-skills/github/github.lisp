@@ -1,5 +1,7 @@
 (defpackage #:github
   (:use #:cl)
+  (:import-from #:mentat-kernel #:run-command)
+  (:import-from #:mentat-http #:obj #:to-json)
   (:export #:submit-inline-review)
   (:documentation "GitHub workflows.
 
@@ -36,58 +38,13 @@ check the current official documentation before acting."))
 
 (in-package #:github)
 
-(defun json (value stream)
-  "Write VALUE as JSON: a string, an integer, or a list of plists or values."
-  (cond ((stringp value)
-         (write-char #\" stream)
-         (loop for char across value
-               do (case char
-                    (#\" (write-string "\\\"" stream))
-                    (#\\ (write-string "\\\\" stream))
-                    (t (if (< (char-code char) 32)
-                           (format stream "\\u~4,'0X" (char-code char))
-                           (write-char char stream)))))
-         (write-char #\" stream))
-        ((integerp value) (format stream "~D" value))
-        ((keywordp (first value))
-         (write-char #\{ stream)
-         (loop for (key item) on value by #'cddr
-               for first = t then nil
-               unless first do (write-char #\, stream)
-               do (json (string-downcase (substitute #\_ #\- (symbol-name key))) stream)
-                  (write-char #\: stream)
-                  (json item stream))
-         (write-char #\} stream))
-        (t
-         (write-char #\[ stream)
-         (loop for (item . rest) on value
-               do (json item stream)
-                  (when rest (write-char #\, stream)))
-         (write-char #\] stream))))
-
 (defun gh (input &rest arguments)
   "Run gh with ARGUMENTS and INPUT on stdin, and return its trimmed output.
 Signal an error with gh's message when it fails.  A cancelled call stops gh."
-  (let ((process (uiop:launch-program (cons "gh" arguments)
-                                      :input :stream :output :stream
-                                      :error-output :stream
-                                      :external-format :utf-8)))
-    (unwind-protect
-         (progn
-           (with-open-stream (stdin (uiop:process-info-input process))
-             (when input (write-string input stdin)))
-           (let ((output (uiop:slurp-stream-string (uiop:process-info-output process)))
-                 (errors (uiop:slurp-stream-string (uiop:process-info-error-output process))))
-             (unless (zerop (uiop:wait-process process))
-               (error "gh ~{~A~^ ~} failed: ~A" (subseq arguments 0 2)
-                      (string-trim '(#\Space #\Newline) (concatenate 'string errors output))))
-             (string-trim '(#\Space #\Newline) output)))
-      (when (uiop:process-alive-p process)
-        (uiop:terminate-process process))
-      (uiop:close-streams process))))
-
-(defun blankp (string)
-  (or (not (stringp string)) (string= (string-trim '(#\Space #\Tab #\Newline) string) "")))
+  (multiple-value-bind (output errors status) (run-command (cons "gh" arguments) :input input)
+    (unless (eql status 0)
+      (error "gh ~{~A~^ ~} failed: ~A" (subseq arguments 0 2) (str:trim (str:concat errors output))))
+    (str:trim output)))
 
 (defun check-arguments (repository pull-number reviewed-commit event comments body)
   (unless (and (stringp repository)
@@ -98,16 +55,16 @@ Signal an error with gh's message when it fails.  A cancelled call stops gh."
                (every (lambda (char) (digit-char-p char 16)) reviewed-commit)
                (member event '("APPROVE" "COMMENT" "REQUEST_CHANGES") :test #'equal))
     (error "Provide owner/repo, a positive PR number, the full commit SHA and a review event."))
-  (unless (or (and (equal event "APPROVE") (null body)) (not (blankp body)))
+  (unless (or (and (equal event "APPROVE") (null body)) (str:non-blank-string-p body))
     (error "Provide a nonblank review body for COMMENT and REQUEST_CHANGES."))
   (unless comments
     (error "Provide at least one inline comment, or use gh pr review to approve without one."))
   (mapcar (lambda (comment)
             (destructuring-bind (&key path line body (side "RIGHT")) comment
-              (unless (and (not (blankp path)) (integerp line) (plusp line)
-                           (not (blankp body)) (member side '("LEFT" "RIGHT") :test #'equal))
+              (unless (and (str:non-blank-string-p path) (integerp line) (plusp line)
+                           (str:non-blank-string-p body) (member side '("LEFT" "RIGHT") :test #'equal))
                 (error "Each comment needs :path, a positive :line, :body and an optional LEFT or RIGHT :side."))
-              (list :path path :line line :side side :body body)))
+              (obj "path" path "line" line "side" side "body" body)))
           comments))
 
 (defun submit-inline-review (repository pull-number reviewed-commit event comments
@@ -127,11 +84,9 @@ a list of (path url).  Never retry a failed or cancelled call."
     (unless (equal head reviewed-commit)
       (error "PR head changed: reviewed ~A, current ~A. Nothing was submitted."
              reviewed-commit head))
-    (let* ((payload (with-output-to-string (stream)
-                      (json (append (list :commit-id reviewed-commit :event event
-                                          :comments comments)
-                                    (and body (list :body body)))
-                            stream)))
+    (let* ((payload (to-json (apply #'obj "commit_id" reviewed-commit "event" event
+                                    "comments" (coerce comments 'vector)
+                                    (and body (list "body" body)))))
            (review (handler-case
                        (gh payload "api" (format nil "~A/reviews" endpoint)
                            "--method" "POST" "--input" "-"

@@ -298,8 +298,7 @@ Return the number of matches."
   (auth-secret :host *exa-host*))
 
 (defun clip (text limit)
-  (let ((text (cl-ppcre:regex-replace-all "\\s+" (or text "") " ")))
-    (if (> (length text) limit) (concatenate 'string (subseq text 0 limit) "…") text)))
+  (str:shorten limit (str:collapse-whitespaces (or text "")) :ellipsis "…"))
 
 (defun search (query &key (n 5) (type "auto") domains since)
   "Search the web with Exa and return N ranked results, 1 to 20.
