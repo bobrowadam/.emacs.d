@@ -294,6 +294,12 @@ the login under the Keychain account that the bridge reads."
                     ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
       :extensions (codex worktree-skills claude-bridge)
       :arguments ("--extension" "builtin:codemode")
+      :enabled-models ("azure/gpt-6.2-sol"
+                       "azure/gpt-6-astra"
+                       "openai-codex/gpt-6.1-terra"
+                       "openai-codex/gpt-6.2-sol"
+                       "openai-codex/gpt-6-astra"
+                       "claude-bridge/claude-opus-5-5")
       :subagent-enabled-models ("azure/gpt-6.2-sol"
                                 "azure/gpt-6-astra"
                                 "azure/gpt-6-luna"
