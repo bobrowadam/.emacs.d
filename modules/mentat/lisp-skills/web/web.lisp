@@ -39,13 +39,10 @@ results to a list of domains; SINCE is an ISO date such as \"2026-01-01\"."))
 (defparameter *jina-host* "r.jina.ai"
   "Authinfo host holding an optional Jina API key.  Without one, Jina
 serves anonymous requests with lower rate limits.")
-(defvar *jina-key* nil)
-
 (defun jina-authorization ()
   "Return the Jina key as a SECRET, or NIL when none is stored."
-  (or *jina-key*
-      (setf *jina-key* (handler-case (auth-secret :host *jina-host*)
-                         (mentat-kernel:auth-error () nil)))))
+  (handler-case (auth-secret :host *jina-host*)
+    (mentat-kernel:auth-error () nil)))
 
 (defparameter *max-print* 20000
   "Most characters PAGE-SECTION and PAGE-TEXT print at once.")
