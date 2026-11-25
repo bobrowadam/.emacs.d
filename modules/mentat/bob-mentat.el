@@ -234,7 +234,7 @@ the login under the Keychain account that the bridge reads."
     "session_kill"
     "codemode"
     "voice_stop")
-  "Active Pi tools shared by the Work and Gist Orchestrator profiles.")
+  "Active Pi tools for Work and the orchestrator profiles.")
 
 (use-package mentat
   :demand t
@@ -314,6 +314,20 @@ the login under the Keychain account that the bridge reads."
       :arguments ("--extension" "builtin:codemode"
                   "--append-system-prompt"
                   "/Users/bob/dotfiles/bradwell/gist-orchestrator.md")
+      :subagents nil
+      :tools ,(seq-difference bob/mentat-profile-tools
+                              '("subagent" "subagent_progress"))
+      :disabled-tools ("grep" "find" "ls"))
+     ("Feature Orchestrator"
+      :directory "~/.pi/agent-feature-orchestrator"
+      :environment (("MENTAT_LEDGER_ACTIVE" . "true")
+                    ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
+                    ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
+      :extensions (codex worktree-skills claude-bridge)
+      :arguments ("--extension" "builtin:codemode"
+                  "--append-system-prompt"
+                  ,(expand-file-name "modules/mentat/feature-orchestrator.md"
+                                     user-emacs-directory))
       :subagents nil
       :tools ,(seq-difference bob/mentat-profile-tools
                               '("subagent" "subagent_progress"))
