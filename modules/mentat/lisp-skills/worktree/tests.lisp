@@ -1,0 +1,77 @@
+;;;; tests.lisp --- Worktree lifecycle against a scratch repository
+
+(defpackage #:worktree-tests
+  (:use #:cl)
+  (:import-from #:mentat-http #:jget)
+  (:export #:run-tests))
+
+(in-package #:worktree-tests)
+
+(defun sh (directory command)
+  (multiple-value-bind (output errors status)
+      (mentat-kernel:run-command (list "sh" "-c" command) )
+    (declare (ignore output))
+    (unless (zerop status) (error "~A failed in ~A: ~A" command directory errors))))
+
+(defun in (directory command) (sh directory (format nil "cd '~A' && ~A" directory command)))
+
+(defun expect-error (message thunk)
+  (let ((condition (handler-case (progn (funcall thunk) nil) (error (condition) condition))))
+    (assert (and condition (search message (princ-to-string condition)))
+            (condition) "Expected an error containing ~S, got ~S." message condition)))
+
+(defmacro with-emacs-stubs (&body body)
+  "Run BODY with the Emacs calls replaced, so tests leave Emacs untouched."
+  (let ((saved (gensym)))
+    `(let ((,saved (mapcar (lambda (name) (cons name (fdefinition name)))
+                           '(mentat-emacs:remember-project mentat-emacs:forget-projects-under
+                             mentat-emacs:unsaved-buffers mentat-emacs:session-blockers
+                             mentat-emacs:close-sessions))))
+       (unwind-protect
+            (progn
+              (setf (fdefinition 'mentat-emacs:remember-project) (constantly t)
+                    (fdefinition 'mentat-emacs:forget-projects-under) (constantly 0)
+                    (fdefinition 'mentat-emacs:unsaved-buffers) (constantly #())
+                    (fdefinition 'mentat-emacs:session-blockers) (constantly #())
+                    (fdefinition 'mentat-emacs:close-sessions) (constantly #()))
+              ,@body)
+         (loop for (name . function) in ,saved do (setf (fdefinition name) function))))))
+
+(defun run-tests ()
+  (let* ((root (uiop:native-namestring
+                (uiop:ensure-directory-pathname
+                 (uiop:tmpize-pathname (uiop:subpathname (uiop:temporary-directory) "worktree-test")))))
+         (main (concatenate 'string root "main/")))
+    (unwind-protect
+         (with-emacs-stubs
+           (sh root (format nil "rm -f '~A' && mkdir -p '~A' && cd '~A' && git init -q --bare origin.git && git clone -q origin.git main 2>/dev/null"
+                            (string-right-trim "/" root) root root))
+           (in main "git checkout -q -b main && echo a > a && git add a && git -c user.name=t -c user.email=t@t commit -qm init && git push -q origin main && git remote set-head origin main && git config user.name t && git config user.email t@t")
+           (let ((a (jget (worktree:create main "feature/a" :setup nil) "directory")))
+             (assert (search ".worktrees/feature-a/" a))
+             (expect-error "already exists" (lambda () (worktree:create main "feature/a" :setup nil)))
+             (expect-error "explicit names" (lambda () (worktree:create main "-x" :setup nil)))
+             (expect-error "main checkout" (lambda () (worktree:clean main)))
+             ;; Unpushed commits are never lost.
+             (in a "echo b > b && git add b && git commit -qm b")
+             (expect-error "push or merge it first" (lambda () (worktree:clean a)))
+             ;; An existing remote branch needs confirmation, then is kept.
+             (in a "git push -q origin feature/a")
+             (assert (eq t (jget (worktree:clean a) "confirmation_required")))
+             (assert (probe-file a))
+             (assert (null (jget (worktree:clean a :remote :keep) "remote_branch_deleted")))
+             (assert (not (probe-file a))))
+           ;; Deleting the remote branch would lose its only copy of the commits.
+           (let ((c (jget (worktree:create main "feature/c" :setup nil) "directory")))
+             (in c "echo c > c && git add c && git commit -qm c && git push -q origin feature/c")
+             (expect-error "push or merge it first" (lambda () (worktree:clean c :remote :delete))))
+           ;; A squash merge preserves the branch even after main edits the same file.
+           (let ((b (jget (worktree:create main "feature/b" :setup nil) "directory")))
+             (in b "printf 'x\\n' > s && git add s && git commit -qm s1 && printf 'x\\ny\\n' > s && git commit -qam s2")
+             (in main "git merge -q --squash feature/b && git commit -qm squash && printf 'z\\n' > s && git commit -qam later && git push -q origin main && git fetch -q")
+             (in b "echo dirty > a")
+             (expect-error "--force" (lambda () (worktree:clean b)))
+             (worktree:clean b :force t)
+             (assert (not (probe-file b))))
+           (format t "Worktree skill tests passed.~%"))
+      (uiop:delete-directory-tree (pathname root) :validate t :if-does-not-exist :ignore))))

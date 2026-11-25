@@ -1,0 +1,231 @@
+;;;; worktree.lisp --- Create and clean linked Git worktrees
+
+;;; The same lifecycle as bob-worktrees.el, which Emacs's interactive
+;;; commands keep using.  Git and setup run in the kernel; Emacs is asked
+;;; only about its project list, unsaved buffers and Mentat sessions.
+
+(defpackage #:worktree
+  (:use #:cl)
+  (:import-from #:mentat-kernel #:run-command)
+  (:import-from #:mentat-http #:obj)
+  (:export #:create #:clean #:start-job #:jobs #:*setup-functions*)
+  (:documentation
+   "Create Git worktrees under the main checkout's .worktrees directory and
+clean them up without losing commits.
+
+  (worktree:create repo \"BRA-1-fix-login\")           new branch from origin/main
+  (worktree:clean dir)                                check first
+  (worktree:clean dir :remote :delete)                also delete origin's branch
+  (worktree:jobs)                                     background setup and logs
+
+CREATE never reuses or overwrites a path or branch.  It adds the worktree
+to Emacs's projects and runs *SETUP-FUNCTIONS* in the background; report
+their logs, not that setup finished.  A failure after the worktree exists
+says so: inspect it, never recreate it.
+
+CLEAN removes the worktree and its local branch, then closes its Mentat
+sessions, keeping their Pi history.  With :REMOTE :CHECK, the default, it
+changes nothing and returns confirmation_required when the branch still
+exists on origin: ask Bob, then call again with :DELETE or :KEEP.  It refuses
+the main checkout, dirty worktrees, unsaved buffers, displayed or busy
+sessions, and branches whose commits are neither on a remote branch nor
+squash-merged into origin's default branch.  :FORCE T discards uncommitted
+and untracked changes, only when Bob explicitly authorizes it; the commit
+checks still apply.  A failed cleanup may have changed state: inspect the
+worktree, branches and sessions before retrying."))
+
+(in-package #:worktree)
+
+;;; Git
+
+(defun git (directory arguments &key (accept '(0)) input environment)
+  "Run git with ARGUMENTS in DIRECTORY.  Return its output and exit status.
+Signal an error unless the status is in ACCEPT."
+  (multiple-value-bind (output errors status)
+      (run-command (append (and environment (list* "env" environment))
+                           (list* "git" "-C" (uiop:native-namestring directory) arguments))
+                   :input input)
+    (unless (member status accept)
+      (error "git ~A failed (~A): ~A" (first arguments) status
+             (str:trim (str:concat errors output))))
+    (values output status)))
+
+(defun worktree-records (directory)
+  "Return DIRECTORY's repository worktrees as lists of porcelain fields.
+The first record is the main checkout."
+  (let ((records '()) (record '()))
+    (dolist (field (uiop:split-string (git directory '("worktree" "list" "--porcelain" "-z"))
+                                      :separator (string (code-char 0))))
+      (if (string= field "")
+          (when record (push (nreverse record) records) (setf record '()))
+          (push field record)))
+    (when record (push (nreverse record) records))
+    (nreverse records)))
+
+(defun record-value (record prefix)
+  (let ((field (find-if (lambda (field) (str:starts-with-p prefix field)) record)))
+    (and field (subseq field (length prefix)))))
+
+(defun same-directory-p (a b)
+  (let ((a (probe-file a)) (b (probe-file b)))
+    (and a b (equal (uiop:native-namestring a) (uiop:native-namestring b)))))
+
+(defun path-exists-p (path)
+  "True when PATH exists, even as a broken symbolic link."
+  (and (ignore-errors (sb-posix:lstat (string-right-trim "/" path))) t))
+
+;;; Background setup
+
+(defvar *jobs* '() "Background setup jobs, most recent first.")
+(defvar *jobs-lock* (sb-thread:make-mutex :name "worktree jobs"))
+
+(defun start-job (name command directory)
+  "Run COMMAND in DIRECTORY in the background, logging its output.
+Return a JSON object with the job's name and log file."
+  (let* ((log (uiop:xdg-cache-home "mentat" "jobs"
+                                   (format nil "~A-~D.log" name (get-universal-time))))
+         (process (progn (ensure-directories-exist log)
+                         (uiop:launch-program command :directory directory
+                                                      :output log :if-output-exists :supersede
+                                                      :error-output :output :input nil))))
+    (sb-thread:with-mutex (*jobs-lock*)
+      (push (list name (uiop:native-namestring log) process) *jobs*))
+    (obj "name" name "log" (uiop:native-namestring log))))
+
+(defun jobs ()
+  "Return background setup jobs with their status: running or the exit code."
+  (map 'vector (lambda (job)
+                 (destructuring-bind (name log process) job
+                   (obj "name" name "log" log
+                        "status" (if (uiop:process-alive-p process)
+                                     "running"
+                                     (uiop:wait-process process)))))
+       (sb-thread:with-mutex (*jobs-lock*) (copy-list *jobs*))))
+
+(defun update-graphify (directory)
+  "Update an existing Graphify graph for DIRECTORY, when the tool is installed."
+  (when (ignore-errors (zerop (nth-value 2 (run-command '("sh" "-c" "command -v graphify-worktree-update")))))
+    (start-job "graphify-worktree-update"
+               (list "graphify-worktree-update" (uiop:native-namestring directory))
+               directory)))
+
+(defvar *setup-functions* '(update-graphify)
+  "Functions called with a new worktree's directory.
+Each returns a job from START-JOB, or NIL.  CREATE does not wait for them.")
+
+;;; Creation
+
+(defun create (repository branch &key (start-point "origin/main") (setup *setup-functions*))
+  "Create BRANCH from START-POINT in a new worktree of REPOSITORY.
+Place it under the main checkout's .worktrees directory, replacing slashes
+in BRANCH with dashes for the directory only.  Call SETUP functions with the
+new directory.  Return its directory, branch and setup jobs."
+  (dolist (value (list branch start-point))
+    (unless (and (str:non-blank-string-p value) (not (str:starts-with-p "-" value)))
+      (error "Branch and starting revision must be explicit names, not ~S." value)))
+  (unless (uiop:directory-exists-p repository)
+    (error "Worktree source must be an existing directory, not ~S." repository))
+  (git repository (list "check-ref-format" "--branch" branch))
+  (let* ((main (first (worktree-records repository)))
+         (root (record-value main "worktree ")))
+    (when (or (null root) (member "bare" main :test #'string=))
+      (error "Worktree creation requires a non-bare main checkout."))
+    (let ((target (format nil "~A/.worktrees/~A/" root (substitute #\- #\/ branch))))
+      (when (path-exists-p target)
+        (error "Worktree destination already exists: ~A" target))
+      (git repository (list "worktree" "add" "-b" branch "--" (string-right-trim "/" target) start-point)
+           :environment '("LEFTHOOK=0"))
+      (handler-case
+          (progn
+            (mentat-emacs:remember-project target)
+            (obj "directory" target "branch" branch
+                 "setup" (coerce (remove nil (mapcar (lambda (function) (funcall function target)) setup))
+                                 'vector)))
+        (error (condition)
+          (error "Worktree created at ~A, but setup failed: ~A Do not recreate it." target condition))))))
+
+;;; Cleanup
+
+(defun check-closable (directory)
+  "Refuse cleanup while DIRECTORY has unsaved buffers or blocked sessions."
+  (let ((buffers (mentat-emacs:unsaved-buffers directory))
+        (blockers (mentat-emacs:session-blockers directory)))
+    (when (plusp (length buffers))
+      (error "Worktree has unsaved buffers: ~{~A~^, ~}." (coerce buffers 'list)))
+    (when (plusp (length blockers))
+      (error "Worktree sessions cannot close: ~{~A~^; ~}." (coerce blockers 'list)))))
+
+(defun squash-merged-p (main branch)
+  "True when origin's default branch has a commit with BRANCH's whole patch."
+  (let* ((ref (concatenate 'string "refs/heads/" branch))
+         (base (str:trim (git main (list "merge-base" "refs/remotes/origin/HEAD" ref))))
+         (patch (first (str:words (git main '("patch-id" "--stable")
+                                       :input (git main (list "diff" base ref)))))))
+    (and patch
+         (some (lambda (line) (equal patch (first (str:words line))))
+               (str:lines (git main '("patch-id" "--stable")
+                               :input (git main (list "log" "--no-merges" "--pretty=medium" "-p"
+                                                      (format nil "~A..refs/remotes/origin/HEAD" base)))))))))
+
+(defun preserved-p (main branch delete-remote)
+  "True when deleting BRANCH loses no commits.
+Accept a remaining remote branch that contains it, or a default branch that
+already has its changes, as after a squash merge."
+  (let ((ref (concatenate 'string "refs/heads/" branch)))
+    (or (remove-if (lambda (remote)
+                     (and delete-remote (string= remote (concatenate 'string "refs/remotes/origin/" branch))))
+                   (str:lines (git main (list "for-each-ref" "--format=%(refname)" "--contains" ref "refs/remotes/"))))
+        (multiple-value-bind (output status)
+            (git main (list "merge-tree" "--write-tree" "refs/remotes/origin/HEAD" ref) :accept '(0 1))
+          (and (zerop status)
+               (equal (first (str:lines output))
+                      (str:trim (git main '("rev-parse" "refs/remotes/origin/HEAD^{tree}"))))))
+        (squash-merged-p main branch))))
+
+(defun clean (directory &key (remote :check) force)
+  "Remove worktree DIRECTORY, its local branch and its Mentat sessions.
+REMOTE is :CHECK, :DELETE or :KEEP for a branch that still exists on origin.
+FORCE discards uncommitted and untracked changes."
+  (unless (member remote '(:check :delete :keep))
+    (error "REMOTE must be :CHECK, :DELETE or :KEEP, not ~S." remote))
+  (unless (and (stringp directory) (uiop:directory-exists-p directory))
+    (error "Worktree must be an existing directory, not ~S." directory))
+  (let* ((target (uiop:native-namestring (truename (uiop:ensure-directory-pathname directory))))
+         (records (worktree-records target))
+         (main (record-value (first records) "worktree "))
+         (record (find-if (lambda (record) (same-directory-p (record-value record "worktree ") target))
+                          records))
+         (branch (and record (record-value record "branch refs/heads/"))))
+    (unless record (error "Not a registered Git worktree: ~A" target))
+    (when (same-directory-p main target) (error "Cannot clean the main checkout: ~A" target))
+    (check-closable target)
+    (let* ((remote-exists
+             (and branch
+                  (zerop (nth-value 1 (git main '("config" "--get" "remote.origin.url") :accept '(0 1))))
+                  (zerop (nth-value 1 (git main (list "ls-remote" "--exit-code" "--heads" "origin"
+                                                      (concatenate 'string "refs/heads/" branch))
+                                           :accept '(0 2))))))
+           (delete-remote (and remote-exists (eq remote :delete))))
+      (when (and remote-exists (eq remote :check))
+        (return-from clean
+          (obj "directory" target "branch" branch "remote_branch_existed" t
+               "confirmation_required" t)))
+      (when (and branch (not (preserved-p main branch delete-remote)))
+        (error "Branch ~A has commits that no remaining remote branch contains and that ~
+origin's default branch lacks; push or merge it first." branch))
+      ;; Sessions and buffers can change while Git checks run.
+      (check-closable target)
+      (git main (append '("worktree" "remove") (and force '("--force")) (list "--" target)))
+      (handler-case
+          (progn
+            (mentat-emacs:forget-projects-under target)
+            (when branch (git main (list "branch" "-D" "--" branch)))
+            (when delete-remote
+              (git main (list "push" "origin" "--delete" (concatenate 'string "refs/heads/" branch))))
+            (obj "directory" target "branch" branch
+                 "remote_branch_existed" (and remote-exists t)
+                 "remote_branch_deleted" delete-remote
+                 "sessions_closed" (mentat-emacs:close-sessions target)))
+        (error (condition)
+          (error "Worktree ~A was removed, but cleanup failed: ~A Inspect the branches and sessions before retrying."
+                 target condition))))))
