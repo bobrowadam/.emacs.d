@@ -2414,8 +2414,7 @@ M-TAB still opens Corfu with all candidates."
     :after (sly)
     :init (push 'sly-repl-ansi-color sly-contribs)
     :config
-    (use-package sly-macrostep)
-    (use-package sly-asdf))
+    (use-package sly-macrostep))
 #+end_src
 ***  Gaudy CL
 Colorful semantic highlighting of Common Lisp code
