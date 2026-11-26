@@ -25,15 +25,15 @@
   (let ((saved (gensym)))
     `(let ((,saved (mapcar (lambda (name) (cons name (fdefinition name)))
                            '(mentat-emacs:remember-project mentat-emacs:forget-projects-under
-                             mentat-emacs:unsaved-buffers mentat-emacs:session-blockers
-                             mentat-emacs:close-sessions))))
+                             mentat-emacs:unsaved-buffers sessions:directory-blockers
+                             sessions:kill-directory-sessions))))
        (unwind-protect
             (progn
               (setf (fdefinition 'mentat-emacs:remember-project) (constantly t)
                     (fdefinition 'mentat-emacs:forget-projects-under) (constantly 0)
                     (fdefinition 'mentat-emacs:unsaved-buffers) (constantly #())
-                    (fdefinition 'mentat-emacs:session-blockers) (constantly #())
-                    (fdefinition 'mentat-emacs:close-sessions) (constantly #()))
+                    (fdefinition 'sessions:directory-blockers) (constantly #())
+                    (fdefinition 'sessions:kill-directory-sessions) (constantly #()))
               ,@body)
          (loop for (name . function) in ,saved do (setf (fdefinition name) function))))))
 

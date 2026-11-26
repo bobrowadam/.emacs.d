@@ -1,6 +1,6 @@
 (defsystem "worktree"
   :description "Create Git worktrees under .worktrees and clean them up without losing commits."
-  :depends-on ("mentat-http" "mentat-emacs" "str" "sb-posix")
+  :depends-on ("mentat-http" "mentat-emacs" "sessions" "str" "sb-posix")
   :components ((:file "worktree"))
   :in-order-to ((test-op (test-op "worktree/tests"))))
 

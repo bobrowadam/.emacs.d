@@ -149,7 +149,7 @@ new directory.  Return its directory, branch and setup jobs."
 (defun check-closable (directory)
   "Refuse cleanup while DIRECTORY has unsaved buffers or blocked sessions."
   (let ((buffers (mentat-emacs:unsaved-buffers directory))
-        (blockers (mentat-emacs:session-blockers directory)))
+        (blockers (sessions:directory-blockers directory)))
     (when (plusp (length buffers))
       (error "Worktree has unsaved buffers: ~{~A~^, ~}." (coerce buffers 'list)))
     (when (plusp (length blockers))
@@ -225,7 +225,7 @@ origin's default branch lacks; push or merge it first." branch))
             (obj "directory" target "branch" branch
                  "remote_branch_existed" (and remote-exists t)
                  "remote_branch_deleted" delete-remote
-                 "sessions_closed" (mentat-emacs:close-sessions target)))
+                 "sessions_closed" (sessions:kill-directory-sessions target)))
         (error (condition)
           (error "Worktree ~A was removed, but cleanup failed: ~A Inspect the branches and sessions before retrying."
                  target condition))))))
