@@ -387,7 +387,24 @@ the login under the Keychain account that the bridge reads."
               "voice_stop")
       :disabled-tools ("grep" "find" "ls")
       :deferred-tools ,bob/mentat-deferred-tools)
-     ("Lisp Kernel"
+     ("work-lisp-kernel"
+      :directory "~/.pi/agent-work-lisp-kernel"
+      :environment (("CLAUDE_CONFIG_DIR" . ,(lambda () bob/mentat-work-claude-directory))
+                    ("MENTAT_LEDGER_ACTIVE" . "false")
+                    ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
+                    ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
+      :agent-features nil
+      :extensions (codex worktree-skills claude-bridge lisp-kernel)
+      :default-provider "azure"
+      :default-model "gpt-6.2-sol"
+      :enabled-models ("azure/gpt-6.2-sol"
+                       "azure/gpt-6-astra"
+                       "openai-codex/gpt-6.1-terra"
+                       "openai-codex/gpt-6.2-sol"
+                       "openai-codex/gpt-6-astra"
+                       "claude-bridge/claude-opus-5-5")
+      :tools ("read" "edit" "write" "bash" "lisp"))
+     ("private-lisp-kernel"
       :directory "~/.pi/agent-lisp-kernel"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
                     ("MENTAT_LEDGER_ACTIVE" . "false"))
