@@ -39,14 +39,12 @@
 
 (defun test-deferred-cleanup (main)
   (let* ((target (jget (worktree:create main "feature/deferred" :setup nil) "directory"))
-         (caller target)
          (checks 0)
          (job nil)
-         (stubs `((mentat-kernel:session-id . ,(constantly "test-session"))
-                  (mentat-kernel:session-directory . ,(lambda () (pathname caller)))
-                  (sessions:current-parent . ,(constantly nil))
-                  (mentat-kernel:start-job . ,(lambda (name function)
+         (stubs `((mentat-kernel:start-job . ,(lambda (name function &key detached directory)
                                                (declare (ignore name))
+                                               (assert detached)
+                                               (assert (equal (truename directory) (truename main)))
                                                (setf job function)
                                                "test-job"))
                   (sessions:directory-blockers . ,(lambda (directory)
@@ -58,9 +56,6 @@
     (unwind-protect
          (progn
            (loop for (name . function) in stubs do (setf (fdefinition name) function))
-           (expect-error "outside" (lambda () (worktree:clean-when-ready target)))
-           (assert (null job))
-           (setf caller main)
            (assert (equal "test-job" (worktree:clean-when-ready target :remote :keep)))
            (assert (probe-file target))
            (assert (zerop checks))

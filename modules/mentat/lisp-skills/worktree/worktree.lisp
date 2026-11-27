@@ -35,12 +35,11 @@ and untracked changes, only when Bob explicitly authorizes it; the commit
 checks still apply.  A failed cleanup may have changed state: inspect the
 worktree, branches and sessions before retrying.
 
-CLEAN-WHEN-READY queues cleanup from an independent Mentat session outside
-DIR, such as one in the main checkout.  Do not start it in a session to be
-removed: the job itself would keep that session busy.  It waits until the
-target sessions are idle and not displayed.  Ask Bob to leave their buffers
-if needed; never change his windows.  The job reports to its launching session
-and stops after :TIMEOUT seconds (default 300) if still blocked.  It uses CLEAN
+CLEAN-WHEN-READY queues a detached kernel job, even from a session in DIR.
+It waits until the target sessions are idle and not displayed.  Ask Bob to
+leave their buffers if needed; never change his windows.  The job does not
+send a notice; use (JOB-RESULT id) or (CANCEL-JOB id) from any kernel session.
+It stops after :TIMEOUT seconds (default 300) if still blocked.  It uses CLEAN
 without :FORCE and never deletes a remote branch; use :REMOTE :KEEP only after
 Bob confirms.  If the branch or HEAD changes while waiting, it stops."))
 
@@ -246,18 +245,12 @@ origin's default branch lacks; push or merge it first." branch))
                  target condition))))))
 
 (defun clean-when-ready (directory &key (remote :check) (timeout 300))
-  "Return a kernel job ID for CLEAN once DIRECTORY's sessions can close.
-Call from an independent session outside DIRECTORY.  Wait up to TIMEOUT
-seconds for session blockers.  REMOTE is :CHECK or :KEEP; never force cleanup."
+  "Return a detached kernel job ID for CLEAN once DIRECTORY's sessions can close.
+Wait up to TIMEOUT seconds for session blockers. Use JOB-RESULT to inspect
+its result. REMOTE is :CHECK or :KEEP; never force cleanup."
   (check-type remote (member :check :keep))
   (check-type timeout (integer 1 *))
   (multiple-value-bind (target main record) (cleanup-target directory)
-    (declare (ignore main))
-    (unless (and (mentat-kernel:session-id)
-                 (not (uiop:subpathp (truename (mentat-kernel:session-directory))
-                                    (pathname target)))
-                 (not (sessions:current-parent)))
-      (error "Start deferred cleanup from an independent Mentat session outside ~A." target))
     (mentat-kernel:start-job
      (format nil "Clean worktree ~A" (car (last (pathname-directory (pathname target)))))
      (lambda ()
@@ -270,4 +263,5 @@ seconds for session blockers.  REMOTE is :CHECK or :KEEP; never force cleanup."
                do (unless (equal record (nth-value 2 (cleanup-target target)))
                     (error "Worktree changed while cleanup was waiting; inspect ~A before retrying." target))
                   (return (clean target :remote remote))
-             do (sleep (min 2 remaining)))))))
+             do (sleep (min 2 remaining))))
+     :detached t :directory main)))
