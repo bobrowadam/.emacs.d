@@ -194,47 +194,11 @@ the login under the Keychain account that the bridge reads."
      mentat-diagnostic-delete-session-captures)
     ("X" "Delete all saved" mentat-diagnostic-delete-all-captures)]])
 
-(defconst bob/mentat-deferred-tools
-  '("hindsight_remember" "hindsight_reflect"
-    "session_create" "session_reload"
-    "session_change_directory" "session_close"
-    "session_kill" "voice_stop"
-    "subagent" "subagent_progress")
-  "Rarely used tools that codemode finds on demand instead of declaring.")
-
-(defconst bob/mentat-profile-tools
-  '("emacs_read"
-    "emacs_read_buffer"
-    "emacs_edit"
-    "emacs_write"
-    "emacs_grep"
-    "emacs_find"
-    "emacs_ls"
-    "emacs_run_process"
-    "emacs_eval_elisp"
-    "emacs_eval_async"
-    "emacs_elisp_call"
-    "hindsight_recall"
-    "hindsight_remember"
-    "hindsight_reflect"
-    "subagent"
-    "subagent_progress"
-    "ledger_recall"
-    "ledger_search"
-    "ledger_retrieve"
-    "session_list"
-    "session_search"
-    "session_read"
-    "session_search_history"
-    "session_create"
-    "session_message"
-    "session_reload"
-    "session_change_directory"
-    "session_close"
-    "session_kill"
-    "codemode"
-    "voice_stop")
-  "Active Pi tools for Work and the orchestrator profiles.")
+(defconst bob/mentat-kernel-profile-options
+  '(:agent-features (voice pi-update references quick-prompts)
+    :extensions (codex worktree-skills claude-bridge lisp-kernel)
+    :tools ("read" "edit" "write" "bash" "lisp"))
+  "Runtime shared by the Work and Private profiles.")
 
 (defconst bob/mentat-work-environment
   `(("CLAUDE_CONFIG_DIR" . ,(lambda () bob/mentat-work-claude-directory))
@@ -297,106 +261,7 @@ ledger retrieval.")
    `(("Work"
       :directory "~/.pi/agent"
       :environment ,bob/mentat-work-environment
-      :extensions (codex worktree-skills claude-bridge)
-      :arguments ("--extension" "builtin:codemode")
-      :enabled-models ("azure/gpt-6.2-sol"
-                       "azure/gpt-6-astra"
-                       "openai-codex/gpt-6.1-terra"
-                       "openai-codex/gpt-6.2-sol"
-                       "openai-codex/gpt-6-astra"
-                       "claude-bridge/claude-opus-5-5")
-      :subagent-enabled-models ("azure/gpt-6.2-sol"
-                                "azure/gpt-6-astra"
-                                "azure/gpt-6-luna"
-                                "openai-codex/gpt-6.2-sol"
-                                "openai-codex/gpt-6-astra"
-                                "openai-codex/gpt-6-luna"
-                                "claude-bridge/claude-opus-5-5")
-      :subagents (explorer pr-reviewer reviewer worker ci-watcher ui-manual-qa)
-      :tools ,bob/mentat-profile-tools
-      :disabled-tools ("grep" "find" "ls")
-      :deferred-tools ,bob/mentat-deferred-tools)
-     ("Gist Orchestrator"
-      :directory "~/.pi/agent-gist-orchestrator"
-      :environment (("MENTAT_LEDGER_RETRIEVAL" . "on-demand")
-                    ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
-                    ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
-      :extensions (codex worktree-skills claude-bridge)
-      :arguments ("--extension" "builtin:codemode"
-                  "--append-system-prompt"
-                  "/Users/bob/dotfiles/bradwell/gist-orchestrator.md")
-      :subagents nil
-      :tools ,(seq-difference bob/mentat-profile-tools
-                              '("subagent" "subagent_progress"))
-      :disabled-tools ("grep" "find" "ls"))
-     ("Feature Orchestrator"
-      :directory "~/.pi/agent-feature-orchestrator"
-      :environment (("MENTAT_LEDGER_RETRIEVAL" . "on-demand")
-                    ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
-                    ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
-      :extensions (codex worktree-skills claude-bridge)
-      :arguments ("--extension" "builtin:codemode"
-                  "--append-system-prompt"
-                  ,(expand-file-name "modules/mentat/feature-orchestrator.md"
-                                     user-emacs-directory))
-      :subagents nil
-      :tools ,(seq-difference bob/mentat-profile-tools
-                              '("subagent" "subagent_progress"))
-      :disabled-tools ("grep" "find" "ls"))
-     ("Private"
-      :directory "~/.pi/agent-private"
-      :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
-                    ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
-      :extensions (codex worktree-skills claude-bridge)
-      :arguments ("--extension" "builtin:codemode")
-      :default-provider "openai-codex"
-      :default-model "gpt-6.2-sol"
-      :enabled-models ("openai-codex/gpt-6.1-terra"
-                       "openai-codex/gpt-6.2-sol"
-                       "openai-codex/gpt-6-astra"
-                       "claude-bridge/claude-opus-5-5")
-      :subagent-enabled-models ("openai-codex/gpt-6.2-sol"
-                                "openai-codex/gpt-6-luna"
-                                "claude-bridge/claude-opus-5-5")
-      :subagents (explorer pr-reviewer reviewer worker ci-watcher ui-manual-qa)
-      :tools ("emacs_read"
-              "emacs_read_buffer"
-              "emacs_edit"
-              "emacs_write"
-              "emacs_grep"
-              "emacs_find"
-              "emacs_ls"
-              "emacs_run_process"
-              "emacs_eval_elisp"
-              "emacs_eval_async"
-              "emacs_elisp_call"
-              "hindsight_recall"
-              "hindsight_remember"
-              "hindsight_reflect"
-              "subagent"
-              "subagent_progress"
-              "ledger_recall"
-              "ledger_search"
-              "ledger_retrieve"
-              "session_list"
-              "session_search"
-              "session_read"
-              "session_search_history"
-              "session_create"
-              "session_message"
-              "session_reload"
-              "session_change_directory"
-              "session_close"
-              "session_kill"
-              "codemode"
-              "voice_stop")
-      :disabled-tools ("grep" "find" "ls")
-      :deferred-tools ,bob/mentat-deferred-tools)
-     ("work-lisp-kernel"
-      :directory "~/.pi/agent-work-lisp-kernel"
-      :environment ,bob/mentat-work-environment
-      :agent-features (voice pi-update references quick-prompts)
-      :extensions (codex worktree-skills claude-bridge lisp-kernel)
+      ,@bob/mentat-kernel-profile-options
       :default-provider "azure"
       :default-model "gpt-6.2-sol"
       :enabled-models ("azure/gpt-6.2-sol"
@@ -404,21 +269,18 @@ ledger retrieval.")
                        "openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6-astra"
-                       "claude-bridge/claude-opus-5-5")
-      :tools ("read" "edit" "write" "bash" "lisp"))
-     ("private-lisp-kernel"
-      :directory "~/.pi/agent-lisp-kernel"
+                       "claude-bridge/claude-opus-5-5"))
+     ("Private"
+      :directory "~/.pi/agent-private"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
                     ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
-      :agent-features (voice pi-update references quick-prompts)
-      :extensions (codex worktree-skills claude-bridge lisp-kernel)
+      ,@bob/mentat-kernel-profile-options
       :default-provider "openai-codex"
       :default-model "gpt-6.2-sol"
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6-astra"
-                       "claude-bridge/claude-opus-5-5")
-      :tools ("read" "edit" "write" "bash" "lisp"))))
+                       "claude-bridge/claude-opus-5-5"))))
 
   (mentat-enabled-models
    '("azure/gpt-6.2-sol"
