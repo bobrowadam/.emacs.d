@@ -475,6 +475,7 @@ the login under the Keychain account that the bridge reads."
   ;; Opt basic into notices only; ordinary profiles already load this internally.
   (mentat-define-extension pi-update
     :source mentat--pi-update-file)
+  (mentat-inbox-mode 1)
   (mentat-define-extension codex
     :source "/Users/bob/.pi/agent/extensions/src/codex/controls.ts")
   (mentat-define-extension worktree-skills
