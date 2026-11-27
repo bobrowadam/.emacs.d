@@ -99,6 +99,7 @@
          (github::*event-hooks* '())
          (github::*subscriptions* '((:repositories :all :kinds :all)))
          (github::*last-poll* nil) (github::*last-error* nil) (github::*truncated* '())
+         (github::*last-delivery-error* nil)
          (first (data :requested (list (node 1))))
          (second (data :requested (list (node 1)) :assigned (list (node 2)))))
     (unwind-protect
@@ -120,7 +121,20 @@
              (assert (handler-case (progn (github::record-poll (data :assigned (list (node 4)))) nil)
                        (error () t))))
            (check '("assigned") (mapcar (lambda (event) (jget event "kind"))
-                                        (github::record-poll (data :assigned (list (node 4)))))))
+                                        (github::record-poll (data :assigned (list (node 4))))))
+           ;; Delivery sends undelivered events oldest first, keeps them when
+           ;; Emacs fails, and sends each one once it succeeds.
+           (let ((sent '()))
+             (check 0 (github:deliver-pending :deliver (lambda (items) (declare (ignore items))
+                                                         (error "Emacs is closed."))))
+             (assert github::*last-delivery-error*)
+             (check 2 (github:deliver-pending :deliver (lambda (items) (push items sent))))
+             (check '(("o/r#2 PR 2" "Assigned" nil) ("o/r#4 PR 4" "Assigned" nil))
+                    (mapcar (lambda (item) (list (getf item :title) (getf item :kind) (getf item :urgent)))
+                            (first sent)))
+             (check 0 (github:deliver-pending :deliver (lambda (items) (push items sent))))
+             (check 1 (length sent))
+             (check nil github::*last-delivery-error*)))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
 
 (defun run-tests ()

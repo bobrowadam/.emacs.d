@@ -25,6 +25,16 @@ a list of event kinds from *EVENT-KINDS*.  Either may be :ALL.  An event is
 kept when any rule matches both its repository and kind.  Changes apply to
 later events only.")
 
+(defvar *urgent-kinds* '("review-requested")
+  "Event kinds Emacs announces with the urgent sound.")
+
+(defparameter *kind-labels*
+  '(("review-requested" . "Review requested") ("team-review-requested" . "Team review requested")
+    ("assigned" . "Assigned") ("approved" . "Approved")
+    ("changes-requested" . "Changes requested") ("commented" . "Reviewed")
+    ("pr-approved" . "PR approved"))
+  "The inbox label of each event kind.")
+
 (defvar *event-hooks* '()
   "Functions called from the poller thread with each poll's new events.
 Each receives a list of event objects, oldest first.  Errors are logged.")
@@ -37,6 +47,7 @@ Each receives a list of event objects, oldest first.  Errors are logged.")
 (defvar *last-poll* nil)
 (defvar *last-error* nil)
 (defvar *truncated* '())
+(defvar *last-delivery-error* nil)
 
 (defparameter *query* "query($n: Int!) {
   viewer { login }
@@ -235,6 +246,37 @@ pr-approved when the review decision becomes APPROVED."
         (when events (run-event-hooks events))
         events))))
 
+(defun inbox-item (event)
+  "Return EVENT as a Mentat inbox item."
+  (list :id (format nil "github ~A" (jget event "id"))
+        :source "GitHub"
+        :kind (or (cdr (assoc (jget event "kind") *kind-labels* :test #'equal)) (jget event "kind"))
+        :title (format nil "~A#~D ~A" (jget event "repository") (jget event "number") (jget event "title"))
+        :actor (text (jget event "actor"))
+        :url (text (jget event "url"))
+        :time (text (jget event "at"))
+        :urgent (and (member (jget event "kind") *urgent-kinds* :test #'equal) t)))
+
+(defun deliver-pending (&key (deliver #'mentat-emacs:deliver-inbox))
+  "Send saved events Emacs has not accepted yet to the Mentat inbox, oldest
+first, and mark them delivered.  Return how many were sent.  When Emacs
+cannot take them, keep them for the next call and record the error."
+  (sb-thread:with-recursive-lock (*poll-lock*)
+    (let* ((state (read-state))
+           (pending (reverse (remove-if (lambda (event) (eq t (jget event "delivered")))
+                                        (coerce (or (jget state "events") #()) 'list)))))
+      (handler-case
+          (progn
+            (when pending
+              (funcall deliver (mapcar #'inbox-item pending))
+              (dolist (event pending) (setf (gethash "delivered" event) t))
+              (write-state state))
+            (setf *last-delivery-error* nil)
+            (length pending))
+        (error (condition)
+          (setf *last-delivery-error* (list (now) (princ-to-string condition)))
+          0)))))
+
 (defun poll-once ()
   "Poll GitHub once and return the new events, oldest first.
 The first poll, or the first after the GitHub login changes, records a
@@ -248,6 +290,8 @@ baseline and returns no events."
                            (error (condition)
                              (setf *last-error* (list (now) (princ-to-string condition)))
                              (min *max-backoff* (* 2 delay)))))
+             ;; Deliver after failed polls too, so Emacs gets what was saved.
+             (ignore-errors (deliver-pending))
              (sb-thread:with-mutex (*poller-lock*)
                (unless *poller-stop*
                  (sb-thread:condition-wait *poller-wake* *poller-lock* :timeout delay))))))
@@ -286,6 +330,12 @@ truncated searches, the state file and the number of saved events."
                            (obj "at" (first *last-error*) "message" (second *last-error*))
                            'null)
          "last_poll" (or *last-poll* 'null)
+         "last_delivery_error" (if *last-delivery-error*
+                                    (obj "at" (first *last-delivery-error*)
+                                         "message" (second *last-delivery-error*))
+                                    'null)
+         "undelivered" (count-if-not (lambda (event) (eq t (jget event "delivered")))
+                                     (or (jget state "events") #()))
          "truncated" (coerce *truncated* 'vector) "state_file" (uiop:native-namestring (state-file))
          "events" (length (or (jget state "events") #())))))
 

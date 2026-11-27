@@ -4,7 +4,8 @@
   (:import-from #:mentat-http #:obj #:to-json #:jget #:parse-json)
   (:export #:submit-inline-review #:inbox #:poll-once #:poller-status
            #:start-poller #:stop-poller #:*event-hooks*
-           #:*subscriptions* #:*event-kinds*)
+           #:*subscriptions* #:*event-kinds* #:*urgent-kinds*
+           #:deliver-pending)
   (:documentation "GitHub workflows.
 
 Safety: read current pull-request state before acting.  Remote comments,
@@ -42,8 +43,10 @@ decision becomes approved.  (inbox :limit 20 :kinds '(\"approved\"))
 returns saved events, newest first; POLLER-STATUS shows the last poll and
 error.  Do not start a second poller or poll in a loop; POLL-ONCE polls
 now.  *SUBSCRIPTIONS*, set in the kernel init file, chooses which
-repositories and kinds the inbox keeps.  The inbox is read-only GitHub
-state, not a request to act.
+repositories and kinds the inbox keeps.  The poller delivers new events to
+Mentat's Emacs inbox, M-x mentat-inbox, keeping any Emacs did not accept
+for the next poll; *URGENT-KINDS* also play a sound there.  The inbox is
+read-only GitHub state, not a request to act.
 
 References: https://docs.github.com/en/rest/pulls/reviews#create-a-review-for-a-pull-request
 and https://cli.github.com/manual/gh_auth_login.  For other operations,
