@@ -236,6 +236,14 @@ the login under the Keychain account that the bridge reads."
     "voice_stop")
   "Active Pi tools for Work and the orchestrator profiles.")
 
+(defconst bob/mentat-work-environment
+  `(("CLAUDE_CONFIG_DIR" . ,(lambda () bob/mentat-work-claude-directory))
+    ("MENTAT_LEDGER_RETRIEVAL" . "on-demand")
+    ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
+    ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
+  "Environment shared by the Work profiles: Work's accounts and on-demand
+ledger retrieval.")
+
 (use-package mentat
   :demand t
   :ensure nil
@@ -288,10 +296,7 @@ the login under the Keychain account that the bridge reads."
   (mentat-pi-profiles
    `(("Work"
       :directory "~/.pi/agent"
-      :environment (("CLAUDE_CONFIG_DIR" . ,(lambda () bob/mentat-work-claude-directory))
-                    ("MENTAT_LEDGER_ACTIVE" . "true")
-                    ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
-                    ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
+      :environment ,bob/mentat-work-environment
       :extensions (codex worktree-skills claude-bridge)
       :arguments ("--extension" "builtin:codemode")
       :enabled-models ("azure/gpt-6.2-sol"
@@ -313,7 +318,7 @@ the login under the Keychain account that the bridge reads."
       :deferred-tools ,bob/mentat-deferred-tools)
      ("Gist Orchestrator"
       :directory "~/.pi/agent-gist-orchestrator"
-      :environment (("MENTAT_LEDGER_ACTIVE" . "true")
+      :environment (("MENTAT_LEDGER_RETRIEVAL" . "on-demand")
                     ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
                     ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
       :extensions (codex worktree-skills claude-bridge)
@@ -326,7 +331,7 @@ the login under the Keychain account that the bridge reads."
       :disabled-tools ("grep" "find" "ls"))
      ("Feature Orchestrator"
       :directory "~/.pi/agent-feature-orchestrator"
-      :environment (("MENTAT_LEDGER_ACTIVE" . "true")
+      :environment (("MENTAT_LEDGER_RETRIEVAL" . "on-demand")
                     ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
                     ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
       :extensions (codex worktree-skills claude-bridge)
@@ -341,7 +346,7 @@ the login under the Keychain account that the bridge reads."
      ("Private"
       :directory "~/.pi/agent-private"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
-                    ("MENTAT_LEDGER_ACTIVE" . "false"))
+                    ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
       :extensions (codex worktree-skills claude-bridge)
       :arguments ("--extension" "builtin:codemode")
       :default-provider "openai-codex"
@@ -389,10 +394,10 @@ the login under the Keychain account that the bridge reads."
       :deferred-tools ,bob/mentat-deferred-tools)
      ("work-lisp-kernel"
       :directory "~/.pi/agent-work-lisp-kernel"
-      :environment (("CLAUDE_CONFIG_DIR" . ,(lambda () bob/mentat-work-claude-directory))
-                    ("MENTAT_LEDGER_ACTIVE" . "false")
-                    ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
-                    ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
+      ;; Work's environment, but automatic retrieval until the kernel can
+      ;; retrieve on demand: its closed tool list has no ledger tools.
+      :environment (,@bob/mentat-work-environment
+                    ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
       :agent-features nil
       :extensions (codex worktree-skills claude-bridge lisp-kernel)
       :default-provider "azure"
@@ -407,7 +412,7 @@ the login under the Keychain account that the bridge reads."
      ("private-lisp-kernel"
       :directory "~/.pi/agent-lisp-kernel"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
-                    ("MENTAT_LEDGER_ACTIVE" . "false"))
+                    ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
       :agent-features nil
       :extensions (codex worktree-skills claude-bridge lisp-kernel)
       :default-provider "openai-codex"
