@@ -141,11 +141,11 @@ Return the snapshot and the names of searches that returned only some matches."
                   when (> (or (jget data name "issueCount") 0) (length (search-nodes data name)))
                     collect name))))
 
-(defun event (kind pull detected &key actor at url key)
+(defun event (kind pull detected &key (actor (jget pull "author")) at url key)
   (obj "id" (format nil "~A ~A ~A" kind (jget pull "url") (or key detected))
        "kind" kind "repository" (jget pull "repository") "number" (jget pull "number")
        "title" (jget pull "title") "url" (or url (jget pull "url"))
-       "actor" (or actor (jget pull "author")) "at" (or at detected) "detected_at" detected))
+       "actor" actor "at" (or at detected) "detected_at" detected))
 
 (defun sorted-entries (table)
   "TABLE's values in a stable order, so a poll reports its events predictably."
@@ -185,7 +185,7 @@ pr-approved when the review decision becomes APPROVED."
                  (jget entry "reviews"))
         (when (and (equal (jget entry "decision") "APPROVED")
                    (not (equal (jget before "decision") "APPROVED")))
-          (push (event "pr-approved" entry detected) events))))
+          (push (event "pr-approved" entry detected :actor nil) events))))
     (nreverse events)))
 
 (defun check-subscriptions (rules)

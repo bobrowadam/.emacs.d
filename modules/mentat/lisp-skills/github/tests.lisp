@@ -53,7 +53,7 @@
   (let ((before (data :authored (list (node 9 :reviews (list (review "r1" "COMMENTED" "carol")))))))
     ;; A reviewer's newer review replaces the old one under a new ID; Bob's
     ;; own reviews, pending reviews and ghost authors' dismissals are skipped.
-    (check '(("approved" 9 "carol") ("changes-requested" 9 "dave") ("pr-approved" 9 "alice"))
+    (check '(("approved" 9 "carol") ("changes-requested" 9 "dave") ("pr-approved" 9 nil))
            (kinds before
                   (data :authored (list (node 9 :decision "APPROVED"
                                                 :reviews (list (review "r2" "APPROVED" "carol")
