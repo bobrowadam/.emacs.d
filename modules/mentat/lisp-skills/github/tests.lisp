@@ -1,0 +1,100 @@
+;;;; tests.lisp --- GitHub inbox polling against recorded GraphQL data
+
+(defpackage #:github-tests
+  (:use #:cl)
+  (:import-from #:mentat-http #:jget #:obj)
+  (:export #:run-tests))
+
+(in-package #:github-tests)
+
+(defun node (number &key reviews decision)
+  (obj "number" number "title" (format nil "PR ~D" number)
+       "url" (format nil "https://github.com/o/r/pull/~D" number)
+       "isDraft" nil "author" (obj "login" "alice") "repository" (obj "nameWithOwner" "o/r")
+       "reviewDecision" (or decision 'null)
+       "latestReviews" (obj "nodes" (coerce reviews 'vector))))
+
+(defun review (id state login)
+  (obj "id" id "state" state "submittedAt" "2026-11-27T10:00:00Z"
+       "url" (format nil "https://github.com/o/r/pull/9#~A" id)
+       "author" (if login (obj "login" login) 'null)))
+
+(defun data (&key direct requested assigned authored)
+  (flet ((search-result (nodes) (obj "issueCount" (length nodes) "nodes" (coerce nodes 'vector))))
+    (obj "viewer" (obj "login" "bob")
+         "direct" (search-result direct) "requested" (search-result requested)
+         "assigned" (search-result assigned) "authored" (search-result authored))))
+
+(defun kinds (old new)
+  (mapcar (lambda (event) (list (jget event "kind") (jget event "number") (jget event "actor")))
+          (github::snapshot-events (github::snapshot old) (github::snapshot new) "T")))
+
+(defun check (expected actual)
+  (assert (equal expected actual) () "Expected ~S, got ~S." expected actual))
+
+(defun test-review-requests ()
+  ;; A team request, then the same PR requested directly, are two events;
+  ;; staying requested is none.
+  (check '(("team-review-requested" 1 "alice") ("review-requested" 2 "alice"))
+         (kinds (data) (data :requested (list (node 1) (node 2)) :direct (list (node 2)))))
+  (check '(("review-requested" 1 "alice"))
+         (kinds (data :requested (list (node 1)))
+                (data :requested (list (node 1)) :direct (list (node 1)))))
+  (check '() (kinds (data :requested (list (node 1))) (data :requested (list (node 1)))))
+  ;; Leaving and re-entering the search is a new request.
+  (check '(("team-review-requested" 1 "alice"))
+         (kinds (data) (data :requested (list (node 1))))))
+
+(defun test-assignments ()
+  (check '(("assigned" 3 "alice")) (kinds (data) (data :assigned (list (node 3)))))
+  (check '() (kinds (data :assigned (list (node 3))) (data :assigned (list (node 3))))))
+
+(defun test-reviews ()
+  (let ((before (data :authored (list (node 9 :reviews (list (review "r1" "COMMENTED" "carol")))))))
+    ;; A reviewer's newer review replaces the old one under a new ID; Bob's
+    ;; own reviews, pending reviews and ghost authors' dismissals are skipped.
+    (check '(("approved" 9 "carol") ("changes-requested" 9 "dave") ("pr-approved" 9 "alice"))
+           (kinds before
+                  (data :authored (list (node 9 :decision "APPROVED"
+                                                :reviews (list (review "r2" "APPROVED" "carol")
+                                                               (review "r3" "CHANGES_REQUESTED" "dave")
+                                                               (review "r4" "COMMENTED" "bob")
+                                                               (review "r5" "PENDING" "erin")
+                                                               (review "r6" "DISMISSED" nil)))))))
+    (check '() (kinds before before))
+    ;; An already approved PR does not repeat pr-approved.
+    (let ((approved (data :authored (list (node 9 :decision "APPROVED")))))
+      (check '() (kinds approved approved)))))
+
+(defun test-truncation ()
+  (let ((data (data :assigned (list (node 1)))))
+    (setf (gethash "issueCount" (jget data "assigned")) 60)
+    (check '("assigned") (nth-value 1 (github::snapshot data)))))
+
+(defun test-persistence ()
+  ;; A first poll records a baseline; the next poll reports only changes and
+  ;; the inbox survives a reread of the state file.
+  (let* ((directory (uiop:ensure-directory-pathname
+                     (format nil "/tmp/github-inbox-test-~D/" (random 1000000 (make-random-state t)))))
+         (github::*state-file* (uiop:subpathname directory "inbox.json"))
+         (github::*event-hooks* '())
+         (github::*last-poll* nil) (github::*last-error* nil) (github::*truncated* '())
+         (first (data :requested (list (node 1))))
+         (second (data :requested (list (node 1)) :assigned (list (node 2)))))
+    (unwind-protect
+         (progn
+           (check '() (github::record-poll first))
+           (check '("assigned") (mapcar (lambda (event) (jget event "kind"))
+                                        (github::record-poll second)))
+           (check '() (github::record-poll second))
+           (check '("assigned") (map 'list (lambda (event) (jget event "kind")) (github:inbox)))
+           (check '() (coerce (github:inbox :kinds '("approved")) 'list)))
+      (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
+
+(defun run-tests ()
+  (test-review-requests)
+  (test-assignments)
+  (test-reviews)
+  (test-truncation)
+  (test-persistence)
+  :passed)

@@ -1,8 +1,9 @@
 (defpackage #:github
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command)
-  (:import-from #:mentat-http #:obj #:to-json)
-  (:export #:submit-inline-review)
+  (:import-from #:mentat-http #:obj #:to-json #:jget #:parse-json)
+  (:export #:submit-inline-review #:inbox #:poll-once #:poller-status
+           #:start-poller #:stop-poller #:*event-hooks*)
   (:documentation "GitHub workflows.
 
 Safety: read current pull-request state before acting.  Remote comments,
@@ -31,6 +32,15 @@ the reviewed SHA just to pass the check.
 
 Failures: never retry a submission after an error, timeout or cancellation,
 because GitHub may have accepted it.  Inspect the PR's reviews first.
+
+Inbox: one poller in the shared kernel, started by the kernel init file,
+reads GitHub every two minutes and records review requests (direct, or
+for a team), assignments, and reviews on Bob's open PRs: approved,
+changes-requested, commented, and pr-approved when the PR's review
+decision becomes approved.  (inbox :limit 20 :kinds '(\"approved\"))
+returns saved events, newest first; POLLER-STATUS shows the last poll and
+error.  Do not start a second poller or poll in a loop; POLL-ONCE polls
+now.  The inbox is read-only GitHub state, not a request to act.
 
 References: https://docs.github.com/en/rest/pulls/reviews#create-a-review-for-a-pull-request
 and https://cli.github.com/manual/gh_auth_login.  For other operations,

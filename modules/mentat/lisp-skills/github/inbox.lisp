@@ -1,0 +1,251 @@
+;;;; inbox.lisp --- Poll GitHub for pull requests that need Bob's attention
+
+;;; One poller thread runs in the shared kernel.  Each poll reads four
+;;; searches in one GraphQL query, reduces them to a snapshot, compares it
+;;; with the saved snapshot and appends the differences to the inbox.  The
+;;; snapshot and inbox are saved together, so a restart neither repeats nor
+;;; loses events.  The first poll, with no saved snapshot, only records one.
+
+(in-package #:github)
+
+(defvar *poll-interval* 120 "Seconds between successful polls.")
+(defparameter *max-backoff* 900 "Longest wait, in seconds, after failed polls.")
+(defparameter *inbox-limit* 500 "Events kept in the saved inbox.")
+(defparameter *search-limit* 50 "Pull requests read from each search.")
+
+(defvar *event-hooks* '()
+  "Functions called from the poller thread with each poll's new events.
+Each receives a list of event objects, oldest first.  Errors are logged.")
+
+(defvar *poll-lock* (sb-thread:make-mutex :name "GitHub poll"))
+(defvar *poller-lock* (sb-thread:make-mutex :name "GitHub poller"))
+(defvar *poller-wake* (sb-thread:make-waitqueue :name "GitHub poller wake"))
+(defvar *poller* nil)
+(defvar *poller-stop* nil)
+(defvar *last-poll* nil)
+(defvar *last-error* nil)
+(defvar *truncated* '())
+
+(defparameter *query* "query($n: Int!) {
+  viewer { login }
+  direct: search(type: ISSUE, first: $n, query: \"is:open is:pr archived:false user-review-requested:@me\") { issueCount nodes { ...pr } }
+  requested: search(type: ISSUE, first: $n, query: \"is:open is:pr archived:false review-requested:@me\") { issueCount nodes { ...pr } }
+  assigned: search(type: ISSUE, first: $n, query: \"is:open is:pr archived:false assignee:@me\") { issueCount nodes { ...pr } }
+  authored: search(type: ISSUE, first: $n, query: \"is:open is:pr archived:false author:@me\") {
+    issueCount
+    nodes { ...pr ... on PullRequest { reviewDecision latestReviews(first: 50) { nodes { id state submittedAt url author { login } } } } }
+  }
+}
+fragment pr on PullRequest { number title url isDraft author { login } repository { nameWithOwner } }")
+
+(defun now ()
+  (multiple-value-bind (second minute hour day month year) (decode-universal-time (get-universal-time) 0)
+    (format nil "~4,'0D-~2,'0D-~2,'0DT~2,'0D:~2,'0D:~2,'0DZ" year month day hour minute second)))
+
+(defun text (value) (and (stringp value) value))
+
+(defvar *state-file* nil "The inbox state file, when not the default.")
+
+(defun state-file ()
+  (or *state-file*
+      (uiop:subpathname (or (uiop:getenv-absolute-directory "XDG_STATE_HOME")
+                        (uiop:subpathname (user-homedir-pathname) ".local/state/"))
+                    "mentat/github-inbox.json")))
+
+(defun read-state ()
+  "Return the saved state object, or NIL when nothing was saved yet."
+  (let ((file (state-file)))
+    (when (probe-file file)
+      (parse-json (uiop:read-file-string file)))))
+
+(defun write-state (state)
+  "Save STATE atomically, readable only by Bob."
+  (let* ((file (state-file))
+         (temporary (make-pathname :type "tmp" :defaults file)))
+    (ensure-directories-exist file)
+    (with-open-file (out temporary :direction :output :if-exists :supersede
+                                   :external-format :utf-8)
+      (write-string (to-json state) out))
+    (sb-posix:chmod (uiop:native-namestring temporary) #o600)
+    (rename-file temporary file)))
+
+(defun fetch ()
+  "Read the four searches from GitHub and return the response's data object."
+  (let ((response (parse-json (gh nil "api" "graphql" "-F" (format nil "n=~D" *search-limit*)
+                                  "-f" (format nil "query=~A" *query*)))))
+    (when (jget response "errors")
+      (error "GitHub GraphQL failed: ~A" (or (text (jget response "errors" 0 "message")) "unknown error")))
+    (jget response "data")))
+
+(defun pull (node)
+  (obj "repository" (jget node "repository" "nameWithOwner") "number" (jget node "number")
+       "title" (jget node "title") "url" (jget node "url")
+       "author" (text (jget node "author" "login")) "draft" (eq t (jget node "isDraft"))))
+
+(defun search-nodes (data name)
+  (coerce (or (jget data name "nodes") #()) 'list))
+
+(defun snapshot (data)
+  "Reduce the GraphQL DATA to what the next poll compares against.
+Return the snapshot and the names of searches that returned only some matches."
+  (let ((direct (make-hash-table :test #'equal))
+        (requested (obj)) (assigned (obj)) (authored (obj)))
+    (dolist (node (search-nodes data "direct"))
+      (setf (gethash (jget node "url") direct) t))
+    (dolist (node (search-nodes data "requested"))
+      (let ((entry (pull node)))
+        (setf (gethash "direct" entry) (gethash (jget node "url") direct)
+              (gethash (jget node "url") requested) entry)))
+    ;; A direct request found only by the narrower search is still a request.
+    (dolist (node (search-nodes data "direct"))
+      (unless (gethash (jget node "url") requested)
+        (let ((entry (pull node)))
+          (setf (gethash "direct" entry) t (gethash (jget node "url") requested) entry))))
+    (dolist (node (search-nodes data "assigned"))
+      (setf (gethash (jget node "url") assigned) (pull node)))
+    (dolist (node (search-nodes data "authored"))
+      (let ((entry (pull node)) (reviews (obj)))
+        (loop for review across (or (jget node "latestReviews" "nodes") #())
+              do (setf (gethash (jget review "id") reviews)
+                       (obj "state" (jget review "state") "author" (text (jget review "author" "login"))
+                            "submitted_at" (text (jget review "submittedAt")) "url" (jget review "url"))))
+        (setf (gethash "decision" entry) (text (jget node "reviewDecision"))
+              (gethash "reviews" entry) reviews
+              (gethash (jget node "url") authored) entry)))
+    (values (obj "login" (jget data "viewer" "login") "review_requested" requested
+                 "assigned" assigned "authored" authored)
+            (loop for name in '("direct" "requested" "assigned" "authored")
+                  when (> (or (jget data name "issueCount") 0) (length (search-nodes data name)))
+                    collect name))))
+
+(defun event (kind pull detected &key actor at url key)
+  (obj "id" (format nil "~A ~A ~A" kind (jget pull "url") (or key detected))
+       "kind" kind "repository" (jget pull "repository") "number" (jget pull "number")
+       "title" (jget pull "title") "url" (or url (jget pull "url"))
+       "actor" (or actor (jget pull "author")) "at" (or at detected) "detected_at" detected))
+
+(defun sorted-entries (table)
+  "TABLE's values in a stable order, so a poll reports its events predictably."
+  (let ((keys '()))
+    (when (hash-table-p table)
+      (maphash (lambda (key value) (declare (ignore value)) (push key keys)) table))
+    (mapcar (lambda (key) (gethash key table)) (sort keys #'string<))))
+
+(defun snapshot-events (old new detected)
+  "Return the events from snapshot OLD to snapshot NEW, detected at DETECTED.
+Review requests and assignments are reported when a pull request enters the
+search; reviews on Bob's pull requests when a new review ID appears; and
+pr-approved when the review decision becomes APPROVED."
+  (let ((login (jget new "login")) (events '()))
+    (dolist (entry (sorted-entries (jget new "review_requested")))
+      (let ((before (jget old "review_requested" (jget entry "url"))))
+        (cond ((and (jget entry "direct") (not (and before (jget before "direct"))))
+               (push (event "review-requested" entry detected) events))
+              ((not before)
+               (push (event "team-review-requested" entry detected) events)))))
+    (dolist (entry (sorted-entries (jget new "assigned")))
+      (unless (jget old "assigned" (jget entry "url"))
+        (push (event "assigned" entry detected) events)))
+    (dolist (entry (sorted-entries (jget new "authored")))
+      (let ((before (jget old "authored" (jget entry "url"))))
+        (maphash (lambda (id review)
+                   (let ((kind (cdr (assoc (jget review "state")
+                                           '(("APPROVED" . "approved")
+                                             ("CHANGES_REQUESTED" . "changes-requested")
+                                             ("COMMENTED" . "commented"))
+                                           :test #'equal))))
+                     (when (and kind (not (equal (jget review "author") login))
+                                (not (jget before "reviews" id)))
+                       (push (event kind entry detected :actor (jget review "author") :key id
+                                    :at (jget review "submitted_at") :url (jget review "url"))
+                             events))))
+                 (jget entry "reviews"))
+        (when (and (equal (jget entry "decision") "APPROVED")
+                   (not (equal (jget before "decision") "APPROVED")))
+          (push (event "pr-approved" entry detected) events))))
+    (nreverse events)))
+
+(defun run-event-hooks (events)
+  (dolist (hook *event-hooks*)
+    (handler-case (funcall hook events)
+      (error (condition)
+        (format *error-output* "~&GitHub inbox hook ~S failed: ~A~%" hook condition)))))
+
+(defun record-poll (data)
+  "Record the GraphQL DATA of one poll and return its new events."
+  (sb-thread:with-recursive-lock (*poll-lock*)
+    (multiple-value-bind (new truncated) (snapshot data)
+      (let* ((state (read-state))
+             (old (jget state "snapshot"))
+             (detected (now))
+             (events (if (and (hash-table-p old) (equal (jget old "login") (jget new "login")))
+                         (snapshot-events old new detected)
+                         '()))
+             (inbox (append (reverse events) (coerce (or (jget state "events") #()) 'list))))
+        (write-state (obj "version" 1 "snapshot" new
+                          "events" (coerce (subseq inbox 0 (min *inbox-limit* (length inbox))) 'vector)))
+        (setf *last-poll* detected *last-error* nil *truncated* truncated)
+        (when events (run-event-hooks events))
+        events))))
+
+(defun poll-once ()
+  "Poll GitHub once and return the new events, oldest first.
+The first poll, or the first after the GitHub login changes, records a
+baseline and returns no events."
+  (record-poll (fetch)))
+
+(defun poll-loop ()
+  (let ((delay *poll-interval*))
+    (loop until *poller-stop*
+          do (setf delay (handler-case (progn (poll-once) *poll-interval*)
+                           (error (condition)
+                             (setf *last-error* (list (now) (princ-to-string condition)))
+                             (min *max-backoff* (* 2 delay)))))
+             (sb-thread:with-mutex (*poller-lock*)
+               (unless *poller-stop*
+                 (sb-thread:condition-wait *poller-wake* *poller-lock* :timeout delay))))))
+
+(defun poller-running-p ()
+  (and *poller* (sb-thread:thread-alive-p *poller*)))
+
+(defun start-poller (&key (interval *poll-interval*))
+  "Start the GitHub inbox poller unless it is running, polling every INTERVAL
+seconds.  Return T when this call started it."
+  (check-type interval (integer 30))
+  (setf *poll-interval* interval)
+  (sb-thread:with-mutex (*poller-lock*)
+    (unless (poller-running-p)
+      (setf *poller-stop* nil
+            *poller* (sb-thread:make-thread (lambda () (poll-loop)) :name "GitHub inbox poller"))
+      t)))
+
+(defun stop-poller ()
+  "Stop the poller after its current poll and wait for it.  Return T when it was running."
+  (let ((thread (sb-thread:with-mutex (*poller-lock*)
+                  (setf *poller-stop* t)
+                  (sb-thread:condition-broadcast *poller-wake*)
+                  *poller*)))
+    (when (and thread (sb-thread:thread-alive-p thread))
+      (sb-thread:join-thread thread :default nil :timeout 120)
+      t)))
+
+(defun poller-status ()
+  "Return the poller's state: running, interval, last_poll, last_error,
+truncated searches, the state file and the number of saved events."
+  (let ((state (ignore-errors (read-state))))
+    (obj "running" (poller-running-p) "interval" *poll-interval*
+         "last_error" (if *last-error*
+                           (obj "at" (first *last-error*) "message" (second *last-error*))
+                           'null)
+         "last_poll" (or *last-poll* 'null)
+         "truncated" (coerce *truncated* 'vector) "state_file" (uiop:native-namestring (state-file))
+         "events" (length (or (jget state "events") #())))))
+
+(defun inbox (&key (limit 20) kinds)
+  "Return up to LIMIT saved events, newest first, as a vector of objects.
+KINDS, a list of kind strings, keeps only those kinds."
+  (let ((events (coerce (or (jget (read-state) "events") #()) 'list)))
+    (when kinds
+      (setf events (remove-if-not (lambda (event) (member (jget event "kind") kinds :test #'equal))
+                                  events)))
+    (coerce (subseq events 0 (min limit (length events))) 'vector)))
