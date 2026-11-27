@@ -8,7 +8,7 @@
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command)
   (:import-from #:mentat-http #:obj)
-  (:export #:create #:clean #:start-job #:jobs #:*setup-functions*)
+  (:export #:create #:clean #:clean-when-ready #:start-job #:jobs #:*setup-functions*)
   (:documentation
    "Create Git worktrees under the main checkout's .worktrees directory and
 clean them up without losing commits.
@@ -16,6 +16,7 @@ clean them up without losing commits.
   (worktree:create repo \"BRA-1-fix-login\")           new branch from origin/main
   (worktree:clean dir)                                check first
   (worktree:clean dir :remote :delete)                also delete origin's branch
+  (worktree:clean-when-ready dir :remote :keep)       wait in a background job
   (worktree:jobs)                                     background setup and logs
 
 CREATE never reuses or overwrites a path or branch.  It adds the worktree
@@ -32,7 +33,16 @@ sessions, and branches whose commits are neither on a remote branch nor
 squash-merged into origin's default branch.  :FORCE T discards uncommitted
 and untracked changes, only when Bob explicitly authorizes it; the commit
 checks still apply.  A failed cleanup may have changed state: inspect the
-worktree, branches and sessions before retrying."))
+worktree, branches and sessions before retrying.
+
+CLEAN-WHEN-READY queues cleanup from an independent Mentat session outside
+DIR, such as one in the main checkout.  Do not start it in a session to be
+removed: the job itself would keep that session busy.  It waits until the
+target sessions are idle and not displayed.  Ask Bob to leave their buffers
+if needed; never change his windows.  The job reports to its launching session
+and stops after :TIMEOUT seconds (default 300) if still blocked.  It uses CLEAN
+without :FORCE and never deletes a remote branch; use :REMOTE :KEEP only after
+Bob confirms.  If the branch or HEAD changes while waiting, it stops."))
 
 (in-package #:worktree)
 
@@ -182,24 +192,29 @@ already has its changes, as after a squash merge."
                       (str:trim (git main '("rev-parse" "refs/remotes/origin/HEAD^{tree}"))))))
         (squash-merged-p main branch))))
 
-(defun clean (directory &key (remote :check) force)
-  "Remove worktree DIRECTORY, its local branch and its Mentat sessions.
-REMOTE is :CHECK, :DELETE or :KEEP for a branch that still exists on origin.
-FORCE discards uncommitted and untracked changes."
-  (unless (member remote '(:check :delete :keep))
-    (error "REMOTE must be :CHECK, :DELETE or :KEEP, not ~S." remote))
+(defun cleanup-target (directory)
+  "Return the canonical target, main checkout and Git record for DIRECTORY."
   (unless (and (stringp directory) (uiop:directory-exists-p directory))
     (error "Worktree must be an existing directory, not ~S." directory))
   (let* ((target (uiop:native-namestring (truename (uiop:ensure-directory-pathname directory))))
          (records (worktree-records target))
          (main (record-value (first records) "worktree "))
          (record (find-if (lambda (record) (same-directory-p (record-value record "worktree ") target))
-                          records))
-         (branch (and record (record-value record "branch refs/heads/"))))
+                          records)))
     (unless record (error "Not a registered Git worktree: ~A" target))
     (when (same-directory-p main target) (error "Cannot clean the main checkout: ~A" target))
+    (values target main record)))
+
+(defun clean (directory &key (remote :check) force)
+  "Remove worktree DIRECTORY, its local branch and its Mentat sessions.
+REMOTE is :CHECK, :DELETE or :KEEP for a branch that still exists on origin.
+FORCE discards uncommitted and untracked changes."
+  (unless (member remote '(:check :delete :keep))
+    (error "REMOTE must be :CHECK, :DELETE or :KEEP, not ~S." remote))
+  (multiple-value-bind (target main record) (cleanup-target directory)
     (check-closable target)
-    (let* ((remote-exists
+    (let* ((branch (record-value record "branch refs/heads/"))
+           (remote-exists
              (and branch
                   (zerop (nth-value 1 (git main '("config" "--get" "remote.origin.url") :accept '(0 1))))
                   (zerop (nth-value 1 (git main (list "ls-remote" "--exit-code" "--heads" "origin"
@@ -229,3 +244,30 @@ origin's default branch lacks; push or merge it first." branch))
         (error (condition)
           (error "Worktree ~A was removed, but cleanup failed: ~A Inspect the branches and sessions before retrying."
                  target condition))))))
+
+(defun clean-when-ready (directory &key (remote :check) (timeout 300))
+  "Return a kernel job ID for CLEAN once DIRECTORY's sessions can close.
+Call from an independent session outside DIRECTORY.  Wait up to TIMEOUT
+seconds for session blockers.  REMOTE is :CHECK or :KEEP; never force cleanup."
+  (check-type remote (member :check :keep))
+  (check-type timeout (integer 1 *))
+  (multiple-value-bind (target main record) (cleanup-target directory)
+    (declare (ignore main))
+    (unless (and (mentat-kernel:session-id)
+                 (not (uiop:subpathp (truename (mentat-kernel:session-directory))
+                                    (pathname target)))
+                 (not (sessions:current-parent)))
+      (error "Start deferred cleanup from an independent Mentat session outside ~A." target))
+    (mentat-kernel:start-job
+     (format nil "Clean worktree ~A" (car (last (pathname-directory (pathname target)))))
+     (lambda ()
+       (loop with deadline = (+ (get-internal-real-time) (* timeout internal-time-units-per-second))
+             for blockers = (sessions:directory-blockers target)
+             for remaining = (/ (- deadline (get-internal-real-time)) internal-time-units-per-second)
+             when (<= remaining 0)
+               do (error "Timed out waiting to clean ~A.~{~%  ~A~}" target (coerce blockers 'list))
+             when (zerop (length blockers))
+               do (unless (equal record (nth-value 2 (cleanup-target target)))
+                    (error "Worktree changed while cleanup was waiting; inspect ~A before retrying." target))
+                  (return (clean target :remote remote))
+             do (sleep (min 2 remaining)))))))
