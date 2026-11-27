@@ -11,6 +11,7 @@
   (obj "number" number "title" (format nil "PR ~D" number)
        "url" (format nil "https://github.com/o/r/pull/~D" number)
        "isDraft" nil "author" (obj "login" "alice") "repository" (obj "nameWithOwner" "o/r")
+       "headRefName" (format nil "Feature-~D" number) "headRepository" (obj "nameWithOwner" "Fork/R")
        "reviewDecision" (or decision 'null)
        "latestReviews" (obj "nodes" (coerce reviews 'vector))))
 
@@ -132,6 +133,9 @@
              (check '(("o/r#2 PR 2" "Assigned" nil) ("o/r#4 PR 4" "Assigned" nil))
                     (mapcar (lambda (item) (list (getf item :title) (getf item :kind) (getf item :urgent)))
                             (first sent)))
+             ;; Subjects name the PR and its head branch, which links sessions.
+             (check '("github-pr:o/r#2" "git-branch:github.com/fork/r:Feature-2")
+                    (getf (first (first sent)) :subjects))
              (check 0 (github:deliver-pending :deliver (lambda (items) (push items sent))))
              (check 1 (length sent))
              (check nil github::*last-delivery-error*)))

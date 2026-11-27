@@ -59,7 +59,8 @@ Each receives a list of event objects, oldest first.  Errors are logged.")
     nodes { ...pr ... on PullRequest { reviewDecision latestReviews(first: 50) { nodes { id state submittedAt url author { login } } } } }
   }
 }
-fragment pr on PullRequest { number title url isDraft author { login } repository { nameWithOwner } }")
+fragment pr on PullRequest { number title url isDraft author { login } repository { nameWithOwner }
+  headRefName headRepository { nameWithOwner } }")
 
 (defun now ()
   (multiple-value-bind (second minute hour day month year) (decode-universal-time (get-universal-time) 0)
@@ -103,7 +104,9 @@ fragment pr on PullRequest { number title url isDraft author { login } repositor
 (defun pull (node)
   (obj "repository" (jget node "repository" "nameWithOwner") "number" (jget node "number")
        "title" (jget node "title") "url" (jget node "url")
-       "author" (text (jget node "author" "login")) "draft" (eq t (jget node "isDraft"))))
+       "author" (text (jget node "author" "login")) "draft" (eq t (jget node "isDraft"))
+       "branch" (text (jget node "headRefName"))
+       "head_repository" (text (jget node "headRepository" "nameWithOwner"))))
 
 (defun search-nodes (data name)
   (coerce (or (jget data name "nodes") #()) 'list))
@@ -145,7 +148,8 @@ Return the snapshot and the names of searches that returned only some matches."
   (obj "id" (format nil "~A ~A ~A" kind (jget pull "url") (or key detected))
        "kind" kind "repository" (jget pull "repository") "number" (jget pull "number")
        "title" (jget pull "title") "url" (or url (jget pull "url"))
-       "actor" actor "at" (or at detected) "detected_at" detected))
+       "actor" actor "at" (or at detected) "detected_at" detected
+       "branch" (jget pull "branch") "head_repository" (jget pull "head_repository")))
 
 (defun sorted-entries (table)
   "TABLE's values in a stable order, so a poll reports its events predictably."
@@ -246,6 +250,17 @@ pr-approved when the review decision becomes APPROVED."
         (when events (run-event-hooks events))
         events))))
 
+(defun event-subjects (event)
+  "Return the inbox subjects EVENT is about: its pull request and, when
+known, the head branch, which links it to Mentat sessions on that branch."
+  (let ((repository (text (jget event "repository")))
+        (head (text (jget event "head_repository")))
+        (branch (text (jget event "branch"))))
+    (append (when repository
+              (list (format nil "github-pr:~(~A~)#~D" repository (jget event "number"))))
+            (when (and head branch)
+              (list (format nil "git-branch:github.com/~(~A~):~A" head branch))))))
+
 (defun inbox-item (event)
   "Return EVENT as a Mentat inbox item."
   (list :id (format nil "github ~A" (jget event "id"))
@@ -255,7 +270,8 @@ pr-approved when the review decision becomes APPROVED."
         :actor (text (jget event "actor"))
         :url (text (jget event "url"))
         :time (text (jget event "at"))
-        :urgent (and (member (jget event "kind") *urgent-kinds* :test #'equal) t)))
+        :urgent (and (member (jget event "kind") *urgent-kinds* :test #'equal) t)
+        :subjects (event-subjects event)))
 
 (defun deliver-pending (&key (deliver #'mentat-emacs:deliver-inbox))
   "Send saved events Emacs has not accepted yet to the Mentat inbox, oldest
