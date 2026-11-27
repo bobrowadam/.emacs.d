@@ -54,7 +54,7 @@
 (declare-function bob/elpaca-package-dir "init-generated" (package))
 (declare-function fnm-auto-use-mode "fnm" (&optional arg))
 (declare-function mentat-extension-status "mentat" (extension))
-(declare-function mentat--register-extension "mentat-extensions" (name source tools))
+(declare-function mentat--register-extension "mentat-extensions" (name source tools &optional prompt-file))
 (declare-function mentat-reset-extensions "mentat-extensions" ())
 (declare-function mentat-reset-subagent-definitions "mentat" ())
 (declare-function mentat--register-subagent "mentat" (&rest args))
@@ -354,6 +354,11 @@ ledger retrieval.")
   (mentat-define-extension web-search
     :source "/Users/bob/.pi/agent/extensions/src/web-search/index.ts"
     :tools (exa_search jina_reader))
+  (mentat-define-extension gist-orchestrator
+    :prompt-file (expand-file-name "~/dotfiles/bradwell/gist-orchestrator-role.md"))
+  (mentat-define-extension feature-orchestrator
+    :prompt-file (expand-file-name "modules/mentat/feature-orchestrator-role.md"
+                                  user-emacs-directory))
   ;; Loaded from the worktree so Work keeps running the main checkout.
   (mentat-define-extension lisp-kernel
     :source "/Users/bob/source/mentat/pi-extensions/src/mentat-lisp-kernel.ts"

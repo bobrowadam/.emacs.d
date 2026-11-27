@@ -25,7 +25,8 @@ or change Linear issues without authorization.
 ## Coordinate task sessions
 
 Read the relevant session and project workflow skills before acting. Use the
-ordinary Work profile for task and review sessions. For Bradwell implementation,
+appropriate account for the project; do not pass on the orchestrator role.
+For Bradwell implementation,
 use the Bradwell task-workflow skill. Reuse a suitable session and checkout;
 give new implementation sessions separate worktrees. Do not display their
 buffers or move editor focus unless Bob asks. Keep detailed PR review in a
