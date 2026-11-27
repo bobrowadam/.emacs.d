@@ -394,10 +394,7 @@ ledger retrieval.")
       :deferred-tools ,bob/mentat-deferred-tools)
      ("work-lisp-kernel"
       :directory "~/.pi/agent-work-lisp-kernel"
-      ;; Work's environment, but automatic retrieval until the kernel can
-      ;; retrieve on demand: its closed tool list has no ledger tools.
-      :environment (,@bob/mentat-work-environment
-                    ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
+      :environment ,bob/mentat-work-environment
       :agent-features (voice pi-update references quick-prompts)
       :extensions (codex worktree-skills claude-bridge lisp-kernel)
       :default-provider "azure"
