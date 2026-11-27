@@ -161,9 +161,6 @@ Classify transport failures separately from upgrade incompatibilities. Do not
 restart Emacs or retry potentially state-changing evaluations without evidence
 that supports doing so.
 
-Hindsight is a separate system. Check its configuration, authentication
-requirements, persistence, and lifecycle independently when a release affects it.
-
 * Procedure
 
 ** Establish the baseline
