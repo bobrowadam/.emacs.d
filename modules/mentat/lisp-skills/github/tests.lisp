@@ -71,6 +71,25 @@
     (setf (gethash "issueCount" (jget data "assigned")) 60)
     (check '("assigned") (nth-value 1 (github::snapshot data)))))
 
+(defun test-subscriptions ()
+  (flet ((kept (rules repository kind)
+           (and (github::subscribed-p (obj "repository" repository "kind" kind)
+                                      (github::check-subscriptions rules))
+                t)))
+    (let ((rules '((:repositories ("acme/*") :kinds :all)
+                   (:repositories ("bob/tool") :kinds ("approved" "pr-approved")))))
+      (check '(t t nil nil nil)
+             (list (kept rules "acme/api" "commented")
+                   (kept rules "Bob/Tool" "approved")
+                   (kept rules "bob/tool" "commented")
+                   (kept rules "acme-labs/api" "assigned")
+                   (kept '() "acme/api" "assigned"))))
+    (dolist (rules '(((:repositories ("acme") :kinds :all))
+                     ((:repositories :all :kinds ("approval")))
+                     ((:kinds :all))))
+      (assert (handler-case (progn (github::check-subscriptions rules) nil) (error () t))
+              () "Expected ~S to be rejected." rules))))
+
 (defun test-persistence ()
   ;; A first poll records a baseline; the next poll reports only changes and
   ;; the inbox survives a reread of the state file.
@@ -78,6 +97,7 @@
                      (format nil "/tmp/github-inbox-test-~D/" (random 1000000 (make-random-state t)))))
          (github::*state-file* (uiop:subpathname directory "inbox.json"))
          (github::*event-hooks* '())
+         (github::*subscriptions* '((:repositories :all :kinds :all)))
          (github::*last-poll* nil) (github::*last-error* nil) (github::*truncated* '())
          (first (data :requested (list (node 1))))
          (second (data :requested (list (node 1)) :assigned (list (node 2)))))
@@ -88,7 +108,19 @@
                                         (github::record-poll second)))
            (check '() (github::record-poll second))
            (check '("assigned") (map 'list (lambda (event) (jget event "kind")) (github:inbox)))
-           (check '() (coerce (github:inbox :kinds '("approved")) 'list)))
+           (check '() (coerce (github:inbox :kinds '("approved")) 'list))
+           ;; An unsubscribed event is dropped, and a later subscription does
+           ;; not bring it back.
+           (let ((github::*subscriptions* '((:repositories ("other/*") :kinds :all))))
+             (check '() (github::record-poll (data :assigned (list (node 2) (node 3))))))
+           (check '() (github::record-poll (data :assigned (list (node 2) (node 3)))))
+           ;; A malformed subscription fails the poll before it saves, so the
+           ;; event is still reported once the rule is fixed.
+           (let ((github::*subscriptions* '((:repositories "o/r" :kinds :all))))
+             (assert (handler-case (progn (github::record-poll (data :assigned (list (node 4)))) nil)
+                       (error () t))))
+           (check '("assigned") (mapcar (lambda (event) (jget event "kind"))
+                                        (github::record-poll (data :assigned (list (node 4)))))))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
 
 (defun run-tests ()
@@ -96,5 +128,6 @@
   (test-assignments)
   (test-reviews)
   (test-truncation)
+  (test-subscriptions)
   (test-persistence)
   :passed)

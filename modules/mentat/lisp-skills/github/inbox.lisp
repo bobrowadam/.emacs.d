@@ -13,6 +13,18 @@
 (defparameter *inbox-limit* 500 "Events kept in the saved inbox.")
 (defparameter *search-limit* 50 "Pull requests read from each search.")
 
+(defparameter *event-kinds*
+  '("review-requested" "team-review-requested" "assigned"
+    "approved" "changes-requested" "commented" "pr-approved")
+  "Every kind of inbox event.")
+
+(defvar *subscriptions* '((:repositories :all :kinds :all))
+  "Which events the inbox keeps: a list of rules, each a plist with
+:REPOSITORIES, a list of \"owner/name\" or \"owner/*\" patterns, and :KINDS,
+a list of event kinds from *EVENT-KINDS*.  Either may be :ALL.  An event is
+kept when any rule matches both its repository and kind.  Changes apply to
+later events only.")
+
 (defvar *event-hooks* '()
   "Functions called from the poller thread with each poll's new events.
 Each receives a list of event objects, oldest first.  Errors are logged.")
@@ -165,6 +177,39 @@ pr-approved when the review decision becomes APPROVED."
           (push (event "pr-approved" entry detected) events))))
     (nreverse events)))
 
+(defun check-subscriptions (rules)
+  "Signal an error describing the first malformed rule in RULES."
+  (unless (listp rules) (error "GitHub subscriptions must be a list of rules."))
+  (dolist (rule rules rules)
+    (destructuring-bind (&key (repositories nil repositories-p) (kinds nil kinds-p)) rule
+      (unless (and repositories-p kinds-p)
+        (error "GitHub subscription ~S needs :repositories and :kinds." rule))
+      (unless (or (eq repositories :all)
+                  (and (consp repositories)
+                       (every (lambda (pattern) (and (stringp pattern) (= (count #\/ pattern) 1)))
+                              repositories)))
+        (error "GitHub subscription ~S: :repositories is :all or a list of owner/name or owner/* patterns." rule))
+      (unless (or (eq kinds :all)
+                  (and (consp kinds) (subsetp kinds *event-kinds* :test #'equal)))
+        (error "GitHub subscription ~S: :kinds is :all or a list of ~{~A~^, ~}." rule *event-kinds*)))))
+
+(defun repository-matches-p (pattern repository)
+  (let ((owner (subseq pattern 0 (position #\/ pattern))))
+    (if (string= pattern (format nil "~A/*" owner))
+        (and (> (length repository) (1+ (length owner)))
+             (string-equal owner repository :end2 (length owner))
+             (char= #\/ (char repository (length owner))))
+        (string-equal pattern repository))))
+
+(defun subscribed-p (event rules)
+  (some (lambda (rule)
+          (destructuring-bind (&key repositories kinds) rule
+            (and (or (eq repositories :all)
+                     (some (lambda (pattern) (repository-matches-p pattern (jget event "repository")))
+                           repositories))
+                 (or (eq kinds :all) (member (jget event "kind") kinds :test #'equal)))))
+        rules))
+
 (defun run-event-hooks (events)
   (dolist (hook *event-hooks*)
     (handler-case (funcall hook events)
@@ -175,11 +220,13 @@ pr-approved when the review decision becomes APPROVED."
   "Record the GraphQL DATA of one poll and return its new events."
   (sb-thread:with-recursive-lock (*poll-lock*)
     (multiple-value-bind (new truncated) (snapshot data)
-      (let* ((state (read-state))
+      (let* ((rules (check-subscriptions *subscriptions*))
+             (state (read-state))
              (old (jget state "snapshot"))
              (detected (now))
              (events (if (and (hash-table-p old) (equal (jget old "login") (jget new "login")))
-                         (snapshot-events old new detected)
+                         (remove-if-not (lambda (event) (subscribed-p event rules))
+                                        (snapshot-events old new detected))
                          '()))
              (inbox (append (reverse events) (coerce (or (jget state "events") #()) 'list))))
         (write-state (obj "version" 1 "snapshot" new
@@ -234,6 +281,7 @@ seconds.  Return T when this call started it."
 truncated searches, the state file and the number of saved events."
   (let ((state (ignore-errors (read-state))))
     (obj "running" (poller-running-p) "interval" *poll-interval*
+         "subscriptions" (let ((*print-case* :downcase)) (prin1-to-string *subscriptions*))
          "last_error" (if *last-error*
                            (obj "at" (first *last-error*) "message" (second *last-error*))
                            'null)

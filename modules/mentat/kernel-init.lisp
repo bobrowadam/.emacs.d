@@ -9,6 +9,11 @@
  (lambda ()
    (handler-case
        (progn (load-skill "github")
+              ;; Which events the inbox keeps; any matching rule keeps one.
+              ;; Kinds: review-requested team-review-requested assigned
+              ;; approved changes-requested commented pr-approved.
+              (setf (symbol-value (find-symbol "*SUBSCRIPTIONS*" '#:github))
+                    '((:repositories :all :kinds :all)))
               (uiop:symbol-call '#:github '#:start-poller))
      (error (condition)
        (format *error-output* "~&GitHub inbox poller did not start: ~A~%" condition))))
