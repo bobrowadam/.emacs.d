@@ -8,11 +8,8 @@
 (sb-thread:make-thread
  (lambda ()
    (handler-case
-       (progn
-         (sb-thread:with-recursive-lock (mentat-kernel::*asdf-lock*)
-           (asdf:load-asd #p"~/.emacs.d/modules/mentat/lisp-skills/github/github.asd"))
-         (mentat-kernel::load-system "github")
-         (uiop:symbol-call '#:github '#:start-poller))
+       (progn (load-skill "github")
+              (uiop:symbol-call '#:github '#:start-poller))
      (error (condition)
        (format *error-output* "~&GitHub inbox poller did not start: ~A~%" condition))))
  :name "Start GitHub inbox poller")
