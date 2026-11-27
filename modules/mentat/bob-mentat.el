@@ -398,7 +398,7 @@ ledger retrieval.")
       ;; retrieve on demand: its closed tool list has no ledger tools.
       :environment (,@bob/mentat-work-environment
                     ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
-      :agent-features nil
+      :agent-features (voice pi-update references quick-prompts)
       :extensions (codex worktree-skills claude-bridge lisp-kernel)
       :default-provider "azure"
       :default-model "gpt-6.2-sol"
@@ -413,7 +413,7 @@ ledger retrieval.")
       :directory "~/.pi/agent-lisp-kernel"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
                     ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
-      :agent-features nil
+      :agent-features (voice pi-update references quick-prompts)
       :extensions (codex worktree-skills claude-bridge lisp-kernel)
       :default-provider "openai-codex"
       :default-model "gpt-6.2-sol"
