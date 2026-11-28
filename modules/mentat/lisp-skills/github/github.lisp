@@ -43,7 +43,8 @@ decision becomes approved.  (inbox :limit 20 :kinds '(\"approved\"))
 returns saved events, newest first; POLLER-STATUS shows the last poll and
 error.  Each poller cycle appends one JSON line to the log_file it names:
 time, ok, new events, delivered, errors and the next delay.  The log
-rotates to one .1 backup past *LOG-LIMIT* bytes, 1 MB.  Do not start a second poller or poll in a loop; POLL-ONCE polls
+rotates to one .1 backup past *LOG-LIMIT* bytes, 10 MB, so both stay
+under 20 MB.  Do not start a second poller or poll in a loop; POLL-ONCE polls
 now.  *SUBSCRIPTIONS*, set in the kernel init file, chooses which
 repositories and kinds the inbox keeps.  The poller delivers new events to
 Mentat's Emacs inbox, M-x mentat-inbox, keeping any Emacs did not accept

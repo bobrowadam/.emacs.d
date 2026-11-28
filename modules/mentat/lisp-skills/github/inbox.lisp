@@ -12,7 +12,7 @@
 (defparameter *max-backoff* 900 "Longest wait, in seconds, after failed polls.")
 (defparameter *inbox-limit* 500 "Events kept in the saved inbox.")
 (defparameter *search-limit* 50 "Pull requests read from each search.")
-(defparameter *log-limit* (* 1024 1024)
+(defparameter *log-limit* (* 10 1024 1024)
   "Bytes in the poll log before it is rotated to its single .1 backup.")
 
 (defparameter *event-kinds*
