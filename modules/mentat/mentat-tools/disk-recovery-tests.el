@@ -3,7 +3,7 @@
 (require 'ert)
 (require 'cl-lib)
 
-;; Load the skill once with `mentat-skill-read' before running these tests.
+;; Tests for the retained legacy disk-recovery Elisp implementation.
 
 (ert-deftest mentat-disk-test-runtime-retains-installed-binaries ()
   (let* ((root (make-temp-file "mentat-disk-test-" t))

@@ -1,7 +1,7 @@
 ;;; elasticsearch.el --- Elastic MCP and Kibana helpers -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; Credential-aware transport for the Elasticsearch Org skill.
+;; Credential-aware transport for legacy Elasticsearch helpers.
 
 ;;; Code:
 

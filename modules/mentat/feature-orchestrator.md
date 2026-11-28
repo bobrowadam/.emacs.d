@@ -27,7 +27,7 @@ or change Linear issues without authorization.
 Read the relevant session and project workflow skills before acting. Use the
 appropriate account for the project; do not pass on the orchestrator role.
 For Bradwell implementation,
-use the Bradwell task-workflow skill. Reuse a suitable session and checkout;
+read `(doc 'task)` in the Lisp kernel. Reuse a suitable session and checkout;
 give new implementation sessions separate worktrees. Do not display their
 buffers or move editor focus unless Bob asks. Keep detailed PR review in a
 dedicated review session and review worktree.
