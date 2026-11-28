@@ -41,15 +41,14 @@ for a team), assignments, and reviews on Bob's open PRs: approved,
 changes-requested, commented, and pr-approved when the PR's review
 decision becomes approved.  (inbox :limit 20 :kinds '(\"approved\"))
 returns saved events, newest first; POLLER-STATUS shows the last poll and
-error.  Each poller cycle appends one JSON line to the log_file it names:
-time, ok, new events, delivered, errors and the next delay.  The log
-rotates to one .1 backup past *LOG-LIMIT* bytes, 10 MB, so both stay
-under 20 MB.  Do not start a second poller or poll in a loop; POLL-ONCE polls
-now.  *SUBSCRIPTIONS*, set in the kernel init file, chooses which
-repositories and kinds the inbox keeps.  The poller delivers new events to
-Mentat's Emacs inbox, M-x mentat-inbox, keeping any Emacs did not accept
-for the next poll; *URGENT-KINDS* also play a sound there.  The inbox is
-read-only GitHub state, not a request to act.
+error.  Each poller cycle logs a github poll event to the kernel log:
+ok, new events, delivered, errors and the next delay.  Do not start a
+second poller or poll in a loop; POLL-ONCE polls now.  *SUBSCRIPTIONS*, set
+in the kernel init file, chooses which repositories and kinds the inbox
+keeps.  The poller delivers new events to Mentat's Emacs inbox, M-x
+mentat-inbox, keeping any Emacs did not accept for the next poll;
+*URGENT-KINDS* also play a sound there.  The inbox is read-only GitHub
+state, not a request to act.
 
 References: https://docs.github.com/en/rest/pulls/reviews#create-a-review-for-a-pull-request
 and https://cli.github.com/manual/gh_auth_login.  For other operations,

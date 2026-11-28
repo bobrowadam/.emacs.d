@@ -12,8 +12,6 @@
 (defparameter *max-backoff* 900 "Longest wait, in seconds, after failed polls.")
 (defparameter *inbox-limit* 500 "Events kept in the saved inbox.")
 (defparameter *search-limit* 50 "Pull requests read from each search.")
-(defparameter *log-limit* (* 10 1024 1024)
-  "Bytes in the poll log before it is rotated to its single .1 backup.")
 
 (defparameter *event-kinds*
   '("review-requested" "team-review-requested" "assigned"
@@ -94,22 +92,6 @@ fragment pr on PullRequest { number title url isDraft author { login } repositor
       (write-string (to-json state) out))
     (sb-posix:chmod (uiop:native-namestring temporary) #o600)
     (rename-file temporary file)))
-
-(defun log-file ()
-  (make-pathname :type "log" :defaults (state-file)))
-
-(defun log-poll (entry)
-  "Append ENTRY, a JSON object, to the poll log, readable only by Bob.
-Past *LOG-LIMIT* bytes, the log first replaces its .1 backup."
-  (let* ((file (log-file))
-         (path (uiop:native-namestring file)))
-    (ensure-directories-exist file)
-    (when (and (probe-file file) (> (sb-posix:stat-size (sb-posix:stat path)) *log-limit*))
-      (sb-posix:rename path (concatenate 'string path ".1")))
-    (with-open-file (out file :direction :output :if-exists :append :if-does-not-exist :create
-                              :external-format :utf-8)
-      (write-line (to-json entry) out))
-    (sb-posix:chmod path #o600)))
 
 (defun fetch ()
   "Read the four searches from GitHub and return the response's data object."
@@ -320,25 +302,22 @@ baseline and returns no events."
 (defun poll-loop ()
   (let ((delay *poll-interval*))
     (loop until *poller-stop*
-          do (let* ((at (now)) (events '()) (failure nil))
+          do (let* ((events '()) (failure nil))
                (setf delay (handler-case (progn (setf events (poll-once)) *poll-interval*)
                              (error (condition)
                                (setf failure (princ-to-string condition)
                                      *last-error* (list (now) failure))
                                (min *max-backoff* (* 2 delay)))))
                ;; Deliver after failed polls too, so Emacs gets what was saved.
-               (let ((delivered (ignore-errors (deliver-pending)))
-                     (entry (obj "at" at "ok" (not failure) "events" (length events)
-                                 "next_poll_seconds" delay)))
-                 (when delivered (setf (gethash "delivered" entry) delivered))
-                 (when failure (setf (gethash "error" entry) failure))
-                 (when *last-delivery-error*
-                   (setf (gethash "delivery_error" entry) (second *last-delivery-error*)))
-                 (when (and (not failure) *truncated*)
-                   (setf (gethash "truncated" entry) (coerce *truncated* 'vector)))
-                 (handler-case (log-poll entry)
-                   (error (condition)
-                     (format *error-output* "~&GitHub inbox log failed: ~A~%" condition)))))
+               (let ((delivered (ignore-errors (deliver-pending))))
+                 (apply #'mentat-kernel:log-event "github" "poll"
+                        :ok (not failure) :events (length events) :next-poll-seconds delay
+                        (append (when delivered (list :delivered delivered))
+                                (when failure (list :error failure))
+                                (when *last-delivery-error*
+                                  (list :delivery-error (second *last-delivery-error*)))
+                                (when (and (not failure) *truncated*)
+                                  (list :truncated (coerce *truncated* 'vector)))))))
              (sb-thread:with-mutex (*poller-lock*)
                (unless *poller-stop*
                  (sb-thread:condition-wait *poller-wake* *poller-lock* :timeout delay))))))
@@ -369,7 +348,7 @@ seconds.  Return T when this call started it."
 
 (defun poller-status ()
   "Return the poller's state: running, interval, last_poll, last_error,
-truncated searches, the state and log files and the number of saved events."
+truncated searches, the state file and the number of saved events."
   (let ((state (ignore-errors (read-state))))
     (obj "running" (poller-running-p) "interval" *poll-interval*
          "subscriptions" (let ((*print-case* :downcase)) (prin1-to-string *subscriptions*))
@@ -384,7 +363,6 @@ truncated searches, the state and log files and the number of saved events."
          "undelivered" (count-if-not (lambda (event) (eq t (jget event "delivered")))
                                      (or (jget state "events") #()))
          "truncated" (coerce *truncated* 'vector) "state_file" (uiop:native-namestring (state-file))
-         "log_file" (uiop:native-namestring (log-file))
          "events" (length (or (jget state "events") #())))))
 
 (defun inbox (&key (limit 20) kinds)

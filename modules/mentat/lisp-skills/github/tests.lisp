@@ -141,23 +141,6 @@
              (check nil github::*last-delivery-error*)))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
 
-(defun test-log-rotation ()
-  ;; Past the limit the log replaces its single backup and starts again.
-  (let* ((directory (uiop:ensure-directory-pathname
-                     (format nil "/tmp/github-inbox-log-test-~D/" (random 1000000 (make-random-state t)))))
-         (github::*state-file* (uiop:subpathname directory "inbox.json"))
-         ;; One line is about 32 bytes, so the log rotates once it has two.
-         (github::*log-limit* 50)
-         (log (github::log-file))
-         (backup (uiop:parse-native-namestring
-                  (concatenate 'string (uiop:native-namestring log) ".1"))))
-    (unwind-protect
-         (flet ((lines (file) (uiop:read-file-lines file)))
-           (dotimes (i 5) (github::log-poll (obj "n" i "padding" "xxxxxxxxxx")))
-           (check '(4) (mapcar (lambda (line) (jget (mentat-http:parse-json line) "n")) (lines log)))
-           (check '(2 3) (mapcar (lambda (line) (jget (mentat-http:parse-json line) "n")) (lines backup))))
-      (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
-
 (defun run-tests ()
   (test-review-requests)
   (test-assignments)
@@ -165,5 +148,4 @@
   (test-truncation)
   (test-subscriptions)
   (test-persistence)
-  (test-log-rotation)
   :passed)
