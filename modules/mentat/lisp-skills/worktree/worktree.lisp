@@ -30,8 +30,8 @@ sessions, keeping their Pi history.  With :REMOTE :CHECK, the default, it
 changes nothing and returns confirmation_required when the branch still
 exists on origin: ask Bob, then call again with :DELETE or :KEEP.  It refuses
 the main checkout, dirty worktrees, unsaved buffers, displayed or busy
-sessions, and branches whose commits are neither on a remote branch nor
-squash-merged into origin's default branch.  :FORCE T discards uncommitted
+sessions, and branches whose commits are neither contained in the local default branch
+or a remote branch nor squash-merged into origin's default branch.  :FORCE T discards uncommitted
 and untracked changes, only when Bob explicitly authorizes it; the commit
 checks still apply.  A failed cleanup may have changed state: inspect the
 worktree, branches and sessions before retrying.
@@ -186,10 +186,21 @@ new directory.  Return its directory, branch and setup jobs."
 
 (defun preserved-p (main branch delete-remote)
   "True when deleting BRANCH loses no commits.
-Accept a remaining remote branch that contains it, or a default branch that
-already has its changes, as after a squash merge."
-  (let ((ref (concatenate 'string "refs/heads/" branch)))
-    (or (remove-if (lambda (remote)
+Accept the local default branch or a remaining remote branch that contains
+it, or a remote default branch that already has its changes."
+  (let* ((ref (concatenate 'string "refs/heads/" branch))
+         (remote-default (str:trim (git main '("symbolic-ref" "--quiet" "refs/remotes/origin/HEAD")
+                                        :accept '(0 1))))
+         (local-default (concatenate 'string "refs/heads/"
+                                     (if (str:starts-with-p "refs/remotes/origin/" remote-default)
+                                         (subseq remote-default (length "refs/remotes/origin/"))
+                                         "main"))))
+    (or (and (not (equal ref local-default))
+             (zerop (nth-value 1 (git main (list "show-ref" "--verify" "--quiet" local-default)
+                                      :accept '(0 1))))
+             (zerop (nth-value 1 (git main (list "merge-base" "--is-ancestor" ref local-default)
+                                      :accept '(0 1)))))
+        (remove-if (lambda (remote)
                      (and delete-remote (string= remote (concatenate 'string "refs/remotes/origin/" branch))))
                    (str:lines (git main (list "for-each-ref" "--format=%(refname)" "--contains" ref "refs/remotes/"))))
         (multiple-value-bind (output status)
@@ -233,8 +244,8 @@ FORCE discards uncommitted and untracked changes."
           (obj "directory" target "branch" branch "remote_branch_existed" t
                "confirmation_required" t)))
       (when (and branch (not (preserved-p main branch delete-remote)))
-        (error "Branch ~A has commits that no remaining remote branch contains and that ~
-origin's default branch lacks; push or merge it first." branch))
+        (error "Branch ~A has commits that no default or remaining remote branch preserves; ~
+push or merge it first." branch))
       ;; Sessions and buffers can change while Git checks run.
       (check-closable target)
       (git main (append '("worktree" "remove") (and force '("--force")) (list "--" target)))
