@@ -359,6 +359,9 @@ ledger retrieval.")
   (mentat-define-extension feature-orchestrator
     :prompt-file (expand-file-name "modules/mentat/feature-orchestrator-role.md"
                                   user-emacs-directory))
+  (mentat-define-extension mentat-orchestrator
+    :prompt-file (expand-file-name "modules/mentat/mentat-orchestrator-role.md"
+                                  user-emacs-directory))
   ;; Loaded from the worktree so Work keeps running the main checkout.
   (mentat-define-extension lisp-kernel
     :source "/Users/bob/source/mentat/pi-extensions/src/mentat-lisp-kernel.ts"
