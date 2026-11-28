@@ -51,6 +51,11 @@ startup. Recommend reopening a suitable session if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
 worktree and follow the workflow's handoff.
 
+For an explicitly approved Mentat merge into local main, read
+(doc 'mentat-merge) and call (mentat-merge:merge \"branch\") from main.
+Use its validation, activation, and cleanup report instead of doing those
+steps by hand. Report any Pi reload as pending Bob's separate approval.
+
 Before cleanup, inspect merge state, local changes, private notes, and session
 activity. Preserve uncommitted work and transcripts. When Bob asks to clean
 finished sub-sessions, read (doc 'worktree) and call WORKTREE:CLEAN-CHILDREN
