@@ -8,7 +8,7 @@
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command)
   (:import-from #:mentat-http #:obj)
-  (:export #:create #:clean #:clean-when-ready #:start-job #:jobs #:*setup-functions*)
+  (:export #:create #:clean #:clean-children #:clean-when-ready #:start-job #:jobs #:*setup-functions*)
   (:documentation
    "Create Git worktrees under the main checkout's .worktrees directory and
 clean them up without losing commits.
@@ -17,6 +17,7 @@ clean them up without losing commits.
   (worktree:clean dir)                                check first
   (worktree:clean dir :remote :delete)                also delete origin's branch
   (worktree:clean-when-ready dir :remote :keep)       wait in a background job
+  (worktree:clean-children parent-id :check)          sub-sessions and their worktrees
   (worktree:jobs)                                     background setup and logs
 
 CREATE never reuses or overwrites a path or branch.  It adds the worktree
@@ -34,6 +35,13 @@ squash-merged into origin's default branch.  :FORCE T discards uncommitted
 and untracked changes, only when Bob explicitly authorizes it; the commit
 checks still apply.  A failed cleanup may have changed state: inspect the
 worktree, branches and sessions before retrying.
+
+CLEAN-CHILDREN cleans up after an orchestrator, PARENT-ID usually being
+(mentat-kernel:session-id).  It CLEANs each worktree under .worktrees that
+its non-durable sub-sessions use, and kills the sub-sessions elsewhere.  A
+worktree that CLEAN refuses or that needs remote confirmation keeps its
+sessions; the result says why.  Durable sub-sessions are kept.  Run it only
+when Bob asks to clean up the sub-sessions.
 
 CLEAN-WHEN-READY queues a detached kernel job, even from a session in DIR.
 It waits until the target sessions are idle and not displayed.  Ask Bob to
@@ -243,6 +251,56 @@ origin's default branch lacks; push or merge it first." branch))
         (error (condition)
           (error "Worktree ~A was removed, but cleanup failed: ~A Inspect the branches and sessions before retrying."
                  target condition))))))
+
+(defun child-worktree-p (directory)
+  "True when DIRECTORY is a linked worktree under its main checkout's .worktrees."
+  (multiple-value-bind (target main)
+      (ignore-errors (cleanup-target directory))
+    (and target
+         (uiop:subpathp (pathname target)
+                        (uiop:subpathname (uiop:ensure-directory-pathname main) ".worktrees/")))))
+
+(defun clean-children (parent-id remote)
+  "Kill the non-durable sub-sessions of PARENT-ID and remove their worktrees.
+REMOTE is :CHECK, :DELETE or :KEEP, as for CLEAN.  Return the removed
+worktrees, killed session IDs, directories needing remote confirmation, and
+what was kept with the reason."
+  (check-type parent-id string)
+  (check-type remote (member :check :delete :keep))
+  (let ((children (coerce (sessions:list-children parent-id) 'list))
+        (directories '()) removed killed confirm kept)
+    (dolist (child children)
+      (pushnew (mentat-http:jget child "directory") directories :test #'equal))
+    (dolist (directory (nreverse directories))
+      (let* ((here (remove directory children :test-not #'equal
+                                              :key (lambda (child) (mentat-http:jget child "directory"))))
+             (durable (remove-if-not (lambda (child) (eq t (mentat-http:jget child "durable"))) here)))
+        (dolist (child durable)
+          (push (obj "session_id" (mentat-http:jget child "session_id") "reason" "durable") kept))
+        (flet ((keep (condition)
+                 (push (obj "directory" directory "reason" (princ-to-string condition)) kept)))
+          (cond ((and (child-worktree-p directory) (null durable))
+                 (handler-case
+                     (let ((result (clean directory :remote remote)))
+                       (if (mentat-http:jget result "confirmation_required")
+                           (push directory confirm)
+                           (progn (push result removed)
+                                  (setf killed (append killed (coerce (mentat-http:jget result "sessions_closed") 'list))))))
+                   (error (condition) (keep condition))))
+                (t
+                 (when (child-worktree-p directory)
+                   (push (obj "directory" directory "reason" "A durable sub-session uses this worktree.") kept))
+                 (dolist (child (set-difference here durable))
+                   (handler-case
+                       (setf killed (append killed (coerce (mentat-http:jget
+                                                            (sessions:kill (mentat-http:jget child "session_id"))
+                                                            "killed_session_ids")
+                                                           'list)))
+                     (error (condition) (keep condition)))))))))
+    (obj "worktrees_removed" (coerce (nreverse removed) 'vector)
+         "sessions_killed" (coerce killed 'vector)
+         "confirmation_required" (coerce (nreverse confirm) 'vector)
+         "kept" (coerce (nreverse kept) 'vector))))
 
 (defun clean-when-ready (directory &key (remote :check) (timeout 300))
   "Return a detached kernel job ID for CLEAN once DIRECTORY's sessions can close.

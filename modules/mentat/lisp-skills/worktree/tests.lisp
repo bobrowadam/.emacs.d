@@ -66,6 +66,40 @@
              (assert (not (probe-file target)))))
       (loop for (name . function) in saved do (setf (fdefinition name) function)))))
 
+(defun test-clean-children (main)
+  (let* ((done (jget (worktree:create main "child/done" :setup nil) "directory"))
+         (unpushed (jget (worktree:create main "child/unpushed" :setup nil) "directory"))
+         (durable (jget (worktree:create main "child/durable" :setup nil) "directory"))
+         (killed '())
+         (stubs `((sessions:list-children
+                   . ,(lambda (parent)
+                        (assert (equal "owner" parent))
+                        (vector (mentat-http:obj "session_id" "done" "directory" done "durable" nil)
+                                (mentat-http:obj "session_id" "main" "directory" main "durable" nil)
+                                (mentat-http:obj "session_id" "unpushed" "directory" unpushed "durable" nil)
+                                (mentat-http:obj "session_id" "durable" "directory" durable "durable" t))))
+                  (sessions:kill . ,(lambda (id) (push id killed)
+                                      (mentat-http:obj "killed_session_ids" (vector id))))
+                  (sessions:kill-directory-sessions . ,(lambda (directory)
+                                                        (assert (equal directory done))
+                                                        (vector "done")))))
+         (saved (mapcar (lambda (pair) (cons (car pair) (fdefinition (car pair)))) stubs)))
+    (in unpushed "echo u > u && git add u && git commit -qm u")
+    (unwind-protect
+         (progn
+           (loop for (name . function) in stubs do (setf (fdefinition name) function))
+           (let ((result (worktree:clean-children "owner" :check)))
+             (assert (not (probe-file done)))
+             (assert (probe-file unpushed))
+             (assert (probe-file durable))
+             ;; Only sessions outside worktrees are killed directly.
+             (assert (equal '("main") killed))
+             (assert (equalp #("done" "main") (jget result "sessions_killed")))
+             (assert (= 1 (length (jget result "worktrees_removed"))))
+             (assert (equal "durable" (jget (aref (jget result "kept") 1) "reason")))
+             (assert (search "push or merge" (jget (aref (jget result "kept") 0) "reason")))))
+      (loop for (name . function) in saved do (setf (fdefinition name) function)))))
+
 (defun run-tests ()
   (let* ((root (uiop:native-namestring
                 (uiop:ensure-directory-pathname
@@ -103,5 +137,6 @@
              (worktree:clean b :force t)
              (assert (not (probe-file b))))
            (test-deferred-cleanup main)
+           (test-clean-children main)
            (format t "Worktree skill tests passed.~%"))
       (uiop:delete-directory-tree (pathname root) :validate t :if-does-not-exist :ignore))))

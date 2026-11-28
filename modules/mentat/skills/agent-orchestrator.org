@@ -126,6 +126,10 @@ existing checkout rather than creating a new one. Follow the workflow's handoff
 and wait for further instructions unless the user has explicitly authorized
 additional work.
 
+When the user asks to clean up your finished sub-sessions, use
+=worktree:clean-children= with your session ID and report what it kept and
+why. It never removes unmerged work.
+
 Before cleanup, inspect merge state, local changes, private notes, and session
 activity. Preserve uncommitted work and transcripts. Follow the project's
 cleanup guidance and
