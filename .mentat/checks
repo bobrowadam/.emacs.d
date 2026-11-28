@@ -1,0 +1,2 @@
+printf '%s\n' "$MENTAT_CHANGED_FILES" | while IFS= read -r file; do [ -z "$file" ] || git diff --check HEAD -- "$file" || exit 1; done
+"${EMACS:-$HOME/Applications/Bmacs.app/Contents/MacOS/Emacs}" --batch -Q -l scripts/check-elisp.el -f bob/check-changed-elisp

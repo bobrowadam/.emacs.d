@@ -12,6 +12,10 @@
 - Tangle `init.org` instead of editing `init-generated.el` directly.
 - Reload: `emacsclient --eval "(bob/compile-and-load-init-file)"` after editing.
 
+## Lisp editing and checks
+- Before editing Lisp, read `(doc 'lisp-forms)` in the Mentat Lisp kernel. Use `lisp-forms` for whole top-level forms and the `edit` tool for small changes within a form or an `init.org` source block. Do not use shell scripts to edit Lisp files.
+- Run `.mentat/checks` with `MENTAT_CHANGED_FILES` set to the changed paths (one per line). The Lisp check uses Bmacs in batch mode with installed Elpaca builds, tangles a temporary copy of `init.org`, and does not reload the live config. Run the Lisp check directly with `"${EMACS:-$HOME/Applications/Bmacs.app/Contents/MacOS/Emacs}" --batch -Q -l scripts/check-elisp.el -f bob/check-changed-elisp` if the local checks file is absent.
+
 ## Module boundaries
 - Keep reusable private Emacs behavior in standalone modules under `/Users/bob/.emacs.d/modules/`. Keep Mentat-specific adapters in `/Users/bob/.emacs.d/modules/mentat/mentat-tools/`; private modules must not depend on Mentat.
 
