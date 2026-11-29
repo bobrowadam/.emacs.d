@@ -2527,12 +2527,21 @@ A modern, aesthetic overlay display for Flycheck and Flymake in Emacs. Flyover i
 #+end_src
 ** LSP
 *** Mason
-LSP/DAP servers manager
+Expose Mason-installed servers at startup. Run ~M-x bob/mason-setup~ before managing packages.
 #+begin_src elisp
+  (let* ((bin (expand-file-name "mason/bin" user-emacs-directory))
+         (path (getenv "PATH")))
+    (add-to-list 'exec-path bin)
+    (unless (member bin (split-string (or path "") path-separator t))
+      (setenv "PATH" (if path (concat bin path-separator path) bin))))
+
   (use-package mason
-    :demand t
-    :after eglot
-    :config
+    :defer t
+    :commands (mason-ensure))
+
+  (defun bob/mason-setup ()
+    "Initialize Mason for package management."
+    (interactive)
     (mason-ensure))
 #+end_src
 *** Eglot
