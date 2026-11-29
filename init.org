@@ -1112,7 +1112,6 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
     :custom
     (markdown-fontify-code-blocks-natively t)
     (markdown-list-indent-width 2)
-    :hook (markdown-mode . (lambda () (setq truncate-lines t)))
     :preface
     (defvar-local bob/markdown-view-return-mode nil
       "Major mode to restore when toggling out of markdown view mode.")
@@ -1189,6 +1188,7 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
   (use-package markdown-ts-mode
     :ensure nil
     :mode ("\\.\\(?:md\\|markdown\\|mkd\\|mdown\\|mkdn\\|mdwn\\|mdx\\)\\'" . markdown-ts-view-mode)
+    :hook (markdown-ts-view-mode . visual-line-mode)
     :defer t
     :custom
     (markdown-ts-unordered-list-marker
@@ -2458,7 +2458,7 @@ Colorful semantic highlighting of Common Lisp code
             (project-dired "Root Directory" "d")
             (ghostel-project "Ghostel" "s")
             (bob/ghostel-top-project "Ghostel Top" "S")
-            (mentat-open "Mentat" "m")
+            (mentat "Mentat" "m")
             (magit-project-status "Magit" "g")
             (consult-ripgrep "RipGrep" "r")
             (consult-project-buffer "Buffers" "b")
