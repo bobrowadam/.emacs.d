@@ -7,15 +7,15 @@
 (defpackage #:worktree
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command)
-  (:import-from #:mentat-http #:obj)
-  (:export #:create #:clean #:clean-children #:clean-when-ready #:start-job #:jobs #:*setup-functions*)
+  (:import-from #:mentat-http #:obj #:jget)
+  (:export #:create #:finish #:clean #:clean-children #:clean-when-ready #:start-job #:jobs #:*setup-functions*)
   (:documentation
    "Create Git worktrees under the main checkout's .worktrees directory and
 clean them up without losing commits.
 
   (worktree:create repo \"BRA-1-fix-login\")           new branch from origin/main
-  (worktree:clean dir)                                check first
-  (worktree:clean dir :remote :delete)                also delete origin's branch
+  (worktree:finish session-id-or-dir)                clean up one approved item
+  (worktree:finish dir :remote :delete)              also delete origin's branch after approval
   (worktree:clean-when-ready dir :remote :keep)       wait in a background job
   (worktree:clean-children parent-id :check)          sub-sessions and their worktrees
   (worktree:jobs)                                     background setup and logs
@@ -24,6 +24,24 @@ CREATE never reuses or overwrites a path or branch.  It adds the worktree
 to Emacs's projects and runs *SETUP-FUNCTIONS* in the background; report
 their logs, not that setup finished.  A failure after the worktree exists
 says so: inspect it, never recreate it.
+
+Use FINISH after Bob approves cleanup of one item. Pass a registered
+session ID or a linked worktree directory under .worktrees. FINISH uses
+CLEAN for a worktree. Otherwise it kills the target session and its
+non-durable descendants, without cleaning any other worktrees. It keeps
+transcripts and works with any registered profile, including sessions that
+predate the Lisp kernel. It cannot act on an unregistered transcript ID.
+
+If any affected session is busy or displayed, FINISH returns a detached
+job ID. It waits up to :TIMEOUT seconds (default 300). Inspect the result
+with (JOB-RESULT id). FINISH never interrupts sessions, changes windows,
+or forces Git cleanup. Use :REMOTE :CHECK unless Bob has confirmed
+:KEEP or :DELETE. A queued job uses the same remote choice.
+
+After successful cleanup, FINISH removes the item's refs/mentat/review/N
+and N-current when it can identify them from HEAD or a PR claim. It retains
+refs used by another worktree or claimed by another session. The result
+lists review_refs_deleted and review_refs_kept when it checks review refs.
 
 CLEAN removes the worktree and its local branch, then closes its Mentat
 sessions, keeping their Pi history.  With :REMOTE :CHECK, the default, it
@@ -163,6 +181,12 @@ new directory.  Return its directory, branch and setup jobs."
 
 ;;; Cleanup
 
+(define-condition blocked-cleanup (error)
+  ((reasons :initarg :reasons :reader cleanup-blockers))
+  (:report (lambda (condition stream)
+             (format stream "Worktree sessions cannot close: ~{~A~^; ~}."
+                     (coerce (cleanup-blockers condition) 'list)))))
+
 (defun check-closable (directory)
   "Refuse cleanup while DIRECTORY has unsaved buffers or blocked sessions."
   (let ((buffers (mentat-emacs:unsaved-buffers directory))
@@ -170,7 +194,7 @@ new directory.  Return its directory, branch and setup jobs."
     (when (plusp (length buffers))
       (error "Worktree has unsaved buffers: ~{~A~^, ~}." (coerce buffers 'list)))
     (when (plusp (length blockers))
-      (error "Worktree sessions cannot close: ~{~A~^; ~}." (coerce blockers 'list)))))
+      (error 'blocked-cleanup :reasons blockers))))
 
 (defun squash-merged-p (main branch)
   "True when origin's default branch has a commit with BRANCH's whole patch."

@@ -1,0 +1,174 @@
+;;;; finish.lisp --- Clean up one approved session or worktree
+
+(in-package #:worktree)
+
+(defun repository-main (directory)
+  (when (and (stringp directory) (uiop:directory-exists-p directory)
+             (zerop (nth-value 1 (git directory '("rev-parse" "--show-toplevel")
+                                      :accept '(0 128)))))
+    (record-value (first (worktree-records directory)) "worktree ")))
+
+(defun review-number (text)
+  (when (and (plusp (length text)) (every (lambda (c) (find c "0123456789")) text))
+    text))
+
+(defparameter +review-prefix+ "refs/mentat/review/")
+
+(defun review-ref-number (ref)
+  (when (and ref (str:starts-with-p +review-prefix+ ref))
+    (let ((name (subseq ref (length +review-prefix+))))
+      (review-number (if (str:ends-with-p "-current" name)
+                         (subseq name 0 (- (length name) (length "-current")))
+                         name)))))
+
+(defun review-refs (main)
+  "Return (REF OID NUMBER) for direct review refs in MAIN."
+  (loop for line in (str:lines (git main (list "for-each-ref" "--format=%(refname) %(objectname) %(symref)"
+                                              +review-prefix+)))
+        for (ref oid symref) = (str:words line)
+        for number = (review-ref-number ref)
+        when (and number oid (not symref)) collect (list ref oid number)))
+
+(defun origin-pr-repository-p (origin slug)
+  (let* ((url (string-right-trim "/" origin))
+         (url (if (str:ends-with-p ".git" url) (subseq url 0 (- (length url) 4)) url)))
+    (or (str:ends-with-p (concatenate 'string "/" slug) url :ignore-case t)
+        (str:ends-with-p (concatenate 'string ":" slug) url :ignore-case t))))
+
+(defun review-claim-number (claim origin)
+  (cond ((str:starts-with-p "pr:" claim)
+         (review-number (subseq claim 3)))
+        ((str:starts-with-p "github-pr:" claim)
+         (let ((end (position #\# claim :from-end t)))
+           (when (and end (> end 10) (origin-pr-repository-p origin (subseq claim 10 end)))
+             (review-number (subseq claim (1+ end))))))))
+
+(defun item-review-refs (refs origin roots record)
+  "Identify the item's refs by explicit claims, or by a detached HEAD."
+  (let* ((branch (record-value record "branch "))
+         (explicit (review-ref-number branch))
+         (claims (remove-duplicates
+                  (loop for root across roots append
+                        (loop for claim across (jget root "claims")
+                              for number = (review-claim-number claim origin)
+                              when number collect number))
+                  :test #'equal))
+         (head-matches (and (member "detached" record :test #'equal)
+                            (remove-duplicates
+                             (loop for (nil oid number) in refs
+                                   when (equal oid (record-value record "HEAD ")) collect number)
+                             :test #'equal)))
+         (number (or explicit
+                     (and (not (cdr claims)) (first claims))
+                     (and (not (cdr head-matches)) (first head-matches)))))
+    (remove number refs :key #'third :test-not #'equal)))
+
+(defun worktree-uses-review-p (record refs number)
+  (or (equal number (review-ref-number (record-value record "branch ")))
+      (member (record-value record "HEAD ") refs :key #'second :test #'equal)
+      ;; Gist names the checkout this way even when its HEAD has since moved.
+      (equal (format nil "pr-review-~A" number)
+             (car (last (pathname-directory
+                         (uiop:ensure-directory-pathname (record-value record "worktree "))))))))
+
+(defun remove-review-refs (main origin refs result)
+  "Delete unused REFS that still have the OIDs seen before cleanup."
+  (let* ((number (third (first refs)))
+         (records (worktree-records main))
+         (reason
+           (cond
+             ((not (equal refs (remove number (review-refs main) :key #'third :test-not #'equal)))
+              "refs changed during cleanup")
+             ((or (equal number (review-ref-number (record-value (first records) "branch ")))
+                  (some (lambda (record) (worktree-uses-review-p record refs number))
+                        (if (member "detached" (first records) :test #'equal) records (rest records))))
+              "another worktree uses these refs")
+             ((some (lambda (session)
+                      (some (lambda (claim)
+                              (and (equal number (review-claim-number claim origin))
+                                   (or (not (str:starts-with-p "pr:" claim))
+                                       (let ((repo (repository-main (jget session "directory"))))
+                                         (or (null repo) (equal repo main))))))
+                            (jget session "claims")))
+                    (sessions:claimed-sessions))
+              "another session claims this PR")))
+         (names (mapcar #'first refs)))
+    (unless reason
+      (git main '("update-ref" "--no-deref" "--stdin")
+           :input (format nil "~{delete ~A ~A~%~}"
+                          (loop for (ref oid) in refs append (list ref oid)))))
+    (setf (gethash "review_refs_deleted" result) (if reason #() (coerce names 'vector))
+          (gethash "review_refs_kept" result) (if reason
+                                                  (map 'vector (lambda (ref) (obj "ref" ref "reason" reason)) names)
+                                                  #()))
+    result))
+
+(defun finish-item (directory main record session-id state remote)
+  (let* ((origin (and main (str:trim (git main '("config" "--get" "remote.origin.url") :accept '(0 1)))))
+         (refs (and main (item-review-refs (review-refs main) origin (jget state "roots") record)))
+         (result (if record (clean directory :remote remote)
+                     (sessions:kill session-id :report-blockers t))))
+    (when (plusp (length (jget result "blockers")))
+      (error 'blocked-cleanup :reasons (jget result "blockers")))
+    (when (and refs (not (jget result "confirmation_required")))
+      (handler-case (remove-review-refs main origin refs result)
+        (error (condition)
+          (error "Item ~A was cleaned, but review ref cleanup failed: ~A Inspect the refs before retrying."
+                 (or session-id directory) condition))))
+    result))
+
+(defun await-finish (target timeout state complete)
+  "Wait for session blockers, then call COMPLETE with the fresh cleanup state."
+  (loop with deadline = (+ (get-internal-real-time) (* timeout internal-time-units-per-second))
+        for snapshot = (funcall state)
+        for blockers = (jget snapshot "blockers")
+        for remaining = (/ (- deadline (get-internal-real-time)) internal-time-units-per-second)
+        do (when (<= remaining 0)
+             (error "Timed out waiting to finish ~A.~{~%  ~A~}" target (coerce blockers 'list)))
+           (when (zerop (length blockers))
+             (handler-case (return (funcall complete snapshot))
+               (blocked-cleanup () nil)))
+           (sleep (min 2 remaining))))
+
+(defun finish (target &key (remote :check) (timeout 300))
+  "Clean one approved registered session ID or .worktrees directory TARGET.
+Return the cleanup result or a detached job ID if sessions block cleanup.
+TIMEOUT bounds the wait for blockers. REMOTE is as in CLEAN. FINISH never
+forces cleanup, interrupts work, or changes windows."
+  (check-type target (or string pathname))
+  (check-type remote (member :check :keep :delete))
+  (check-type timeout (integer 1 *))
+  (let* ((path-p (or (pathnamep target) (find #\/ target) (uiop:directory-exists-p target)))
+         (session-id (unless path-p target))
+         (initial (when session-id (sessions:cleanup-state :session-id session-id)))
+         (directory (if path-p (uiop:native-namestring (uiop:ensure-directory-pathname target))
+                        (jget initial "roots" 0 "directory"))))
+    (multiple-value-bind (worktree main record)
+        (when (or path-p (child-worktree-p directory)) (cleanup-target directory))
+      (when (and worktree (not (uiop:subpathp (pathname worktree)
+                                              (uiop:subpathname (uiop:ensure-directory-pathname main) ".worktrees/"))))
+        (error "Worktree is not under its main checkout's .worktrees directory: ~A" worktree))
+      (setf main (or main (repository-main directory)))
+      (labels ((state ()
+                 (if worktree (sessions:cleanup-state :directory worktree)
+                     (sessions:cleanup-state :session-id session-id)))
+               (complete (snapshot)
+                 (when (and worktree (not (equal record (nth-value 2 (cleanup-target worktree)))))
+                   (error "Worktree changed before cleanup: ~A" worktree))
+                 (when (and session-id
+                            (if worktree
+                                (not (find session-id (jget snapshot "roots") :test #'equal
+                                           :key (lambda (root) (jget root "session_id"))))
+                                (not (equal directory (jget snapshot "roots" 0 "directory")))))
+                   (error "Session moved before cleanup: ~A" session-id))
+                 (finish-item (or worktree directory) main record session-id snapshot remote))
+               (queue-cleanup ()
+                 (mentat-kernel:start-job
+                  (format nil "Finish ~A" (or session-id worktree))
+                  (lambda () (await-finish target timeout #'state #'complete))
+                  :detached t :directory (or main (mentat-kernel:session-directory)))))
+        (let ((snapshot (if worktree (state) initial)))
+          (if (plusp (length (jget snapshot "blockers")))
+              (queue-cleanup)
+              (handler-case (complete snapshot)
+                (blocked-cleanup () (queue-cleanup)))))))))
