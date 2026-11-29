@@ -44,6 +44,8 @@ Each receives a list of event objects, oldest first.  Errors are logged.")
 (defvar *poller-wake* (sb-thread:make-waitqueue :name "GitHub poller wake"))
 (defvar *poller* nil)
 (defvar *poller-stop* nil)
+(defvar *refresh-request* nil
+  "Under *POLLER-LOCK*, a semaphore and result for a waiting inbox refresh.")
 (defvar *last-poll* nil)
 (defvar *last-error* nil)
 (defvar *truncated* '())
@@ -299,6 +301,33 @@ The first poll, or the first after the GitHub login changes, records a
 baseline and returns no events."
   (record-poll (fetch)))
 
+(defun request-inbox-refresh ()
+  "Wake the existing poller and return its result, joining a poll already underway.
+Only the separate request thread waits; never call this from the poller."
+  (let ((request
+          (sb-thread:with-mutex (*poller-lock*)
+            (unless (and (poller-running-p) (not *poller-stop*))
+              (return-from request-inbox-refresh
+                "Inbox refresh unavailable: the GitHub poller is not running"))
+            (when *refresh-request*
+              (return-from request-inbox-refresh "Inbox refresh already in progress"))
+            (setf *refresh-request* (list (sb-thread:make-semaphore)))
+            (sb-thread:condition-notify *poller-wake*)
+            *refresh-request*)))
+    (unless (sb-thread:wait-on-semaphore (car request) :timeout 120)
+      (error "The GitHub inbox poller did not respond in time."))
+    (destructuring-bind (semaphore failure delivered) request
+      (declare (ignore semaphore))
+      (when failure (error "~A" failure))
+      (format nil "Inbox refreshed from GitHub: ~D new item~:P" delivered))))
+
+(defun finish-inbox-refresh (failure &optional delivered)
+  "Resolve any manual refresh with FAILURE or DELIVERED, under *POLLER-LOCK*."
+  (when *refresh-request*
+    (setf (cdr *refresh-request*) (list failure delivered))
+    (sb-thread:signal-semaphore (car *refresh-request*))
+    (setf *refresh-request* nil)))
+
 (defun poll-loop ()
   (let ((delay *poll-interval*))
     (loop until *poller-stop*
@@ -317,10 +346,18 @@ baseline and returns no events."
                                 (when *last-delivery-error*
                                   (list :delivery-error (second *last-delivery-error*)))
                                 (when (and (not failure) *truncated*)
-                                  (list :truncated (coerce *truncated* 'vector)))))))
-             (sb-thread:with-mutex (*poller-lock*)
-               (unless *poller-stop*
-                 (sb-thread:condition-wait *poller-wake* *poller-lock* :timeout delay))))))
+                                  (list :truncated (coerce *truncated* 'vector)))))
+                 ;; Completing the request and going to sleep take the same
+                 ;; lock as posting the request, so its wakeup cannot be lost.
+                 (sb-thread:with-mutex (*poller-lock*)
+                   (finish-inbox-refresh
+                    (cond (failure (format nil "GitHub poll failed: ~A" failure))
+                          (*last-delivery-error*
+                           (format nil "GitHub inbox delivery failed: ~A" (second *last-delivery-error*)))
+                          ((not delivered) "GitHub inbox delivery failed; see the kernel log."))
+                    delivered)
+                   (unless *poller-stop*
+                     (sb-thread:condition-wait *poller-wake* *poller-lock* :timeout delay))))))))
 
 (defun poller-running-p ()
   (and *poller* (sb-thread:thread-alive-p *poller*)))
@@ -340,6 +377,7 @@ seconds.  Return T when this call started it."
   "Stop the poller after its current poll and wait for it.  Return T when it was running."
   (let ((thread (sb-thread:with-mutex (*poller-lock*)
                   (setf *poller-stop* t)
+                  (finish-inbox-refresh "The GitHub inbox poller stopped.")
                   (sb-thread:condition-broadcast *poller-wake*)
                   *poller*)))
     (when (and thread (sb-thread:thread-alive-p thread))
