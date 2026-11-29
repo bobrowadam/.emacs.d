@@ -1084,7 +1084,8 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
     (setq history-length 10000)
     (setq history-delete-duplicates t)
     (setq savehist-save-minibuffer-history t)
-    (savehist-mode))
+    ;; Enabling it again cancels the autosave timer.
+    (unless savehist-mode (savehist-mode)))
 
   (use-package recentf
     :ensure nil
