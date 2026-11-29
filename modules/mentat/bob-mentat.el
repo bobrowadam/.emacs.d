@@ -238,8 +238,6 @@ ledger retrieval.")
   (mentat-default-provider "azure")
   (mentat-default-model "gpt-6.2-sol")
   (mentat-default-effort "medium")
-  (mentat-org-skill-global-directory
-   (expand-file-name "modules/mentat/skills/" user-emacs-directory))
   (mentat-prompt-template-directory
    (expand-file-name "modules/mentat/prompts/" user-emacs-directory))
   (mentat-supervisor-instructions
