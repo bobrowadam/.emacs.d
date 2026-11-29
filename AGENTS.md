@@ -20,5 +20,5 @@
 - Keep reusable private Emacs behavior in standalone modules under `/Users/bob/.emacs.d/modules/`. Keep Mentat-specific adapters in `/Users/bob/.emacs.d/modules/mentat/mentat-tools/`; private modules must not depend on Mentat.
 
 ## Commits
-- Commit changes directly when asked; do not defer commit acceptance to the user.
+- Always commit your changes in this repository without waiting for user review. Leave unrelated changes uncommitted.
 - Use command-line Git by default. Use Magit only when explicitly requested.
