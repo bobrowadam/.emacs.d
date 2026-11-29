@@ -141,6 +141,59 @@
              (check nil github::*last-delivery-error*)))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
 
+(defun test-watch ()
+  (flet ((run (id status conclusion)
+           (obj "databaseId" id "attempt" 1 "status" status "conclusion" conclusion
+                "url" (format nil "https://github.com/o/r/actions/runs/~D" id))))
+    (let ((passed (run 1 "completed" "success"))
+          (failed (run 2 "completed" "failure"))
+          (pending (run 2 "in_progress" "")))
+      (check :no-runs (github::watch-status nil))
+      (check :timeout (github::watch-status (list passed pending)))
+      (check :passed (github::watch-status (list passed (run 2 "completed" "skipped"))))
+      (check :failed-ci (github::watch-status (list passed failed)))
+      (let ((poll (symbol-function 'github::watch-runs))
+            (clock (symbol-function 'github::watch-time-left))
+            (log (symbol-function 'github::watch-failed-log))
+            (samples (list nil (list passed) (list passed failed) (list passed failed)))
+            (fetches 0))
+        (unwind-protect
+             (progn
+               (setf (symbol-function 'github::watch-runs) (lambda (&rest args) (declare (ignore args)) (pop samples))
+                     (symbol-function 'github::watch-time-left) (lambda (deadline) (declare (ignore deadline)) (if samples 1 0))
+                     (symbol-function 'github::watch-failed-log) (lambda (&rest args) (declare (ignore args)) (incf fetches) "diagnostic"))
+               (let ((report (with-output-to-string (*standard-output*)
+                               (check :failed-ci (github::watch-checks-loop "o/r" "sha" nil 0 0)))))
+                 (assert (search "/actions/runs/2" report))
+                 (assert (search "diagnostic" report))
+                 (check 1 fetches)
+                 (check nil samples))
+               (setf samples '(nil)
+                     (symbol-function 'github::watch-runs) (lambda (&rest args) (declare (ignore args)) (error "gh error")))
+               (let ((*standard-output* (make-broadcast-stream)))
+                 (check :github-error (github::watch-checks-loop "o/r" "sha" nil 0 0))
+                 ;; A deadline during discovery must not turn an earlier pass into success.
+                 (setf samples (list (list passed))
+                       (symbol-function 'github::watch-time-left) (constantly 1)
+                       (symbol-function 'github::watch-runs)
+                       (lambda (&rest args)
+                         (declare (ignore args))
+                         (if samples (pop samples) (error 'github::watch-deadline))))
+                 (check :timeout (github::watch-checks-loop "o/r" "sha" nil 0 0))))
+          (setf (symbol-function 'github::watch-runs) poll
+                (symbol-function 'github::watch-time-left) clock
+                (symbol-function 'github::watch-failed-log) log))))))
+
+(defun test-watch-redaction ()
+  (let ((excerpt (github::watch-excerpt
+                  (format nil "Error: could not build~%Error: password=example-sensitive~%Error: ghp_exampletoken~%partial-sensitive") t)))
+    (assert (search "could not build" excerpt))
+    (assert (search "redacted" excerpt))
+    (dolist (value '("example-sensitive" "ghp_exampletoken" "partial-sensitive"))
+      (assert (not (search value excerpt)))))
+  (assert (not (search "key-body" (github::watch-excerpt
+                                    (format nil "-----BEGIN PRIVATE KEY-----~%key-body~%"))))))
+
 (defun run-tests ()
   (test-review-requests)
   (test-assignments)
@@ -148,4 +201,6 @@
   (test-truncation)
   (test-subscriptions)
   (test-persistence)
+  (test-watch)
+  (test-watch-redaction)
   :passed)

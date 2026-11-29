@@ -1,7 +1,9 @@
 (defsystem "github"
-  :description "Inspect GitHub with gh, write PR descriptions, submit explicitly approved inline reviews, and read the GitHub inbox of review requests, assignments and reviews."
-  :depends-on ("mentat-http" "mentat-emacs" "str" "sb-posix")
-  :components ((:file "github") (:file "inbox" :depends-on ("github")))
+  :description "Inspect GitHub, watch Actions in a background job, write PR descriptions, submit approved inline reviews, and read the GitHub inbox."
+  :depends-on ("mentat-http" "mentat-emacs" "str" "cl-ppcre" "sb-posix")
+  :components ((:file "github")
+               (:file "inbox" :depends-on ("github"))
+               (:file "watch" :depends-on ("github")))
   :in-order-to ((test-op (test-op "github/tests"))))
 
 (defsystem "github/tests"

@@ -245,8 +245,8 @@ ledger retrieval.")
     "Do not use subagents unless the user explicitly tells you to.\n"
     "Keep reasoning, investigation, implementation, and validation in the "
     "parent session.\n"
-    "When explicitly requested, delegate only small, bounded tasks, such as "
-    "watching CI. For CI watching, use ci-watcher with background=true.\n"
+    "When explicitly requested, delegate only small, bounded tasks.\n"
+    "For pre-merge GitHub Actions, read (doc 'github) and use github:watch-checks.\n"
     "A matching role, potential parallelism, or specialist expertise does "
     "not authorize delegation.\n\n"
     "Keep framing, design decisions, reconciliation, and the final answer in "
@@ -392,13 +392,6 @@ ledger retrieval.")
     :thinking high
     :extensions (mentat-emacs claude-bridge)
     :concurrency 8)
-
-  (bob/mentat-define-subagent ci-watcher
-      (bob/mentat-load-agent-and-common-instructions "ci-watcher")
-    :description "Run and monitor project validation without changing files"
-    :model ("azure/gpt-6-luna" "openai-codex/gpt-6-luna")
-    :thinking high
-    :extensions (mentat-emacs))
 
   (bob/mentat-define-subagent worker
       (bob/mentat-load-agent-and-common-instructions "worker")

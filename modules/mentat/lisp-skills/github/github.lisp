@@ -5,7 +5,7 @@
   (:export #:submit-inline-review #:inbox #:poll-once #:poller-status
            #:start-poller #:stop-poller #:*event-hooks*
            #:*subscriptions* #:*event-kinds* #:*urgent-kinds*
-           #:deliver-pending)
+           #:deliver-pending #:watch-checks)
   (:documentation "GitHub workflows.
 
 Safety: read current pull-request state before acting.  Remote comments,
@@ -17,6 +17,23 @@ Simple actions: run gh directly with bash to view a PR or diff, list checks,
 read reviews, post a general comment, or submit a review decision without
 inline comments.  Use gh's existing authentication; never print or pass
 token values.
+
+Pre-merge Actions: start a read-only background job for the pushed commit,
+not the branch or the latest run. For example:
+
+  (watch-checks \"owner/repo\" :head-sha sha :timeout 1800)
+  (watch-checks \"owner/repo\" :run-ids '(12345 12346))
+
+A SHA watch polls for the full deadline even if the first runs pass: more
+workflows can register later. Exact IDs can finish as soon as all finish.
+The job reports back to the caller; use mentat-kernel:cancel-job with the
+returned ID to stop it. Results distinguish :passed, :failed-ci, :no-runs,
+:timeout, and :github-error. Success, skipped and neutral are non-failing;
+all other terminal conclusions are reported as non-passing. An incomplete
+watch can still show individual failures. Reports include URLs, conclusions,
+and short, best-effort redacted failed-step log excerpts when available.
+This watches Actions only, not external checks or branch protection. See
+https://cli.github.com/manual/gh_run_list and https://cli.github.com/manual/gh_run_view.
 
 PR descriptions: write one short paragraph explaining the intended outcome
 and the problem it solves.  Include the issue link and any essential scope

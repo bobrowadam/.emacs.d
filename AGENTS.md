@@ -19,6 +19,11 @@
 ## Module boundaries
 - Keep reusable private Emacs behavior in standalone modules under `/Users/bob/.emacs.d/modules/`. Keep Mentat-specific adapters in `/Users/bob/.emacs.d/modules/mentat/mentat-tools/`; private modules must not depend on Mentat.
 
+## Authenticated kernel commands
+- Prefer a project-specific integration. Otherwise use `(doc 'kernel)`, look up credentials with `auth-secret` using selectors such as host and user, and pass `secret-value` only in `run-command`'s per-child `:environment` or directly to the library that sends it. Never put secrets in arguments or print them.
+- Do not treat child output as safe: it can include credentials the kernel does not know to redact. Do not stream authenticated output without inspecting and sanitizing it first. Use a kernel job with bounded output for long commands.
+- Get approval before commands that write local state or change an external service unless Bob already authorized the exact action. After failure or cancellation, inspect state before retrying; the command may have had partial effects.
+
 ## Commits
 - Always commit your changes in this repository without waiting for user review. Leave unrelated changes uncommitted.
 - Use command-line Git by default. Use Magit only when explicitly requested.
