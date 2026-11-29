@@ -51,7 +51,7 @@ startup. Recommend reopening a suitable session if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
 worktree and follow the workflow's handoff.
 
-For an explicitly approved Mentat merge into local main, read
+For a Mentat merge into local main that Bob or your role approves, read
 (doc 'mentat-merge) and call (mentat-merge:merge \"branch\") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. Report any Pi reload as pending Bob's separate approval.
