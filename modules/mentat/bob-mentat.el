@@ -310,9 +310,11 @@ ledger retrieval scored by Azure's Decisions API.")
     "when appropriate. Prefer an existing helper over reimplementing it. "
     "Inspect package documentation before use and declare dependencies with "
     "`require`."))
-  (mentat-default-provider "azure")
-  (mentat-default-model "gpt-6.2-sol")
+  (mentat-default-provider "claude-bridge")
+  (mentat-default-model "claude-opus-5-5")
   (mentat-default-effort "medium")
+  (mentat-fallback-model "azure/gpt-6.2-sol")
+  (mentat-fallback-effort "high")
   (mentat-prompt-template-directory
    (expand-file-name "modules/mentat/prompts/" user-emacs-directory))
   (mentat-supervisor-instructions
@@ -335,8 +337,11 @@ ledger retrieval scored by Azure's Decisions API.")
       :directory "~/.pi/agent"
       :environment ,bob/mentat-work-environment
       ,@bob/mentat-kernel-profile-options
-      :default-provider "azure"
-      :default-model "gpt-6.2-sol"
+      :default-provider "claude-bridge"
+      :default-model "claude-opus-5-5"
+      :default-effort "medium"
+      :fallback-model "azure/gpt-6.2-sol"
+      :fallback-effort "high"
       :enabled-models ("azure/gpt-6.2-sol"
                        "azure/gpt-6-astra"
                        "openai-codex/gpt-6.1-terra"
@@ -348,8 +353,11 @@ ledger retrieval scored by Azure's Decisions API.")
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
                     ("MENTAT_LEDGER_RETRIEVAL" . "on-demand"))
       ,@bob/mentat-kernel-profile-options
-      :default-provider "openai-codex"
-      :default-model "gpt-6.2-sol"
+      :default-provider "claude-bridge"
+      :default-model "claude-opus-5-5"
+      :default-effort "medium"
+      :fallback-model "openai-codex/gpt-6.2-sol"
+      :fallback-effort "high"
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6-astra"
