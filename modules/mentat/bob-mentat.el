@@ -417,6 +417,8 @@ ledger retrieval scored by Azure's Decisions API.")
     :source "/Users/bob/.pi/agent/extensions/src/codex/controls.ts")
   (mentat-define-extension worktree-skills
     :source "/Users/bob/.pi/agent/extensions/src/worktree-skills.ts")
+  (with-eval-after-load 'mentat-prompt
+    (keymap-set mentat--prompt-map "C-c M-c" #'mentat--prompt-exit-with-ledger))
   (with-eval-after-load 'mentat-buffer
     (autoload 'bob/gpu-snapshot "bob-gpu-snapshot" nil t)
     (autoload 'bob/gpu-record "bob-gpu-snapshot" nil t)
