@@ -3527,7 +3527,9 @@ The theme list is private to this call site."
            ("b" . bob/background-sounds-toggle)
            ("n" . bob/background-sounds-on)
            ("f" . bob/background-sounds-off)
-           ("s" . bob/background-sounds-choose)))
+           ("s" . bob/background-sounds-choose)
+           ("+" . bob/background-sounds-volume-up)
+           ("-" . bob/background-sounds-volume-down)))
 #+end_src
 * Grep
 #+begin_src elisp
