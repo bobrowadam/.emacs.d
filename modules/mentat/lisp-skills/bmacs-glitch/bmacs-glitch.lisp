@@ -1,5 +1,6 @@
 (defpackage #:bmacs-glitch
   (:use #:cl)
+  (:export #:isolated-bmacs #:capture-frame)
   (:documentation "Investigate visual glitches in Bmacs or Mentat. Use this skill when Bob
 reports a visual glitch, sends a screenshot, or gives a /tmp/gpu-glitch/
 snapshot path.
@@ -101,13 +102,24 @@ window geometry, and buffer properties are fine. Ask before capturing or
 visually inspecting Bob's active Emacs. Never switch or scroll his buffers,
 select windows, or bring Emacs forward.
 
-Reproduce in an isolated Bmacs: a staged build under
-~/Library/Application Support/bmacs-updates/ (prepared by admin/bmacs/manage.py),
-started with -Q --fg-daemon on a private socket. Create a non-focusing frame
-(no-accept-focus, no-focus-on-map, z-group below). Capture with
-screencapture -x -R x,y,w,h using frame outer-edges; screencapture -l does
-not accept Bmacs's window-id, which is not a macOS window number. Never
-install, replace, or restart Bob's Bmacs without approval.
+Reproduce in a separate Bmacs
+
+  (multiple-value-bind (evaluate stop) (bmacs-glitch:isolated-bmacs)
+    (unwind-protect
+         (progn
+           (funcall evaluate
+                    \"(make-frame '((window-system . ns) (name . \\\"Glitch check\\\")))\")
+           (bmacs-glitch:capture-frame \"Glitch check\" \"/tmp/glitch-check.png\"))
+      (funcall stop)))
+
+The helper runs ~/Applications/Bmacs.app with -Q on a private socket.
+Use the returned evaluator, not EMACS-EVAL. Keep new frames non-focusing
+(no-accept-focus, no-focus-on-map, z-group below). CAPTURE-FRAME finds
+the macOS window number for the isolated daemon's PID and exact title.
+It uses screencapture -l, which works when other windows cover the frame.
+Bmacs's window-id is not a macOS window number. Screencapture -R captures
+whatever is visible in the rectangle, including windows covering the frame.
+Never install, replace, or restart Bob's Bmacs without approval.
 
 Known issues
 
