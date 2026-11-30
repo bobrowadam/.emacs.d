@@ -193,15 +193,21 @@ with error text.  Return a cancellation function."
                                  "branch contains and that origin's default branch "
                                  "lacks; push or merge it first")
                          branch)))
-         ;; Deleting the local branch must not lose its commits.  Accept a
-         ;; remote branch that keeps them, or a default branch that already
-         ;; has their changes, as after a squash merge.
+         ;; Deleting the local branch must not lose its commits.  Accept the
+         ;; local default branch or a remote branch that keeps them, or a
+         ;; default branch that already has their changes, as after a squash
+         ;; merge.
          (check-preserved ()
            (if branch
-               (run source (list "for-each-ref" "--format=%(refname)" "--contains"
-                                 (concat "refs/heads/" branch) "refs/remotes/")
-                    '(0) #'remote-refs-listed)
+               (run source '("symbolic-ref" "--short" "refs/remotes/origin/HEAD")
+                    '(0) #'default-found)
              (remove-worktree)))
+         (default-found (output _status)
+           (run source (list "for-each-ref" "--format=%(refname)" "--contains"
+                             (concat "refs/heads/" branch) "refs/remotes/"
+                             (concat "refs/heads/"
+                                     (string-remove-prefix "origin/" (string-trim output))))
+                '(0) #'remote-refs-listed))
          (remote-refs-listed (output _status)
            (if (seq-remove (lambda (ref)
                              (and delete-remote
