@@ -108,7 +108,8 @@ stops Git but does not undo a branch or worktree already created."
         (when (process-live-p process) (delete-process process))))))
 
 (defun bob/clean-worktree (directory remote-policy success failure
-                                     &optional remove-function check-function force)
+                                     &optional remove-function check-function force
+                                     confirm-function)
   "Remove worktree DIRECTORY and its associated branches.
 REMOTE-POLICY is `check', `delete', `keep', or a function called with the
 branch name when that branch exists on origin.  `check' calls SUCCESS with a
@@ -120,10 +121,14 @@ When FORCE is non-nil, pass --force to `git worktree remove' to discard
 uncommitted and untracked changes.  Commit-preservation checks still apply.
 Use REMOVE-FUNCTION, when non-nil, instead of `git worktree remove'; that
 function is responsible for applying FORCE.  This lets interactive callers
-retain their own confirmation behavior.  Call CHECK-FUNCTION
-with the target directory immediately before removal, when non-nil.  It may
-signal an error to stop cleanup.  Call SUCCESS with cleanup metadata or FAILURE
-with error text.  Return a cancellation function."
+retain their own confirmation behavior.
+
+Call CONFIRM-FUNCTION with the target after verifying that it is a linked
+worktree, before checking the remote.  If it returns nil, call FAILURE
+without making changes.  Call CHECK-FUNCTION with the target immediately
+before removal.  It may signal an error to stop cleanup.
+Call SUCCESS with cleanup metadata or FAILURE with error text.
+Return a cancellation function."
   (unless (and (stringp directory) (file-directory-p directory)
                (not (file-remote-p directory)))
     (user-error "Worktree must be an existing local directory"))
@@ -310,10 +315,13 @@ with error text.  Return a cancellation function."
                                    (string-prefix-p "branch refs/heads/" value))
                                  (split-string record "\0" t))))
                      (substring field (length "branch refs/heads/"))))
-             (if branch
-                 (run source '("config" "--get" "remote.origin.url")
-                      '(0 1) #'origin-checked)
-               (apply-remote-policy)))))
+             (cond
+              ((and confirm-function (not (funcall confirm-function target)))
+               (fail "Worktree removal declined"))
+              (branch
+               (run source '("config" "--get" "remote.origin.url")
+                    '(0 1) #'origin-checked))
+              (t (apply-remote-policy))))))
       (run target '("worktree" "list" "--porcelain" "-z") '(0) #'listed)
       (lambda ()
         (setq settled t)
