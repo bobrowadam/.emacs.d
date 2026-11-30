@@ -146,14 +146,88 @@ sets it."
 (defvar bob/mentat-work-claude-directory nil
   "Claude config directory for Work, or nil for the default login.")
 
+(defconst bob/mentat-work-claude-accounts
+  `(("First" . nil)
+    ("Second" . ,(expand-file-name "~/.claude-work-2")))
+  "Work Claude logins, mapping each name to its config directory.")
+
+(defun bob/mentat--claude-account-email (directory)
+  "Return the email of the Claude login in config DIRECTORY, or nil.
+A nil DIRECTORY means the default login in ~/.claude.json."
+  (let ((file (if directory
+                  (expand-file-name ".claude.json" directory)
+                (expand-file-name "~/.claude.json"))))
+    (ignore-errors
+      (map-nested-elt (json-parse-string
+                       (with-temp-buffer
+                         (insert-file-contents file)
+                         (buffer-string))
+                       :object-type 'alist)
+                      '(oauthAccount emailAddress)))))
+
+(defun bob/mentat--work-claude-label (name)
+  "Return NAME with its login email and whether Work uses it."
+  (let ((directory (alist-get name bob/mentat-work-claude-accounts
+                              nil nil #'equal)))
+    (format "%s (%s)%s" name
+            (or (bob/mentat--claude-account-email directory) "not signed in")
+            (if (equal directory bob/mentat-work-claude-directory)
+                ", current" ""))))
+
+(defun bob/mentat--reload-work-sessions ()
+  "Restart Pi for live Work sessions so they use the selected login.
+Busy sessions restart once their work finishes.  Return the counts of
+sessions restarted now and queued."
+  (let ((work (expand-file-name "~/.pi/agent"))
+        (now 0)
+        (queued 0))
+    (dolist (buffer (buffer-list))
+      (with-current-buffer buffer
+        (when-let* (((derived-mode-p 'mentat-buffer-mode))
+                    (view mentat--buffer-view)
+                    (session (mentat--buffer-session view))
+                    ((equal (mentat--session-pi-directory session) work))
+                    (locator (mentat--session-session-file session))
+                    ((file-exists-p locator))
+                    ((not (equal "reloading" (mentat--buffer-status view)))))
+          (cond
+           ((mentat--buffer-reload-ready-p view)
+            (when (mentat--buffer-restart-stale view)
+              (cl-incf now)))
+           (t
+            (unless (mentat--buffer-pending-reload view)
+              (mentat--buffer-set-pending-reload view '(:kind stale)))
+            (cl-incf queued))))))
+    (list now queued)))
+
 (defun bob/mentat-select-work-claude-account (account)
-  "Select the Claude login for new or reloaded Work sessions."
+  "Use Claude login ACCOUNT for Work sessions and reload them.
+The prompt shows each login's email and the one Work uses now.  Live
+Work sessions restart now, or after their current work when busy."
   (interactive
-   (list (completing-read "Work Claude account: " '("First" "Second") nil t)))
-  (setq bob/mentat-work-claude-directory
-        (when (equal account "Second")
-          (expand-file-name "~/.claude-work-2")))
-  (message "Claude account %s selected for new or reloaded Work sessions" account))
+   (let* ((labels (mapcar (lambda (entry)
+                            (cons (bob/mentat--work-claude-label (car entry))
+                                  (car entry)))
+                          bob/mentat-work-claude-accounts))
+          (current (car (rassoc bob/mentat-work-claude-directory
+                                bob/mentat-work-claude-accounts))))
+     (list (cdr (assoc (completing-read
+                        "Work Claude account: " labels nil t nil nil
+                        (bob/mentat--work-claude-label current))
+                       labels)))))
+  (let ((directory (alist-get account bob/mentat-work-claude-accounts
+                              nil nil #'equal)))
+    (if (equal directory bob/mentat-work-claude-directory)
+        (message "Work already uses Claude account %s"
+                 (bob/mentat--work-claude-label account))
+      (setq bob/mentat-work-claude-directory directory)
+      (pcase-let ((`(,now ,queued) (bob/mentat--reload-work-sessions)))
+        (message "Work uses Claude account %s; reloading %d Work %s%s"
+                 (bob/mentat--work-claude-label account) now
+                 (if (= now 1) "session" "sessions")
+                 (if (> queued 0)
+                     (format ", %d more when their work finishes" queued)
+                   ""))))))
 
 (defun bob/mentat-claude-bridge-login ()
   "Sign in to Claude for Claude Bridge in a chosen Mentat profile.
