@@ -276,11 +276,11 @@ the login under the Keychain account that the bridge reads."
 
 (defconst bob/mentat-work-environment
   `(("CLAUDE_CONFIG_DIR" . ,(lambda () bob/mentat-work-claude-directory))
-    ("MENTAT_LEDGER_RETRIEVAL" . "on-demand")
+    ("MENTAT_LEDGER_RETRIEVAL" . "automatic")
     ("MENTAT_LEDGER_BACKEND" . "decisions")
     ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
     ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
-  "Environment shared by the Work profiles: Work's accounts and on-demand
+  "Environment shared by the Work profiles: Work's accounts and automatic
 ledger retrieval scored by Azure's Decisions API.")
 
 (use-package mentat
@@ -346,7 +346,7 @@ ledger retrieval scored by Azure's Decisions API.")
      ("Private"
       :directory "~/.pi/agent-private"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
-                    ("MENTAT_LEDGER_RETRIEVAL" . "automatic"))
+                    ("MENTAT_LEDGER_RETRIEVAL" . "on-demand"))
       ,@bob/mentat-kernel-profile-options
       :default-provider "openai-codex"
       :default-model "gpt-6.2-sol"
