@@ -340,9 +340,9 @@ direct-fetch fallback, never the query or request headers.")
   (:report (lambda (condition stream)
              (format stream "Exa search (POST ~A) failed: ~A.
 The TLS handshake failed before any HTTP response, so this is not an Exa
-API error.  Common causes are certificate verification failures: an
+API error.  Certificate verification failures are the usual cause: an
 untrusted or expired certificate, a stale CA store or an intercepting
-proxy.  The transport does not report which.  Certificate checks stay on.
+proxy.  Certificate checks stay on.
 ~{  ~A~%~}To read a primary source whose public URL you know, fetch it through Jina:
   (web:fetch \"https://...\")"
                      *exa-endpoint* (mentat-http:transport-error-kind condition)
