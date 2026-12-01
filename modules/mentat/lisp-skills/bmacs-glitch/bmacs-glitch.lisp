@@ -1,6 +1,6 @@
 (defpackage #:bmacs-glitch
   (:use #:cl)
-  (:export #:isolated-bmacs #:capture-frame)
+  (:export #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert)
   (:documentation "Investigate visual glitches in Bmacs or Mentat. Use this skill when Bob
 reports a visual glitch, sends a screenshot, or gives a /tmp/gpu-glitch/
 snapshot path.
@@ -120,6 +120,26 @@ It uses screencapture -l, which works when other windows cover the frame.
 Bmacs's window-id is not a macOS window number. Screencapture -R captures
 whatever is visible in the rectangle, including windows covering the frame.
 Never install, replace, or restart Bob's Bmacs without approval.
+
+Run Mentat ERT tests in a graphical frame
+
+  (multiple-value-bind (evaluate stop)
+      (bmacs-glitch:mentat-instance worktree)
+    (unwind-protect
+         (bmacs-glitch:run-ert evaluate test-files test-names :timeout 15)
+      (funcall stop)))
+
+Pass worktree-relative test paths such as test/mentat-gpu-cards-test.el
+and a list of exact ERT name strings. Tests share one non-focusing NS frame
+and one daemon. The result lists pass, skip, failure, or timeout for each
+test run. A timeout kills the daemon, even if Emacs cannot service timers.
+Start a new instance to run any remaining tests. A graphical frame does not
+satisfy other skip conditions, such as a missing GPU capability.
+
+The installed Bmacs and local Elpaca builds provide dependencies. The daemon
+uses -Q and a private socket. This is process isolation, not a filesystem or
+network sandbox. Run trusted worktrees and tests only. No live Emacs reload
+is needed.
 
 Known issues
 

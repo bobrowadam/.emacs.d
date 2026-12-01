@@ -76,6 +76,86 @@ no-accept-focus, no-focus-on-map, and z-group below."
                (values #'evaluate #'stop))
           (unless ready (stop)))))))
 
+(defun mentat-instance (worktree &key (title "Mentat graphical tests"))
+  "Load Mentat from WORKTREE in isolated Bmacs and open a non-focusing NS frame.
+Return EVAL and STOP as in ISOLATED-BMACS. EVAL also accepts :TIMEOUT in
+seconds (default 30). A deadline kills the daemon and signals SB-EXT:TIMEOUT.
+TITLE names the frame. Requires the local Elpaca builds."
+  (check-type title string)
+  (let* ((root (uiop:ensure-directory-pathname
+                (uiop:ensure-absolute-pathname worktree (mentat-kernel:session-directory))))
+         (tests (merge-pathnames "test/" root))
+         (builds (loop for name in '("vui" "consult" "cape" "compat" "modus-themes" "xterm-color")
+                       collect (merge-pathnames
+                                (format nil ".emacs.d/elpaca/builds/~A/" name)
+                                (user-homedir-pathname))))
+         (mentat (merge-pathnames "mentat.el" root)))
+    (unless (and (probe-file mentat) (uiop:directory-exists-p tests))
+      (error "Expected mentat.el and test/ in ~A." root))
+    (dolist (path builds)
+      (unless (uiop:directory-exists-p path)
+        (error "Missing Elpaca build: ~A" path)))
+    (multiple-value-bind (evaluate stop) (isolated-bmacs)
+      (let (ready)
+        (flet ((evaluate-mentat (form &key (timeout 30))
+                 (check-type timeout (real (0) *))
+                 (handler-case (sb-ext:with-timeout timeout (funcall evaluate form))
+                   (sb-ext:timeout (condition)
+                     (funcall stop)
+                     (error condition)))))
+          (unwind-protect
+               (progn
+                 (unless (string= "t"
+                                  (evaluate-mentat
+                                   (format nil
+                                           "(progn
+  (defvar bmacs-glitch--worktree ~S)
+  (setq load-path (append '(~{~S~^ ~}) load-path))
+  (require 'mentat ~S)
+  (defvar bmacs-glitch--frame (make-frame '((window-system . ns) (name . ~S))))
+  (display-graphic-p bmacs-glitch--frame))"
+                                           (uiop:native-namestring root)
+                                           (mapcar #'uiop:native-namestring (list* root tests builds))
+                                           (uiop:native-namestring mentat) title)))
+                   (error "Expected a graphical Bmacs frame."))
+                 (setf ready t)
+                 (values #'evaluate-mentat stop))
+            (unless ready (funcall stop))))))))
+
+(defun run-ert (evaluate test-files tests &key (timeout 15))
+  "Run exact ERT test names in the graphical frame from MENTAT-INSTANCE.
+TEST-FILES are paths relative to the Mentat worktree or absolute paths.
+TESTS is a list of name strings. Return one plist per test run, in order,
+with :TEST, :STATUS, and printed Emacs :RESULT (NIL on timeout).
+TIMEOUT is a wall-clock limit in seconds for each test. A timeout stops the
+Bmacs daemon and ends the run. Test files load before the per-test clock starts."
+  (check-type timeout (real (0) *))
+  (dolist (name tests) (check-type name string))
+  (funcall evaluate
+           (format nil "(with-selected-frame bmacs-glitch--frame
+  (let ((default-directory bmacs-glitch--worktree))
+    (require 'ert)
+    (dolist (file '(~{~S~^ ~})) (load (expand-file-name file) nil t))))"
+                   (mapcar #'namestring test-files)))
+  (loop for name in tests
+        for result = (handler-case
+                         (funcall evaluate
+                                  (format nil "(with-selected-frame bmacs-glitch--frame
+  (let* ((default-directory bmacs-glitch--worktree)
+         (result (ert-run-test (ert-get-test (intern ~S)))))
+    (cond ((ert-test-passed-p result) '(passed))
+          ((ert-test-skipped-p result) (list 'skipped (ert-test-skipped-condition result)))
+          (t (list 'failed (and (ert-test-result-with-condition-p result)
+                               (ert-test-result-with-condition-condition result)))))))" name)
+                                  :timeout timeout)
+                       (sb-ext:timeout () nil))
+        collect (list :test name :status (cond ((null result) :timeout)
+                                               ((string= result "(passed)") :passed)
+                                               ((uiop:string-prefix-p "(skipped " result) :skipped)
+                                               (t :failed))
+                      :result result)
+        until (null result)))
+
 (defparameter *window-number-script* "
 ObjC.import('CoreGraphics');
 ObjC.import('Foundation');

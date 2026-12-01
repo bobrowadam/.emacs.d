@@ -6,6 +6,34 @@
 
 (in-package #:bmacs-glitch-tests)
 
+(defun test-mentat-instance ()
+  (multiple-value-bind (evaluate stop)
+      (bmacs-glitch:mentat-instance (uiop:getcwd) :title "Mentat ERT test")
+    (unwind-protect
+         (progn
+           (assert (string= "(t ns t t below)"
+                            (funcall evaluate "(with-selected-frame bmacs-glitch--frame
+  (list (featurep 'mentat) window-system
+        (frame-parameter nil 'no-accept-focus)
+        (frame-parameter nil 'no-focus-on-map)
+        (frame-parameter nil 'z-group)))")))
+           (uiop:with-temporary-file (:stream stream :pathname file :type "el")
+             (write-string "(ert-deftest glitch-test-pass () (should (display-graphic-p)))
+(ert-deftest glitch-test-skip () (skip-unless nil))
+(ert-deftest glitch-test-fail () (should nil))
+(ert-deftest glitch-test-hang () (let ((inhibit-quit t)) (while t)))" stream)
+             (finish-output stream)
+             (let ((results (bmacs-glitch:run-ert
+                             evaluate (list file)
+                             '("glitch-test-pass" "glitch-test-skip" "glitch-test-fail"
+                               "glitch-test-hang" "glitch-test-pass") :timeout 2)))
+               (assert (equal '(:passed :skipped :failed :timeout)
+                              (mapcar (lambda (result) (getf result :status)) results))
+                       () "Unexpected graphical ERT results: ~S" results)))
+           (assert (handler-case (progn (funcall evaluate "(emacs-pid)") nil)
+                     (error () t))))
+      (funcall stop))))
+
 (defun run-tests ()
   (uiop:with-temporary-file (:pathname image :type "png")
     (multiple-value-bind (evaluate stop) (bmacs-glitch:isolated-bmacs :socket "test-daemon")
@@ -36,4 +64,5 @@
       (funcall stop)
       (assert (handler-case (progn (funcall evaluate "(emacs-pid)") nil)
                 (error () t)))))
+  (test-mentat-instance)
   (format t "Isolated Bmacs and window capture tests passed.~%"))
