@@ -2,6 +2,7 @@
 
 (in-package #:bmacs-glitch)
 
+;;; Entries are (PROCESS . EVALUATE) so CAPTURE-FRAME can redraw the owner.
 (defvar *isolated-processes* nil)
 (defvar *isolated-processes-lock* (sb-thread:make-mutex :name "isolated Bmacs"))
 
@@ -38,7 +39,7 @@ no-accept-focus, no-focus-on-map, and z-group below."
                (sb-sys:without-interrupts
                  (sb-thread:with-mutex (*isolated-processes-lock*)
                    (when process
-                     (setf *isolated-processes* (remove process *isolated-processes*))
+                     (setf *isolated-processes* (remove process *isolated-processes* :key #'car))
                      (when (uiop:process-alive-p process)
                        (uiop:terminate-process process :urgent t))
                      (uiop:wait-process process)
@@ -70,7 +71,7 @@ no-accept-focus, no-focus-on-map, and z-group below."
                        (error "Isolated Bmacs did not start: ~A~@[~%~A~]" condition
                               (and (probe-file log) (uiop:read-file-string log)))))))
                (sb-thread:with-mutex (*isolated-processes-lock*)
-                 (push process *isolated-processes*))
+                 (push (cons process #'evaluate) *isolated-processes*))
                (setf ready t)
                (values #'evaluate #'stop))
           (unless ready (stop)))))))
@@ -83,9 +84,9 @@ function run([title, ...pids]) {
   const matches = [];
   for (let i = 0; i < info.count; i++) {
     const w = info.objectAtIndex(i);
-    if (pids.includes(String(ObjC.unwrap(w.objectForKey('kCGWindowOwnerPID')))) &&
-        ObjC.unwrap(w.objectForKey('kCGWindowName')) === title) {
-      matches.push(ObjC.unwrap(w.objectForKey('kCGWindowNumber')));
+    const pid = String(ObjC.unwrap(w.objectForKey('kCGWindowOwnerPID')));
+    if (pids.includes(pid) && ObjC.unwrap(w.objectForKey('kCGWindowName')) === title) {
+      matches.push(pid + ':' + ObjC.unwrap(w.objectForKey('kCGWindowNumber')));
     }
   }
   return matches.join(' ');
@@ -93,20 +94,42 @@ function run([title, ...pids]) {
 
 (defun capture-frame (title path)
   "Capture the exact TITLE of an isolated Bmacs frame to PATH and return it.
-The frame can be covered by other windows. Signal an error if no window or
-more than one window matches among daemons started by ISOLATED-BMACS."
+Force redisplay in the owning daemon before capturing. The frame can be
+covered by other windows. Signal an error unless exactly one window matches,
+or if the new screenshot is still missing or empty five seconds after the
+capture command exits."
   (check-type title string)
-  (let ((pids (sb-thread:with-mutex (*isolated-processes-lock*)
-                (loop for process in *isolated-processes*
-                      when (uiop:process-alive-p process)
-                        collect (princ-to-string (uiop:process-info-pid process)))))
+  (let ((daemons (sb-thread:with-mutex (*isolated-processes-lock*)
+                   (loop for (process . evaluate) in *isolated-processes*
+                         when (uiop:process-alive-p process)
+                           collect (cons (princ-to-string (uiop:process-info-pid process)) evaluate))))
         (target (uiop:ensure-absolute-pathname path (mentat-kernel:session-directory))))
-    (unless pids (error "No isolated Bmacs is running."))
+    (unless daemons (error "No isolated Bmacs is running."))
     (let* ((result (checked-command
-                    (list* "/usr/bin/osascript" "-l" "JavaScript" "-e" *window-number-script* title pids)))
-           (numbers (uiop:split-string result :separator '(#\Space))))
+                    (list* "/usr/bin/osascript" "-l" "JavaScript" "-e" *window-number-script*
+                           title (mapcar #'car daemons))))
+           (matches (uiop:split-string result :separator '(#\Space)))
+           (separator (position #\: result))
+           (number (and separator (subseq result (1+ separator))))
+           (evaluate (and separator (cdr (assoc (subseq result 0 separator) daemons :test #'string=)))))
       (cond ((zerop (length result)) (error "No isolated Bmacs frame titled ~S." title))
-            ((cdr numbers) (error "Multiple isolated Bmacs frames are titled ~S." title))
-            ((not (every #'digit-char-p result)) (error "Invalid macOS window number: ~S" result)))
-      (checked-command (list "/usr/sbin/screencapture" "-x" "-o" "-l" result (uiop:native-namestring target)))
+            ((cdr matches) (error "Multiple isolated Bmacs frames are titled ~S." title))
+            ((not (and evaluate (plusp (length number)) (every #'digit-char-p number)))
+             (error "Invalid macOS window match: ~S" result)))
+      (funcall evaluate "(progn (redraw-display) (redisplay t) t)")
+      ;; Stage beside TARGET so an old screenshot cannot satisfy the wait.
+      (uiop:with-temporary-file (:pathname screenshot :prefix "bmacs-capture-"
+                                :directory (uiop:pathname-directory-pathname target)
+                                :type (pathname-type target))
+        (checked-command (list "/usr/sbin/screencapture" "-x" "-o" "-l" number
+                               (uiop:native-namestring screenshot)))
+        (loop with deadline = (+ (get-internal-real-time) (* 5 internal-time-units-per-second))
+              until (with-open-file (stream screenshot :element-type '(unsigned-byte 8)
+                                                        :if-does-not-exist nil)
+                      (and stream (plusp (file-length stream))))
+              do (when (>= (get-internal-real-time) deadline)
+                   (error "Screenshot for frame ~S at ~A is still missing or empty after 5 seconds."
+                          title (uiop:native-namestring target)))
+                 (sleep 0.05))
+        (uiop:rename-file-overwriting-target screenshot target))
       target)))
