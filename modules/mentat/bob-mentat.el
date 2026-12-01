@@ -6,18 +6,9 @@
 ;;; Code:
 
 (require 'ansi-color)
-(require 'auth-source)
 (require 'seq)
 (require 'subr-x)
 (require 'transient)
-
-(defun bob/mentat--azure-eu-api-key ()
-  "Read the Azure EU API key from auth-source."
-  (let* ((entry (car (auth-source-search
-                     :host "credits-eu-resource.services.ai.azure.com"
-                     :require '(:secret) :max 1)))
-         (secret (plist-get entry :secret)))
-    (if (functionp secret) (funcall secret) secret)))
 
 (defun bob/mentat--read-agent-instructions-file (file)
   "Read and trim Mentat agent instructions FILE."
@@ -143,92 +134,6 @@ sets it."
   (mentat-run-extension-command
    (string-trim (format "/mentat-voice diagnose %s" (or seconds "")))))
 
-(defvar bob/mentat-work-claude-directory nil
-  "Claude config directory for Work, or nil for the default login.")
-
-(defconst bob/mentat-work-claude-accounts
-  `(("First" . nil)
-    ("Second" . ,(expand-file-name "~/.claude-work-2")))
-  "Work Claude logins, mapping each name to its config directory.")
-
-(defun bob/mentat--claude-account-email (directory)
-  "Return the email of the Claude login in config DIRECTORY, or nil.
-A nil DIRECTORY means the default login in ~/.claude.json."
-  (let ((file (if directory
-                  (expand-file-name ".claude.json" directory)
-                (expand-file-name "~/.claude.json"))))
-    (ignore-errors
-      (map-nested-elt (json-parse-string
-                       (with-temp-buffer
-                         (insert-file-contents file)
-                         (buffer-string))
-                       :object-type 'alist)
-                      '(oauthAccount emailAddress)))))
-
-(defun bob/mentat--work-claude-label (name)
-  "Return NAME with its login email and whether Work uses it."
-  (let ((directory (alist-get name bob/mentat-work-claude-accounts
-                              nil nil #'equal)))
-    (format "%s (%s)%s" name
-            (or (bob/mentat--claude-account-email directory) "not signed in")
-            (if (equal directory bob/mentat-work-claude-directory)
-                ", current" ""))))
-
-(defun bob/mentat--reload-work-sessions ()
-  "Restart Pi for live Work sessions so they use the selected login.
-Busy sessions restart once their work finishes.  Return the counts of
-sessions restarted now and queued."
-  (let ((work (expand-file-name "~/.pi/agent"))
-        (now 0)
-        (queued 0))
-    (dolist (buffer (buffer-list))
-      (with-current-buffer buffer
-        (when-let* (((derived-mode-p 'mentat-buffer-mode))
-                    (view mentat--buffer-view)
-                    (session (mentat--buffer-session view))
-                    ((equal (mentat--session-pi-directory session) work))
-                    (locator (mentat--session-session-file session))
-                    ((file-exists-p locator))
-                    ((not (equal "reloading" (mentat--buffer-status view)))))
-          (cond
-           ((mentat--buffer-reload-ready-p view)
-            (when (mentat--buffer-restart-stale view)
-              (cl-incf now)))
-           (t
-            (unless (mentat--buffer-pending-reload view)
-              (mentat--buffer-set-pending-reload view '(:kind stale)))
-            (cl-incf queued))))))
-    (list now queued)))
-
-(defun bob/mentat-select-work-claude-account (account)
-  "Use Claude login ACCOUNT for Work sessions and reload them.
-The prompt shows each login's email and the one Work uses now.  Live
-Work sessions restart now, or after their current work when busy."
-  (interactive
-   (let* ((labels (mapcar (lambda (entry)
-                            (cons (bob/mentat--work-claude-label (car entry))
-                                  (car entry)))
-                          bob/mentat-work-claude-accounts))
-          (current (car (rassoc bob/mentat-work-claude-directory
-                                bob/mentat-work-claude-accounts))))
-     (list (cdr (assoc (completing-read
-                        "Work Claude account: " labels nil t nil nil
-                        (bob/mentat--work-claude-label current))
-                       labels)))))
-  (let ((directory (alist-get account bob/mentat-work-claude-accounts
-                              nil nil #'equal)))
-    (if (equal directory bob/mentat-work-claude-directory)
-        (message "Work already uses Claude account %s"
-                 (bob/mentat--work-claude-label account))
-      (setq bob/mentat-work-claude-directory directory)
-      (pcase-let ((`(,now ,queued) (bob/mentat--reload-work-sessions)))
-        (message "Work uses Claude account %s; reloading %d Work %s%s"
-                 (bob/mentat--work-claude-label account) now
-                 (if (= now 1) "session" "sessions")
-                 (if (> queued 0)
-                     (format ", %d more when their work finishes" queued)
-                   ""))))))
-
 (defun bob/mentat-claude-bridge-login ()
   "Sign in to Claude for Claude Bridge in a chosen Mentat profile.
 Use the profile's environment and set USER explicitly, so Claude stores
@@ -275,13 +180,10 @@ the login under the Keychain account that the bridge reads."
   "Runtime shared by the Work and Private profiles.")
 
 (defconst bob/mentat-work-environment
-  `(("CLAUDE_CONFIG_DIR" . ,(lambda () bob/mentat-work-claude-directory))
-    ("MENTAT_LEDGER_RETRIEVAL" . "automatic")
-    ("MENTAT_LEDGER_BACKEND" . "decisions")
-    ("AZURE_OPENAI_BASE_URL" . "https://credits-eu-resource.services.ai.azure.com/openai/v1")
-    ("AZURE_OPENAI_API_KEY" . ,#'bob/mentat--azure-eu-api-key))
-  "Environment shared by the Work profiles: Work's accounts and automatic
-ledger retrieval scored by Azure's Decisions API.")
+  `(("CLAUDE_CONFIG_DIR" . ,(expand-file-name "~/.claude-work-2"))
+    ("CODEX_HOME" . ,(expand-file-name "~/.codex-work")))
+  "Environment shared by the Work profiles: Work's Claude login
+(adam@gist.legal) and Codex account.")
 
 (use-package mentat
   :demand t
@@ -313,7 +215,7 @@ ledger retrieval scored by Azure's Decisions API.")
   (mentat-default-provider "claude-bridge")
   (mentat-default-model "claude-opus-5-5")
   (mentat-default-effort "medium")
-  (mentat-fallback-model "azure/gpt-6.2-sol")
+  (mentat-fallback-model "openai-codex/gpt-6.2-sol")
   (mentat-fallback-effort "high")
   (mentat-prompt-template-directory
    (expand-file-name "modules/mentat/prompts/" user-emacs-directory))
@@ -340,18 +242,15 @@ ledger retrieval scored by Azure's Decisions API.")
       :default-provider "claude-bridge"
       :default-model "claude-opus-5-5"
       :default-effort "medium"
-      :fallback-model "azure/gpt-6.2-sol"
+      :fallback-model "openai-codex/gpt-6.2-sol"
       :fallback-effort "high"
-      :enabled-models ("azure/gpt-6.2-sol"
-                       "azure/gpt-6-astra"
-                       "openai-codex/gpt-6.1-terra"
+      :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6-astra"
                        "claude-bridge/claude-opus-5-5"))
      ("Private"
       :directory "~/.pi/agent-private"
-      :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private")
-                    ("MENTAT_LEDGER_RETRIEVAL" . "on-demand"))
+      :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private"))
       ,@bob/mentat-kernel-profile-options
       :default-provider "claude-bridge"
       :default-model "claude-opus-5-5"
@@ -364,18 +263,13 @@ ledger retrieval scored by Azure's Decisions API.")
                        "claude-bridge/claude-opus-5-5"))))
 
   (mentat-enabled-models
-   '("azure/gpt-6.2-sol"
-     "azure/gpt-6-astra"
-     "openai-codex/gpt-6.1-terra"
+   '("openai-codex/gpt-6.1-terra"
      "openai-codex/gpt-6.2-sol"
      "openai-codex/gpt-6-astra"
      "claude-bridge/claude-opus-5-5"))
 
   (mentat-subagent-enabled-models
-   '("azure/gpt-6.2-sol"
-     "azure/gpt-6-astra"
-     "azure/gpt-6-luna"
-     "openai-codex/gpt-6.2-sol"
+   '("openai-codex/gpt-6.2-sol"
      "openai-codex/gpt-6-astra"
      "openai-codex/gpt-6-luna"
      "claude-bridge/claude-opus-5-5"))
@@ -455,7 +349,7 @@ ledger retrieval scored by Azure's Decisions API.")
   (bob/mentat-define-subagent explorer
       (bob/mentat-load-agent-and-common-instructions "explorer")
     :description "Read-only project investigation"
-    :model ("azure/gpt-6.2-sol" "openai-codex/gpt-6.2-sol")
+    :model "openai-codex/gpt-6.2-sol"
     :thinking high
     :extensions (mentat-emacs)
     :concurrency 4)
@@ -463,8 +357,7 @@ ledger retrieval scored by Azure's Decisions API.")
   (bob/mentat-define-subagent reviewer
       (bob/mentat-load-agent-and-common-instructions "reviewer")
     :description "Review one code change and optionally run read-only validation"
-    :model ("claude-bridge/claude-opus-5-5"
-            "azure/gpt-6-astra" "openai-codex/gpt-6-astra")
+    :model ("claude-bridge/claude-opus-5-5" "openai-codex/gpt-6-astra")
     :thinking high
     :extensions (mentat-emacs claude-bridge)
     :concurrency 8)
@@ -472,8 +365,7 @@ ledger retrieval scored by Azure's Decisions API.")
   (bob/mentat-define-subagent pr-reviewer
       (bob/mentat-load-agent-and-common-instructions "pr-reviewer")
     :description "Review one assigned PR slice using the parallel-review finding format"
-    :model ("claude-bridge/claude-opus-5-5"
-            "azure/gpt-6-astra" "openai-codex/gpt-6-astra")
+    :model ("claude-bridge/claude-opus-5-5" "openai-codex/gpt-6-astra")
     :thinking high
     :extensions (mentat-emacs claude-bridge)
     :concurrency 8)
@@ -481,7 +373,7 @@ ledger retrieval scored by Azure's Decisions API.")
   (bob/mentat-define-subagent worker
       (bob/mentat-load-agent-and-common-instructions "worker")
     :description "Implement one bounded, well-understood delegated change"
-    :model ("azure/gpt-6.2-sol" "openai-codex/gpt-6.2-sol")
+    :model "openai-codex/gpt-6.2-sol"
     :thinking high
     :extensions (mentat-emacs))
 
@@ -489,7 +381,7 @@ ledger retrieval scored by Azure's Decisions API.")
       (bob/mentat-load-agent-and-common-instructions
        "effect-ts-backend-expert")
     :description "Handle one bounded Effect TypeScript task requiring specialist expertise"
-    :model ("azure/gpt-6.2-sol" "openai-codex/gpt-6.2-sol")
+    :model "openai-codex/gpt-6.2-sol"
     :thinking high
     :extensions (mentat-emacs)
     :concurrency 1
@@ -499,7 +391,7 @@ ledger retrieval scored by Azure's Decisions API.")
       (bob/mentat-load-agent-and-common-instructions
        "frontend-react-expert")
     :description "Handle one bounded React frontend task requiring specialist expertise"
-    :model ("azure/gpt-6.2-sol" "openai-codex/gpt-6.2-sol")
+    :model "openai-codex/gpt-6.2-sol"
     :thinking high
     :extensions (mentat-emacs)
     :concurrency 1
@@ -508,8 +400,7 @@ ledger retrieval scored by Azure's Decisions API.")
   (bob/mentat-define-subagent ui-manual-qa
       (bob/mentat-load-agent-and-common-instructions "ui-manual-qa")
     :description "Test UI features in a web browser"
-    :model ("claude-bridge/claude-opus-5-5"
-            "azure/gpt-6.2-sol" "openai-codex/gpt-6.2-sol")
+    :model ("claude-bridge/claude-opus-5-5" "openai-codex/gpt-6.2-sol")
     :thinking medium
     :extensions (mentat-emacs claude-bridge))
 
