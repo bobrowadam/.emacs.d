@@ -20,20 +20,26 @@
     (assert (and condition (search message (princ-to-string condition)))
             (condition) "Expected an error containing ~S, got ~S." message condition)))
 
+(defun remove-worktree-fixture (directory main expected &key force session-id archive-displayed (sessions #()) roots)
+  (declare (ignore session-id archive-displayed))
+  (assert (equal expected (nth-value 2 (worktree::cleanup-target directory))))
+  (worktree::git main (append '("worktree" "remove") (and force '("--force")) (list "--" directory)))
+  (mentat-http:obj "sessions_closed" sessions "roots" roots))
+
 (defmacro with-emacs-stubs (&body body)
   "Run BODY with the Emacs calls replaced, so tests leave Emacs untouched."
   (let ((saved (gensym)))
     `(let ((,saved (mapcar (lambda (name) (cons name (fdefinition name)))
                            '(mentat-emacs:remember-project mentat-emacs:forget-projects-under
                              mentat-emacs:unsaved-buffers sessions:directory-blockers
-                             sessions:kill-directory-sessions))))
+                             sessions:remove-worktree))))
        (unwind-protect
             (progn
               (setf (fdefinition 'mentat-emacs:remember-project) (constantly t)
                     (fdefinition 'mentat-emacs:forget-projects-under) (constantly 0)
                     (fdefinition 'mentat-emacs:unsaved-buffers) (constantly #())
                     (fdefinition 'sessions:directory-blockers) (constantly #())
-                    (fdefinition 'sessions:kill-directory-sessions) (constantly #()))
+                    (fdefinition 'sessions:remove-worktree) #'remove-worktree-fixture)
               ,@body)
          (loop for (name . function) in ,saved do (setf (fdefinition name) function))))))
 
@@ -80,9 +86,10 @@
                                 (mentat-http:obj "session_id" "durable" "directory" durable "durable" t))))
                   (sessions:kill . ,(lambda (id) (push id killed)
                                       (mentat-http:obj "killed_session_ids" (vector id))))
-                  (sessions:kill-directory-sessions . ,(lambda (directory)
-                                                        (assert (equal directory done))
-                                                        (vector "done")))))
+                  (sessions:remove-worktree . ,(lambda (directory main expected &rest args)
+                                               (assert (equal directory done))
+                                               (apply #'remove-worktree-fixture directory main expected
+                                                      :sessions #("done") args)))))
          (saved (mapcar (lambda (pair) (cons (car pair) (fdefinition (car pair)))) stubs)))
     (in unpushed "echo u > u && git add u && git commit -qm u")
     (unwind-protect
@@ -114,7 +121,8 @@
         (ref "refs/mentat/review/17") (current "refs/mentat/review/17-current"))
     (in main "git update-ref refs/mentat/review/17 HEAD~1 && git update-ref refs/mentat/review/17-current HEAD~2 && git update-ref refs/mentat/review/18 HEAD")
     (with-stubs ((sessions:cleanup-state
-                   (lambda (&key session-id directory)
+                   (lambda (&key session-id directory archive-displayed)
+                     (when directory (assert archive-displayed))
                      (unless directory (assert (equal "review" session-id)))
                      (mentat-http:obj "blockers" #() "roots"
                                       (vector (mentat-http:obj "session_id" "review" "directory" target "claims" #())))))
@@ -122,7 +130,7 @@
       (in main "git worktree add -q --detach .worktrees/pr-review-17 refs/mentat/review/17")
       (in main "git worktree add -q --detach .worktrees/another-review refs/mentat/review/17-current")
       (in target "echo dirty > a")
-      (expect-error "--force" (lambda () (worktree:finish "review")))
+      (expect-error "modified or untracked" (lambda () (worktree:finish "review")))
       (in target "git restore a")
       (let ((result (worktree:finish "review")))
         (assert (not (probe-file target)))
@@ -175,7 +183,9 @@
          (blockers #("Session is busy")) job)
     (in target "git push -q origin feature/finish")
     (with-stubs ((sessions:cleanup-state
-                   (lambda (&key directory) (assert (equal (truename directory) (truename target)))
+                   (lambda (&key directory archive-displayed)
+                     (assert (not archive-displayed))
+                     (assert (equal (truename directory) (truename target)))
                      (mentat-http:obj "blockers" blockers "roots" #())))
                  (mentat-kernel:start-job
                    (lambda (name function &key detached directory)
@@ -191,6 +201,47 @@
       (assert (jget (worktree:finish target) "confirmation_required"))
       (assert (probe-file target))
       (worktree:finish target :remote :keep)
+      (assert (not (probe-file target))))))
+
+(defun test-finish-late-blocker-and-recovery (main)
+  (let ((target (concatenate 'string main ".worktrees/pr-review-20/"))
+        (ref "refs/mentat/review/20")
+        (blocked t) job)
+    (in main "git update-ref refs/mentat/review/20 $(echo review | git commit-tree HEAD^{tree} -p HEAD) && git worktree add -q --detach .worktrees/pr-review-20 refs/mentat/review/20")
+    (with-stubs ((sessions:cleanup-state
+                   (lambda (&key session-id directory archive-displayed)
+                     (if directory (assert archive-displayed) (assert (equal session-id "review")))
+                     (mentat-http:obj "blockers" #() "roots"
+                                      (vector (mentat-http:obj "session_id" "review" "directory" target "claims" #())))))
+                 (sessions:remove-worktree
+                   (lambda (directory main expected &rest args)
+                     (if blocked (mentat-http:obj "blockers" #("Session became busy"))
+                         (apply #'remove-worktree-fixture directory main expected args))))
+                 (sessions:claimed-sessions (constantly #()))
+                 (sessions:kill
+                   (lambda (id &key report-blockers)
+                     (assert (and (equal id "review") report-blockers))
+                     (mentat-http:obj "killed_session_ids" #("review"))))
+                 (mentat-kernel:start-job
+                   (lambda (name function &key detached directory)
+                     (declare (ignore name directory))
+                     (assert detached)
+                     (setf job function)
+                     "finish-late-blocker")))
+      (assert (equal "finish-late-blocker" (worktree:finish "review")))
+      (assert job)
+      (assert (probe-file target))
+      (in main "git show-ref --verify --quiet refs/mentat/review/20")
+      (setf blocked nil)
+      (in target "git commit --allow-empty -qm unpushed")
+      (expect-error "Detached HEAD" (lambda () (worktree:finish target)))
+      (assert (probe-file target))
+      (in target "git reset -q --hard refs/mentat/review/20")
+      (assert (equalp (vector ref) (jget (funcall job) "review_refs_deleted")))
+      ;; Recreate the old partial-cleanup state: a registered session and a ref,
+      ;; but no checkout.  Recovery must not need to recreate the checkout.
+      (in main "git update-ref refs/mentat/review/20 $(echo recovery | git commit-tree HEAD^{tree} -p HEAD)")
+      (assert (equalp (vector ref) (jget (worktree:finish "review") "review_refs_deleted")))
       (assert (not (probe-file target))))))
 
 (defun run-tests ()
@@ -234,5 +285,6 @@
            (test-finish-review main)
            (test-finish-session main)
            (test-finish-deferred-worktree main)
+           (test-finish-late-blocker-and-recovery main)
            (format t "Worktree skill tests passed.~%"))
       (uiop:delete-directory-tree (pathname root) :validate t :if-does-not-exist :ignore))))

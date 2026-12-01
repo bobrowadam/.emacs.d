@@ -26,25 +26,27 @@ their logs, not that setup finished.  A failure after the worktree exists
 says so: inspect it, never recreate it.
 
 Use FINISH after Bob approves cleanup of one item. Pass a registered
-session ID or a linked worktree directory under .worktrees. FINISH uses
-CLEAN for a worktree. Otherwise it kills the target session and its
-non-durable descendants, without cleaning any other worktrees. It keeps
-transcripts and works with any registered profile, including sessions that
-predate the Lisp kernel. It cannot act on an unregistered transcript ID.
+session ID or a linked worktree directory under .worktrees. FINISH removes
+worktree sessions and their non-durable descendants, preserving Pi history.
+Outside a worktree it removes the target session and non-durable descendants
+without cleaning other worktrees. It cannot act on an unregistered ID.
 
-If any affected session is busy or displayed, FINISH returns a detached
-job ID. It waits up to :TIMEOUT seconds (default 300). Inspect the result
-with (JOB-RESULT id). FINISH never interrupts sessions, changes windows,
-or forces Git cleanup. Use :REMOTE :CHECK unless Bob has confirmed
-:KEEP or :DELETE. A queued job uses the same remote choice.
+FINISH leaves an idle displayed review readable without Pi when it can
+identify the detached review checkout. Busy sessions, unsent prompts, and
+displayed sessions it cannot preserve make FINISH return a detached job ID.
+The job waits up to :TIMEOUT seconds (default 300). Inspect it with
+(JOB-RESULT id). FINISH never interrupts sessions, changes windows, or
+forces Git cleanup. Use :REMOTE :CHECK unless Bob confirmed :KEEP or :DELETE.
 
-After successful cleanup, FINISH removes the item's refs/mentat/review/N
-and N-current when it can identify them from HEAD or a PR claim. It retains
-refs used by another worktree or claimed by another session. The result
-lists review_refs_deleted and review_refs_kept when it checks review refs.
+FINISH checks the matching refs/mentat/review/N and N-current after cleanup.
+It retains refs used by another worktree or claimed by another session.
+Results report review_refs_deleted and review_refs_kept. If an earlier
+cleanup removed .worktrees/pr-review-N but left a registered review session,
+run FINISH with the session ID to remove the session and check the refs.
+Hide that session's buffer first, or let the job wait until you leave it.
 
-CLEAN removes the worktree and its local branch, then closes its Mentat
-sessions, keeping their Pi history.  With :REMOTE :CHECK, the default, it
+CLEAN retires the worktree's Mentat sessions before Git removes the checkout.
+It preserves Pi history and removes the local branch after checkout removal.  With :REMOTE :CHECK, the default, it
 changes nothing and returns confirmation_required when the branch still
 exists on origin: ask Bob, then call again with :DELETE or :KEEP.  It refuses
 the main checkout, dirty worktrees, unsaved buffers, displayed or busy
@@ -187,10 +189,12 @@ new directory.  Return its directory, branch and setup jobs."
              (format stream "Worktree sessions cannot close: ~{~A~^; ~}."
                      (coerce (cleanup-blockers condition) 'list)))))
 
-(defun check-closable (directory)
+(defun check-closable (directory archive-displayed)
   "Refuse cleanup while DIRECTORY has unsaved buffers or blocked sessions."
   (let ((buffers (mentat-emacs:unsaved-buffers directory))
-        (blockers (sessions:directory-blockers directory)))
+        (blockers (if archive-displayed
+                      (jget (sessions:cleanup-state :directory directory :archive-displayed t) "blockers")
+                      (sessions:directory-blockers directory))))
     (when (plusp (length buffers))
       (error "Worktree has unsaved buffers: ~{~A~^, ~}." (coerce buffers 'list)))
     (when (plusp (length blockers))
@@ -247,14 +251,14 @@ it, or a remote default branch that already has its changes."
     (when (same-directory-p main target) (error "Cannot clean the main checkout: ~A" target))
     (values target main record)))
 
-(defun clean (directory &key (remote :check) force)
-  "Remove worktree DIRECTORY, its local branch and its Mentat sessions.
-REMOTE is :CHECK, :DELETE or :KEEP for a branch that still exists on origin.
-FORCE discards uncommitted and untracked changes."
+(defun clean-item (directory remote force &key expected archive-displayed session-id)
+  "Check Git preservation, then retire sessions and remove DIRECTORY."
   (unless (member remote '(:check :delete :keep))
     (error "REMOTE must be :CHECK, :DELETE or :KEEP, not ~S." remote))
   (multiple-value-bind (target main record) (cleanup-target directory)
-    (check-closable target)
+    (when (and expected (not (equal expected record)))
+      (error "Worktree changed before cleanup: ~A" target))
+    (check-closable target archive-displayed)
     (let* ((branch (record-value record "branch refs/heads/"))
            (remote-exists
              (and branch
@@ -264,28 +268,44 @@ FORCE discards uncommitted and untracked changes."
                                            :accept '(0 2))))))
            (delete-remote (and remote-exists (eq remote :delete))))
       (when (and remote-exists (eq remote :check))
-        (return-from clean
+        (return-from clean-item
           (obj "directory" target "branch" branch "remote_branch_existed" t
                "confirmation_required" t)))
       (when (and branch (not (preserved-p main branch delete-remote)))
         (error "Branch ~A has commits that no default or remaining remote branch preserves; ~
 push or merge it first." branch))
-      ;; Sessions and buffers can change while Git checks run.
-      (check-closable target)
-      (git main (append '("worktree" "remove") (and force '("--force")) (list "--" target)))
-      (handler-case
-          (progn
-            (mentat-emacs:forget-projects-under target)
-            (when branch (git main (list "branch" "-D" "--" branch)))
-            (when delete-remote
-              (git main (list "push" "origin" "--delete" (concatenate 'string "refs/heads/" branch))))
-            (obj "directory" target "branch" branch
-                 "remote_branch_existed" (and remote-exists t)
-                 "remote_branch_deleted" delete-remote
-                 "sessions_closed" (sessions:kill-directory-sessions target)))
-        (error (condition)
-          (error "Worktree ~A was removed, but cleanup failed: ~A Inspect the branches and sessions before retrying."
-                 target condition))))))
+      (unless branch
+        (let ((head (record-value record "HEAD ")))
+          (unless (plusp (length (git main (list "for-each-ref" "--count=1"
+                                                (concatenate 'string "--contains=" head)
+                                                "refs/heads/" "refs/remotes/" "refs/tags/"
+                                                "refs/mentat/review/"))))
+            (error "Detached HEAD ~A is not preserved; create a branch or push it first." head))))
+      (let* ((retired (sessions:remove-worktree target main record :force force
+                                               :archive-displayed archive-displayed :session-id session-id))
+             (blockers (jget retired "blockers")))
+        (when (plusp (length blockers))
+          (error 'blocked-cleanup :reasons blockers))
+        (handler-case
+            (progn
+              (mentat-emacs:forget-projects-under target)
+              (when branch (git main (list "branch" "-D" "--" branch)))
+              (when delete-remote
+                (git main (list "push" "origin" "--delete" (concatenate 'string "refs/heads/" branch))))
+              (values (obj "directory" target "branch" branch
+                           "remote_branch_existed" (and remote-exists t)
+                           "remote_branch_deleted" delete-remote
+                           "sessions_closed" (jget retired "sessions_closed"))
+                      (jget retired "roots")))
+          (error (condition)
+            (error "Worktree ~A was removed, but cleanup failed: ~A Inspect the branches and sessions before retrying."
+                   target condition)))))))
+
+(defun clean (directory &key (remote :check) force)
+  "Remove worktree DIRECTORY, its local branch and its Mentat sessions.
+REMOTE is :CHECK, :DELETE or :KEEP for a branch that still exists on origin.
+FORCE discards uncommitted and untracked changes."
+  (values (clean-item directory remote force)))
 
 (defun child-worktree-p (directory)
   "True when DIRECTORY is a linked worktree under its main checkout's .worktrees."
@@ -355,6 +375,7 @@ its result. REMOTE is :CHECK or :KEEP; never force cleanup."
              when (zerop (length blockers))
                do (unless (equal record (nth-value 2 (cleanup-target target)))
                     (error "Worktree changed while cleanup was waiting; inspect ~A before retrying." target))
-                  (return (clean target :remote remote))
+                  (handler-case (return (clean-item target remote nil :expected record))
+                    (blocked-cleanup () nil))
              do (sleep (min 2 remaining))))
      :detached t :directory main)))

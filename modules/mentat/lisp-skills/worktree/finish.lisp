@@ -43,8 +43,17 @@
            (when (and end (> end 10) (origin-pr-repository-p origin (subseq claim 10 end)))
              (review-number (subseq claim (1+ end))))))))
 
+(defun review-directory-number (directory)
+  "Return the review number from a .worktrees/pr-review-N path."
+  (when directory
+    (let* ((parts (pathname-directory (uiop:ensure-directory-pathname directory)))
+           (name (car (last parts))))
+      (when (and (equal ".worktrees" (car (last (butlast parts))))
+                 (stringp name) (str:starts-with-p "pr-review-" name))
+        (review-number (subseq name (length "pr-review-")))))))
+
 (defun item-review-refs (refs origin roots record)
-  "Identify the item's refs by explicit claims, or by a detached HEAD."
+  "Identify the item's refs by claim, review directory, or detached HEAD."
   (let* ((branch (record-value record "branch "))
          (explicit (review-ref-number branch))
          (claims (remove-duplicates
@@ -60,6 +69,8 @@
                              :test #'equal)))
          (number (or explicit
                      (and (not (cdr claims)) (first claims))
+                     (and (member "detached" record :test #'equal)
+                          (review-directory-number (record-value record "worktree ")))
                      (and (not (cdr head-matches)) (first head-matches)))))
     (remove number refs :key #'third :test-not #'equal)))
 
@@ -103,19 +114,26 @@
                                                   #()))
     result))
 
-(defun finish-item (directory main record session-id state remote)
+(defun finish-item (directory main record session-id state remote archive-displayed recovery-number)
   (let* ((origin (and main (str:trim (git main '("config" "--get" "remote.origin.url") :accept '(0 1)))))
-         (refs (and main (item-review-refs (review-refs main) origin (jget state "roots") record)))
-         (result (if record (clean directory :remote remote)
-                     (sessions:kill session-id :report-blockers t))))
-    (when (plusp (length (jget result "blockers")))
-      (error 'blocked-cleanup :reasons (jget result "blockers")))
-    (when (and refs (not (jget result "confirmation_required")))
-      (handler-case (remove-review-refs main origin refs result)
-        (error (condition)
-          (error "Item ~A was cleaned, but review ref cleanup failed: ~A Inspect the refs before retrying."
-                 (or session-id directory) condition))))
-    result))
+         (refs (and main (review-refs main))))
+    (multiple-value-bind (result retired-roots)
+        (if record
+            (clean-item directory remote nil :expected record :session-id session-id
+                        :archive-displayed archive-displayed)
+            (sessions:kill session-id :report-blockers t))
+      (when (plusp (length (jget result "blockers")))
+        (error 'blocked-cleanup :reasons (jget result "blockers")))
+      (unless (jget result "confirmation_required")
+        (let ((selected (if recovery-number
+                            (remove recovery-number refs :key #'third :test-not #'equal)
+                            (item-review-refs refs origin (or retired-roots (jget state "roots")) record))))
+          (when selected
+            (handler-case (remove-review-refs main origin selected result)
+              (error (condition)
+                (error "Item ~A was cleaned, but review ref cleanup failed: ~A Inspect the refs before retrying."
+                       (or session-id directory) condition))))))
+      result)))
 
 (defun await-finish (target timeout state complete)
   "Wait for session blockers, then call COMPLETE with the fresh cleanup state."
@@ -129,6 +147,17 @@
              (handler-case (return (funcall complete snapshot))
                (blocked-cleanup () nil)))
            (sleep (min 2 remaining))))
+
+(defun removed-review (directory)
+  "Return the main checkout and review number for a removed review directory."
+  (let ((number (and (not (path-exists-p directory)) (review-directory-number directory))))
+    (when number
+      (let* ((path (uiop:ensure-directory-pathname directory))
+             (parent (uiop:pathname-parent-directory-pathname path))
+             (candidate (uiop:pathname-parent-directory-pathname parent))
+             (main (repository-main (uiop:native-namestring candidate))))
+        (when (and main (same-directory-p main candidate))
+          (values main number))))))
 
 (defun finish (target &key (remote :check) (timeout 300))
   "Clean one approved registered session ID or .worktrees directory TARGET.
@@ -148,27 +177,36 @@ forces cleanup, interrupts work, or changes windows."
       (when (and worktree (not (uiop:subpathp (pathname worktree)
                                               (uiop:subpathname (uiop:ensure-directory-pathname main) ".worktrees/"))))
         (error "Worktree is not under its main checkout's .worktrees directory: ~A" worktree))
-      (setf main (or main (repository-main directory)))
-      (labels ((state ()
-                 (if worktree (sessions:cleanup-state :directory worktree)
-                     (sessions:cleanup-state :session-id session-id)))
-               (complete (snapshot)
-                 (when (and worktree (not (equal record (nth-value 2 (cleanup-target worktree)))))
-                   (error "Worktree changed before cleanup: ~A" worktree))
-                 (when (and session-id
-                            (if worktree
-                                (not (find session-id (jget snapshot "roots") :test #'equal
-                                           :key (lambda (root) (jget root "session_id"))))
-                                (not (equal directory (jget snapshot "roots" 0 "directory")))))
-                   (error "Session moved before cleanup: ~A" session-id))
-                 (finish-item (or worktree directory) main record session-id snapshot remote))
-               (queue-cleanup ()
-                 (mentat-kernel:start-job
-                  (format nil "Finish ~A" (or session-id worktree))
-                  (lambda () (await-finish target timeout #'state #'complete))
-                  :detached t :directory (or main (mentat-kernel:session-directory)))))
-        (let ((snapshot (if worktree (state) initial)))
-          (if (plusp (length (jget snapshot "blockers")))
-              (queue-cleanup)
-              (handler-case (complete snapshot)
-                (blocked-cleanup () (queue-cleanup)))))))))
+      (multiple-value-bind (recovery-main recovery-number)
+          (unless worktree (removed-review directory))
+        (setf main (or main (repository-main directory) recovery-main))
+        (let* ((origin (and worktree (str:trim (git main '("config" "--get" "remote.origin.url") :accept '(0 1)))))
+               (archive-displayed
+                 (not (null (and worktree (member "detached" record :test #'equal)
+                                 (item-review-refs (review-refs main) origin
+                                                   (if session-id (jget initial "roots") #()) record))))))
+          (labels ((state ()
+                     (if worktree
+                         (sessions:cleanup-state :directory worktree :archive-displayed archive-displayed)
+                         (sessions:cleanup-state :session-id session-id)))
+                   (complete (snapshot)
+                     (when (and session-id
+                                (if worktree
+                                    (not (find session-id (jget snapshot "roots") :test #'equal
+                                               :key (lambda (root) (jget root "session_id"))))
+                                    (not (equal directory (jget snapshot "roots" 0 "directory")))))
+                       (error "Session moved before cleanup: ~A" session-id))
+                     (when (and recovery-number (path-exists-p directory))
+                       (error "Review checkout reappeared before cleanup: ~A" directory))
+                     (finish-item (or worktree directory) main record session-id snapshot remote
+                                  archive-displayed recovery-number))
+                   (queue-cleanup ()
+                     (mentat-kernel:start-job
+                      (format nil "Finish ~A" (or session-id worktree))
+                      (lambda () (await-finish target timeout #'state #'complete))
+                      :detached t :directory (or main (mentat-kernel:session-directory)))))
+            (let ((snapshot (if worktree (state) initial)))
+              (if (plusp (length (jget snapshot "blockers")))
+                  (queue-cleanup)
+                  (handler-case (complete snapshot)
+                    (blocked-cleanup () (queue-cleanup)))))))))))
