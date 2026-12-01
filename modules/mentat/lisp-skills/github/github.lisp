@@ -26,6 +26,9 @@ not the branch or the latest run. For example:
 
 A SHA watch polls for the full deadline even if the first runs pass: more
 workflows can register later. Exact IDs can finish as soon as all finish.
+Metadata requests retry HTTP 500, 502, 503 and 504 up to twice within the
+watch deadline. A deadline during retrying yields :timeout; other API
+errors or a spent retry limit yield :github-error.
 The job reports back to the caller; use mentat-kernel:cancel-job with the
 returned ID to stop it. Results distinguish :passed, :failed-ci, :no-runs,
 :timeout, and :github-error. Success, skipped and neutral are non-failing;

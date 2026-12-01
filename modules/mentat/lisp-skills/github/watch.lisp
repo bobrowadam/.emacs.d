@@ -87,14 +87,29 @@
           (dolist (line (last (or diagnostics lines) 8))
             (write-line (watch-safe-line line) out))))))
 
+(defun watch-retryable-http-status (output)
+  ;; gh run list/view report REST errors on stderr, possibly with a command prefix.
+  (cl-ppcre:register-groups-bind ((#'parse-integer status))
+      ("\\bHTTP ([0-9]{3})(?:[: ]|$)" output)
+    (when (member status '(500 502 503 504)) status)))
+
 (defun watch-json (deadline &rest args)
-  (multiple-value-bind (output status truncated) (apply #'watch-gh deadline 1048576 args)
-    (unless (eql status 0)
-      (error "gh ~{~A~^ ~} exited ~A.~%~A"
-             (subseq args 0 2) status (watch-excerpt output truncated)))
-    (when truncated (error "GitHub run metadata exceeded the output limit."))
-    (handler-case (parse-json output)
-      (error () (error "gh returned invalid run metadata.")))))
+  (loop for retry from 1
+        for delay in '(1 2 nil)
+        do (multiple-value-bind (output status truncated) (apply #'watch-gh deadline 1048576 args)
+             (when (eql status 0)
+               (when truncated (error "GitHub run metadata exceeded the output limit."))
+               (return (handler-case (parse-json output)
+                         (error () (error "gh returned invalid run metadata.")))))
+             (let ((http-status (and delay (watch-retryable-http-status output))))
+               (unless http-status
+                 (error "gh ~{~A~^ ~} exited ~A.~%~A"
+                        (subseq args 0 2) status (watch-excerpt output truncated)))
+               (let ((remaining (watch-time-left deadline)))
+                 (unless (plusp remaining) (error 'watch-deadline))
+                 (format t "GitHub poll HTTP ~D; retry ~D/2.~%" http-status retry)
+                 (sleep (min delay remaining))
+                 (unless (plusp (watch-time-left deadline)) (error 'watch-deadline)))))))
 
 (defun watch-runs (repository sha ids deadline)
   (let ((fields "databaseId,headSha,attempt,status,conclusion,url,workflowName"))
