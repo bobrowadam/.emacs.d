@@ -7,7 +7,7 @@
   (:import-from #:mentat-http #:request #:obj #:jget)
   (:export #:search #:fetch #:fetch-all #:research #:ask #:page #:outline
            #:page-find #:page-section #:page-text
-           #:page-url #:page-title #:page-size
+           #:page-url #:page-title #:page-size #:tls-error
            #:answer-text #:answer-sources)
   (:documentation "Web research: search with Exa, read pages through Jina,
 or ask OpenAI's hosted web search.
@@ -39,7 +39,13 @@ Outline entries show each heading's character offset for PAGE-TEXT.
 
 Search options: TYPE is \"auto\" (default), \"lite\" (fast, cached),
 \"deep-lite\" or \"deep\" (multi-step research, slower).  DOMAINS limits
-results to a list of domains; SINCE is an ISO date such as \"2026-01-01\"."))
+results to a list of domains; SINCE is an ISO date such as \"2026-01-01\".
+
+If a search fails, read a primary source whose public URL you know with
+(web:fetch url): Jina fetches it, so it does not depend on Exa.  A
+TLS-ERROR from search lists the local CA store and proxy settings.  Never
+disable certificate verification or change CA configuration to get around
+it."))
 
 (in-package #:web)
 
@@ -310,11 +316,44 @@ Return the number of matches."
 (defun clip (text limit)
   (str:shorten limit (str:collapse-whitespaces (or text "")) :ellipsis "…"))
 
+(defun tls-diagnostics ()
+  "Describe the local TLS settings behind certificate checks, as strings.
+Proxy settings can hold credentials, so only their presence is shown."
+  (flet ((location (label variable default)
+           (let ((path (or (uiop:getenv variable) default)))
+             (format nil "~A: ~A (~:[OpenSSL default~;~:*~A~])~:[, missing~;~]"
+                     label path (and (uiop:getenv variable) variable)
+                     (and path (probe-file path))))))
+    (list (or (ignore-errors (cffi:foreign-funcall "OpenSSL_version" :int 0 :string))
+              "OpenSSL version unknown")
+          (location "CA file" "SSL_CERT_FILE"
+                    (ignore-errors (cffi:foreign-funcall "X509_get_default_cert_file" :string)))
+          (location "CA directory" "SSL_CERT_DIR"
+                    (ignore-errors (cffi:foreign-funcall "X509_get_default_cert_dir" :string)))
+          (format nil "Proxy: ~:[none~;set from HTTPS_PROXY or HTTP_PROXY~]"
+                  dex:*default-proxy*))))
+
+(define-condition tls-error (mentat-http:transport-error) ()
+  (:documentation "An Exa search whose TLS handshake failed, so no HTTP
+response arrived.  Its report lists local trust-store settings and the
+direct-fetch fallback, never the query or request headers.")
+  (:report (lambda (condition stream)
+             (format stream "Exa search (POST ~A) failed: ~A.
+The TLS handshake failed before any HTTP response, so this is not an Exa
+API error.  Common causes are certificate verification failures: an
+untrusted or expired certificate, a stale CA store or an intercepting
+proxy.  The transport does not report which.  Certificate checks stay on.
+~{  ~A~%~}To read a primary source whose public URL you know, fetch it through Jina:
+  (web:fetch \"https://...\")"
+                     *exa-endpoint* (mentat-http:transport-error-kind condition)
+                     (tls-diagnostics)))))
+
 (defun search (query &key (n 5) (type "auto") domains since)
   "Search the web with Exa and return N ranked results, 1 to 20.
 TYPE is auto, lite, deep-lite or deep.  DOMAINS is a list of domains to
 search within.  SINCE is an ISO date; only pages published after it match.
-Results are numbered for PAGE designators, such as (web:page-find 2 \"x\")."
+Results are numbered for PAGE designators, such as (web:page-find 2 \"x\").
+Signal TLS-ERROR, a TRANSPORT-ERROR, when the TLS handshake with Exa fails."
   (check-type n (integer 1 20))
   (unless (member type '("auto" "lite" "deep-lite" "deep") :test #'string=)
     (error "Exa type must be auto, lite, deep-lite or deep, not ~S." type))
@@ -322,9 +361,15 @@ Results are numbered for PAGE designators, such as (web:page-find 2 \"x\")."
                     "contents" (obj "highlights" (obj "maxCharacters" 1000)))))
     (when domains (setf (gethash "includeDomains" body) (coerce domains 'vector)))
     (when since (setf (gethash "startPublishedDate" body) since))
-    (let* ((response (request :post *exa-endpoint* :json body
-                                                   :headers (list (cons "x-api-key" (exa-key)))
-                                                   :timeout (if (cl:search "deep" type) 300 60)))
+    (let* ((response (handler-case
+                         (request :post *exa-endpoint* :json body
+                                                       :headers (list (cons "x-api-key" (exa-key)))
+                                                       :timeout (if (cl:search "deep" type) 300 60))
+                       (mentat-http:transport-error (condition)
+                         (let ((kind (mentat-http:transport-error-kind condition)))
+                           (if (cl:search "TLS" kind)
+                               (error 'tls-error :method :post :url *exa-endpoint* :kind kind)
+                               (error condition))))))
            (items (map 'list (lambda (r)
                                (make-result :title (jget r "title") :url (jget r "url")
                                             :published (jget r "publishedDate")
