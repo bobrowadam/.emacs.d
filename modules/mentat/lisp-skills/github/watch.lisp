@@ -97,7 +97,7 @@
       (error () (error "gh returned invalid run metadata.")))))
 
 (defun watch-runs (repository sha ids deadline)
-  (let ((fields "databaseId,headSha,attempt,status,conclusion,url"))
+  (let ((fields "databaseId,headSha,attempt,status,conclusion,url,workflowName"))
     (if sha
         (let ((runs (watch-json deadline "run" "list" "--repo" repository "--commit" sha
                                 "--limit" (write-to-string +watch-run-limit+) "--json" fields)))
@@ -107,7 +107,7 @@
           (coerce runs 'list))
         (loop for id in ids
               for run = (watch-json deadline "run" "view" (write-to-string id)
-                                    "--repo" repository "--json" fields)
+                                    "--repo" repository "--json" (concatenate 'string fields ",jobs"))
               unless (eql id (jget run "databaseId"))
                 do (error "GitHub returned a different run than ~D." id)
               collect run))))
@@ -126,6 +126,36 @@
 
 (defun watch-run-key (run)
   (list (jget run "databaseId") (jget run "attempt")))
+
+(defun watch-progress-state (item)
+  (when item
+    (let ((conclusion (jget item "conclusion")))
+      (cons (jget item "status")
+            (and (str:non-blank-string-p conclusion) conclusion)))))
+
+(defun watch-job-progress (jobs previous-jobs)
+  (loop for job across jobs
+        for previous = (find (jget job "databaseId") previous-jobs
+                             :key (lambda (item) (jget item "databaseId")))
+        for before = (watch-progress-state previous)
+        for after = (watch-progress-state job)
+        unless (equal before after)
+          do (format t "  ~A: ~@[~A -> ~]~A~%" (watch-safe-line (jget job "name"))
+                     (or (cdr before) (car before)) (or (cdr after) (car after)))))
+
+(defun watch-progress (run previous jobs-p)
+  (let* ((same-attempt (equal (watch-run-key run) (watch-run-key previous)))
+         (state (watch-progress-state run)))
+    (unless (and same-attempt (equal state (watch-progress-state previous)))
+      (multiple-value-bind (second minute hour) (decode-universal-time (get-universal-time))
+        (let ((name (jget run "workflowName")))
+          (format t "~2,'0D:~2,'0D:~2,'0D ~A ~D attempt ~D: ~A~@[ / ~A~]~%"
+                  hour minute second
+                  (if (str:non-blank-string-p name) (watch-safe-line name) "Workflow")
+                  (jget run "databaseId") (jget run "attempt") (car state) (cdr state)))))
+    (when jobs-p
+      (watch-job-progress (or (jget run "jobs") #())
+                          (and same-attempt (jget previous "jobs"))))))
 
 (defun watch-failed-log (repository run deadline)
   (handler-case
@@ -152,6 +182,7 @@
                                   (or (not (watch-complete-p run))
                                       (str:non-blank-string-p (jget run "conclusion"))))
                        (error "GitHub returned incomplete run metadata."))
+                     (watch-progress run (gethash id runs) ids)
                      (setf (gethash id runs) run)))
                  (setf polled t)
                  (let ((log-deadline (if sha (min deadline (watch-deadline-after 5)) deadline)))

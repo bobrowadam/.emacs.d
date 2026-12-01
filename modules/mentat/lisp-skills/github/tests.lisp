@@ -1,4 +1,4 @@
-;;;; tests.lisp --- GitHub inbox polling against recorded GraphQL data
+;;;; tests.lisp --- GitHub inbox and Actions watch tests
 
 (defpackage #:github-tests
   (:use #:cl)
@@ -204,7 +204,8 @@
 (defun test-watch ()
   (flet ((run (id status conclusion)
            (obj "databaseId" id "attempt" 1 "status" status "conclusion" conclusion
-                "url" (format nil "https://github.com/o/r/actions/runs/~D" id))))
+                "url" (format nil "https://github.com/o/r/actions/runs/~D" id)
+                "workflowName" "CI" "jobs" (vector (obj "databaseId" 10 "name" "build" "status" status)))))
     (let ((passed (run 1 "completed" "success"))
           (failed (run 2 "completed" "failure"))
           (pending (run 2 "in_progress" "")))
@@ -224,6 +225,9 @@
                      (symbol-function 'github::watch-failed-log) (lambda (&rest args) (declare (ignore args)) (incf fetches) "diagnostic"))
                (let ((report (with-output-to-string (*standard-output*)
                                (check :failed-ci (github::watch-checks-loop "o/r" "sha" nil 0 0)))))
+                 (check 1 (length (cl-ppcre:all-matches-as-strings "CI 1 attempt 1: completed / success" report)))
+                 (check 1 (length (cl-ppcre:all-matches-as-strings "CI 2 attempt 1: completed / failure" report)))
+                 (assert (not (search "build:" report)))
                  (assert (search "/actions/runs/2" report))
                  (assert (search "diagnostic" report))
                  (check 1 fetches)
@@ -244,6 +248,46 @@
                 (symbol-function 'github::watch-time-left) clock
                 (symbol-function 'github::watch-failed-log) log))))))
 
+(defun test-watch-progress ()
+  (flet ((run (attempt status conclusion job-status job-conclusion &optional started-at)
+           (obj "databaseId" 7 "attempt" attempt "status" status "conclusion" conclusion
+                "url" "https://github.com/o/r/actions/runs/7" "workflowName" "Deploy production"
+                "jobs" (vector (obj "databaseId" 8 "name" "deploy-client" "status" job-status
+                                    "conclusion" job-conclusion "startedAt" started-at)))))
+    (let ((poll (symbol-function 'github::watch-json))
+          (samples (list (run 1 "in_progress" "" "in_progress" "")
+                         (run 1 "in_progress" "" "in_progress" "" "2026-11-27T21:00:00Z")
+                         (run 1 "in_progress" "" "completed" "success")
+                         (run 2 "in_progress" "" "in_progress" "")
+                         (run 2 "completed" "success" "completed" "success"))))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'github::watch-json)
+                   (lambda (deadline &rest args)
+                     (declare (ignore deadline))
+                     (check '("run" "view" "7" "--repo" "o/r" "--json") (butlast args))
+                     (assert (member "workflowName" (str:split "," (car (last args))) :test #'equal))
+                     (assert (member "jobs" (str:split "," (car (last args))) :test #'equal))
+                     (or (pop samples) (error "Unexpected extra poll."))))
+             (let ((report (with-output-to-string (*standard-output*)
+                             (check :passed (github::watch-checks-loop
+                                             "o/r" nil '(7) (github::watch-deadline-after 5) 0)))))
+               (check nil samples)
+               (check '("Deploy production 7 attempt 1: in_progress"
+                        "  deploy-client: in_progress"
+                        "  deploy-client: in_progress -> success"
+                        "Deploy production 7 attempt 2: in_progress"
+                        "  deploy-client: in_progress"
+                        "Deploy production 7 attempt 2: completed / success"
+                        "  deploy-client: in_progress -> success"
+                        "CI for o/r ((7)): PASSED"
+                        "https://github.com/o/r/actions/runs/7 — completed / success")
+                      (with-input-from-string (stream report)
+                        (loop for line = (read-line stream nil) while line
+                              collect (if (cl-ppcre:scan "^[0-9]{2}:[0-9]{2}:[0-9]{2} " line)
+                                          (subseq line 9) line))))))
+        (setf (symbol-function 'github::watch-json) poll)))))
+
 (defun test-watch-redaction ()
   (let ((excerpt (github::watch-excerpt
                   (format nil "Error: could not build~%Error: password=example-sensitive~%Error: ghp_exampletoken~%partial-sensitive") t)))
@@ -263,5 +307,6 @@
   (test-persistence)
   (test-inbox-refresh)
   (test-watch)
+  (test-watch-progress)
   (test-watch-redaction)
   :passed)
