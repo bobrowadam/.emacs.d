@@ -389,24 +389,12 @@ read further with PAGE-FIND, PAGE-SECTION or PAGE-TEXT on its number."
 (defparameter *ask-model* "gpt-6.2-sol"
   "Default model for ASK.")
 
-(defparameter *pi-auth-file* #p"~/.pi/agent-private/auth.json"
-  "Pi credentials whose \"openai\" entry, the ChatGPT plan sign-in, ASK uses.")
+(defparameter *pi-agent-directory* #p"~/.pi/agent-private/"
+  "Pi profile whose \"openai\" sign-in, the ChatGPT plan, ASK uses.")
 
 (defun openai-token ()
-  "Return the Pi ChatGPT plan access token as a SECRET.
-Signal an error when it is missing or expired, since Pi owns its refresh."
-  (let* ((credential (jget (mentat-http:parse-json (uiop:read-file-string *pi-auth-file*))
-                           "openai"))
-         (expires (jget credential "expires")))
-    (unless (jget credential "access")
-      (error "No \"openai\" sign-in in ~A; run /login in Pi and choose ~
-              OpenAI (ChatGPT subscription)." *pi-auth-file*))
-    (when (and (realp expires)
-               (< (floor expires 1000)
-                  (+ 60 (- (get-universal-time) (encode-universal-time 0 0 0 1 1 1970 0)))))
-      (error "The Pi ChatGPT sign-in has expired; send any prompt to an openai/ ~
-              model in Pi to renew it."))
-    (mentat-kernel:make-secret (jget credential "access") :host "api.openai.com")))
+  "Return the Pi ChatGPT plan access token as a SECRET, refreshed by Pi."
+  (mentat-kernel:pi-bearer-token "openai" :agent-directory *pi-agent-directory*))
 
 (defun sse-events (body)
   "Return the JSON events of the server-sent event stream BODY."
