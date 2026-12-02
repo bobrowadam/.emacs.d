@@ -216,7 +216,7 @@ the login under the Keychain account that the bridge reads."
   (mentat-default-model "claude-opus-5-5")
   (mentat-default-effort "medium")
   (mentat-fallback-model "openai-codex/gpt-6.2-sol")
-  (mentat-fallback-effort "high")
+  (mentat-fallback-effort nil)
   (mentat-prompt-template-directory
    (expand-file-name "modules/mentat/prompts/" user-emacs-directory))
   (mentat-supervisor-instructions
@@ -243,7 +243,7 @@ the login under the Keychain account that the bridge reads."
       :default-model "claude-opus-5-5"
       :default-effort "medium"
       :fallback-model "openai-codex/gpt-6.2-sol"
-      :fallback-effort "high"
+      :fallback-effort nil
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6-astra"
@@ -256,7 +256,7 @@ the login under the Keychain account that the bridge reads."
       :default-model "claude-opus-5-5"
       :default-effort "medium"
       :fallback-model "openai-codex/gpt-6.2-sol"
-      :fallback-effort "high"
+      :fallback-effort nil
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6-astra"
