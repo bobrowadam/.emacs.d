@@ -244,6 +244,23 @@
       (assert (equalp (vector ref) (jget (worktree:finish "review") "review_refs_deleted")))
       (assert (not (probe-file target))))))
 
+(defun test-create-review (main)
+  (in main "git push -q origin $(echo pr | git commit-tree HEAD^{tree} -p HEAD):refs/pull/7/head")
+  (let* ((result (worktree:create-review main 7))
+         (target (jget result "directory")))
+    (assert (search ".worktrees/pr-review-7/" target))
+    (assert (equal "refs/mentat/review/7" (jget result "ref")))
+    (in main (format nil "test $(git rev-parse refs/mentat/review/7) = ~A" (jget result "sha")))
+    (in target "test -z \"$(git symbolic-ref -q HEAD)\"")
+    (expect-error "already exists" (lambda () (worktree:create-review main 7)))
+    (with-stubs ((sessions:cleanup-state
+                   (lambda (&key session-id directory archive-displayed)
+                     (declare (ignore session-id directory archive-displayed))
+                     (mentat-http:obj "blockers" #() "roots" #())))
+                 (sessions:claimed-sessions (constantly #())))
+      (assert (equalp (vector "refs/mentat/review/7")
+                      (jget (worktree:finish target) "review_refs_deleted"))))))
+
 (defun run-tests ()
   (let* ((root (uiop:native-namestring
                 (uiop:ensure-directory-pathname
@@ -280,6 +297,7 @@
              (expect-error "--force" (lambda () (worktree:clean b)))
              (worktree:clean b :force t)
              (assert (not (probe-file b))))
+           (test-create-review main)
            (test-deferred-cleanup main)
            (test-clean-children main)
            (test-finish-review main)

@@ -8,12 +8,13 @@
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command)
   (:import-from #:mentat-http #:obj #:jget)
-  (:export #:create #:finish #:clean #:clean-children #:clean-when-ready #:start-job #:jobs #:*setup-functions*)
+  (:export #:create #:create-review #:finish #:clean #:clean-children #:clean-when-ready #:start-job #:jobs #:*setup-functions*)
   (:documentation
    "Create Git worktrees under the main checkout's .worktrees directory and
 clean them up without losing commits.
 
   (worktree:create repo \"BRA-1-fix-login\")           new branch from origin/main
+  (worktree:create-review repo 2191)                  detached PR head in pr-review-2191
   (worktree:finish session-id-or-dir)                clean up one approved item
   (worktree:finish dir :remote :delete)              also delete origin's branch after approval
   (worktree:clean-when-ready dir :remote :keep)       wait in a background job
@@ -24,6 +25,12 @@ CREATE never reuses or overwrites a path or branch.  It adds the worktree
 to Emacs's projects and runs *SETUP-FUNCTIONS* in the background; report
 their logs, not that setup finished.  A failure after the worktree exists
 says so: inspect it, never recreate it.
+
+CREATE-REVIEW fetches origin's refs/pull/N/head into refs/mentat/review/N
+and checks it out detached at .worktrees/pr-review-N.  It returns the
+directory and full SHA.  It refuses an existing path rather than reusing
+it, and runs no setup unless :SETUP is given, since reviews rarely need
+installs.  FINISH removes the checkout and its review refs.
 
 Use FINISH after Bob approves cleanup of one item. Pass a registered
 session ID or a linked worktree directory under .worktrees. FINISH removes
@@ -180,6 +187,37 @@ new directory.  Return its directory, branch and setup jobs."
                                  'vector)))
         (error (condition)
           (error "Worktree created at ~A, but setup failed: ~A Do not recreate it." target condition))))))
+
+(defun create-review (repository number &key setup)
+  "Check out pull request NUMBER of REPOSITORY's origin for review.
+Fetch its head into refs/mentat/review/NUMBER and add a detached worktree at
+.worktrees/pr-review-NUMBER under the main checkout.  Refuse an existing
+path.  Call SETUP functions, none by default, with the new directory.
+Return its directory, full SHA, ref and setup jobs."
+  (check-type number (integer 1 *))
+  (unless (uiop:directory-exists-p repository)
+    (error "Worktree source must be an existing directory, not ~S." repository))
+  (let* ((main (first (worktree-records repository)))
+         (root (record-value main "worktree "))
+         (ref (format nil "refs/mentat/review/~D" number))
+         (target (format nil "~A/.worktrees/pr-review-~D/" root number)))
+    (when (or (null root) (member "bare" main :test #'string=))
+      (error "Worktree creation requires a non-bare main checkout."))
+    (when (path-exists-p target)
+      (error "Review worktree already exists: ~A Use it or FINISH it; it was not changed." target))
+    (git root (list "fetch" "-q" "origin" (format nil "+refs/pull/~D/head:~A" number ref)))
+    (git root (list "worktree" "add" "-q" "--detach" "--" (string-right-trim "/" target) ref)
+         :environment '("LEFTHOOK=0"))
+    (handler-case
+        (progn
+          (mentat-emacs:remember-project target)
+          (obj "directory" target
+               "sha" (str:trim (git target '("rev-parse" "HEAD")))
+               "ref" ref
+               "setup" (coerce (remove nil (mapcar (lambda (function) (funcall function target)) setup))
+                               'vector)))
+      (error (condition)
+        (error "Review worktree created at ~A, but setup failed: ~A Do not recreate it." target condition)))))
 
 ;;; Cleanup
 
