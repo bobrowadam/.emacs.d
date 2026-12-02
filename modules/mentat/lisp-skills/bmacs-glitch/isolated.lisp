@@ -122,6 +122,86 @@ TITLE names the frame. Requires the local Elpaca builds."
                  (values #'evaluate-mentat stop))
             (unless ready (funcall stop))))))))
 
+(defun capture-rpc-fixture (evaluate events directory &key (buffer-name "*Mentat RPC fixture*"))
+  "Feed EVENTS through Mentat in the graphical instance owned by EVALUATE.
+EVALUATE comes from MENTAT-INSTANCE. EVENTS is a nonempty list of trusted
+Pi RPC event objects, one JSON string per line, in wire order (not RPC
+responses or diagnostic records). No Pi process starts. Leave BUFFER-NAME
+visible in the isolated frame; the name must not already be in use.
+Return the absolute pathname of a new diagnostic JSONL file in DIRECTORY.
+Relative replay uses the elapsed timings of this feed, not of its source."
+  (check-type buffer-name string)
+  (unless (and (consp events)
+               (every (lambda (event)
+                        (and (stringp event) (plusp (length event))
+                             (not (find #\Newline event)) (not (find #\Return event))))
+                      events))
+    (error "Expected a nonempty list of single-line Pi RPC event strings."))
+  (let ((directory (uiop:ensure-directory-pathname
+                    (uiop:ensure-absolute-pathname directory (mentat-kernel:session-directory)))))
+    (uiop:with-temporary-file (:stream stream :pathname input :type "jsonl"
+                              :external-format :utf-8)
+      (dolist (event events) (write-line event stream))
+      (finish-output stream)
+      (let* ((result
+               (funcall evaluate
+                        (format nil
+                                "(with-selected-frame bmacs-glitch--frame
+  (when (get-buffer ~S) (error \"Fixture buffer already exists\"))
+  (let* ((mentat-diagnostic-capture-directory ~S)
+         (mentat--diagnostic-capture-requested t)
+         (connection (mentat--rpc-make-connection))
+         (recorder (mentat--diagnostic-install connection))
+         (session (mentat--session-make :connection connection :ready t))
+         (received (list 0))
+         view buffer complete)
+    (unwind-protect
+        (progn
+          (unless (mentat--diagnostic-recorder-persistent recorder)
+            (error \"Cannot create diagnostic capture in %s\" mentat-diagnostic-capture-directory))
+          (setq view (mentat--buffer-create ~S)
+                buffer (mentat--buffer-buffer view))
+          (set-window-buffer (selected-window) buffer)
+          (setf (mentat--buffer-session view) session
+                (mentat--rpc-connection-event-handler connection)
+                (apply-partially
+                 (lambda (session view received _connection raw)
+                   (unless (stringp (alist-get 'type raw))
+                     (error \"Missing RPC event type\"))
+                   (mentat--session-handle-event
+                    session raw
+                    (lambda (_session event normalized)
+                      (mentat--buffer-handle-event view event normalized)))
+                   (cl-incf (car received)))
+                 session view received))
+          (with-temp-buffer
+            (let ((coding-system-for-read 'utf-8-unix))
+              (insert-file-contents ~S))
+            (let ((line 0))
+              (while (not (eobp))
+                (cl-incf line)
+                ;; Settling a run normally queries Pi for session totals.
+                ;; There are no outbound RPC responses in a fixture.
+                (cl-letf (((symbol-function 'mentat--session-get-stats) #'ignore))
+                  (mentat--rpc-process-filter
+                   connection (buffer-substring-no-properties
+                               (point) (progn (forward-line 1) (point)))))
+                (unless (= line (car received))
+                  (error \"Pi RPC event on line %d did not dispatch\" line)))))
+          (unless (mentat--diagnostic-recorder-persistent recorder)
+            (error \"Diagnostic capture failed while feeding RPC events\"))
+          (redisplay t)
+          (setq complete t)
+          (file-name-nondirectory (mentat--diagnostic-recorder-file recorder)))
+      (when view (setf (mentat--buffer-session view) nil))
+      (mentat--diagnostic-release connection)
+      (when (and buffer (not complete)) (kill-buffer buffer)))))"
+                                buffer-name (uiop:native-namestring directory) buffer-name
+                                (uiop:native-namestring input))))
+             (name (let ((*read-eval* nil)) (read-from-string result))))
+        (check-type name string)
+        (merge-pathnames name directory)))))
+
 (defun run-ert (evaluate test-files tests &key (timeout 15))
   "Run exact ERT test names in the graphical frame from MENTAT-INSTANCE.
 TEST-FILES are paths relative to the Mentat worktree or absolute paths.

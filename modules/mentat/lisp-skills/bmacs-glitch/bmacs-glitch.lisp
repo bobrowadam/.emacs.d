@@ -1,6 +1,6 @@
 (defpackage #:bmacs-glitch
   (:use #:cl)
-  (:export #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert)
+  (:export #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert #:capture-rpc-fixture)
   (:documentation "Investigate visual glitches in Bmacs or Mentat. Use this skill when Bob
 reports a visual glitch, sends a screenshot, or gives a /tmp/gpu-glitch/
 snapshot path.
@@ -140,6 +140,23 @@ The installed Bmacs and local Elpaca builds provide dependencies. The daemon
 uses -Q and a private socket. This is process isolation, not a filesystem or
 network sandbox. Run trusted worktrees and tests only. No live Emacs reload
 is needed.
+
+Capture and replay a synthetic RPC fixture
+
+  (multiple-value-bind (evaluate stop)
+      (bmacs-glitch:mentat-instance worktree)
+    (unwind-protect
+         (bmacs-glitch:capture-rpc-fixture evaluate events capture-directory)
+      (funcall stop)))
+
+EVENTS is a nonempty list of Pi RPC event objects encoded as single-line
+JSON strings, in wire order. Supply trusted events, not RPC responses or
+lines from a diagnostic capture. No Pi process starts. The helper shows
+its rendered buffer in the isolated frame and returns the pathname of a
+new standard diagnostic JSONL file. Raw events and normalized render
+records are written by Mentat's recorder; relative timings describe the
+feed, not the original source. Capture the frame before calling STOP.
+The capture survives STOP. Open it with mentat-diagnostic-replay-capture.
 
 Known issues
 

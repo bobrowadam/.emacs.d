@@ -6,6 +6,37 @@
 
 (in-package #:bmacs-glitch-tests)
 
+(defun test-rpc-fixture (evaluate)
+  (let ((directory (uiop:ensure-directory-pathname
+                    (sb-posix:mkdtemp "/tmp/mentat-rpc-fixture-XXXXXX")))
+        (rendered "(with-selected-frame bmacs-glitch--frame
+  (with-current-buffer (window-buffer (selected-window))
+    (and (display-graphic-p) (derived-mode-p 'mentat-buffer-mode)
+         (save-excursion
+           (goto-char (point-min))
+           (search-forward \"A fixture café.\" nil t))
+         t)))"))
+    (unwind-protect
+         (let* ((capture (bmacs-glitch:capture-rpc-fixture
+                          evaluate
+                          '("{\"type\":\"agent_start\"}"
+                            "{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"**A fixture café.**\"}]}}"
+                            "{\"type\":\"agent_settled\"}")
+                          directory))
+                (records (uiop:read-file-string capture)))
+           (assert (search "\"record-type\":\"rpc\"" records))
+           (assert (search "\"rpc-sequence\":" records))
+           (assert (string= "t" (funcall evaluate rendered)))
+           (assert (string= "t"
+                            (funcall evaluate
+                                     (format nil "(with-selected-frame bmacs-glitch--frame
+  (funcall-interactively #'mentat-diagnostic-replay-capture ~S)
+  (redisplay t)
+  (string-prefix-p \"*Mentat Replay: \" (buffer-name (window-buffer))))"
+                                             (uiop:native-namestring capture)))))
+           (assert (string= "t" (funcall evaluate rendered))))
+      (uiop:delete-directory-tree directory :validate t))))
+
 (defun test-mentat-instance ()
   (multiple-value-bind (evaluate stop)
       (bmacs-glitch:mentat-instance (uiop:getcwd) :title "Mentat ERT test")
@@ -17,6 +48,7 @@
         (frame-parameter nil 'no-accept-focus)
         (frame-parameter nil 'no-focus-on-map)
         (frame-parameter nil 'z-group)))")))
+           (test-rpc-fixture evaluate)
            (uiop:with-temporary-file (:stream stream :pathname file :type "el")
              (write-string "(ert-deftest glitch-test-pass () (should (display-graphic-p)))
 (ert-deftest glitch-test-skip () (skip-unless nil))
