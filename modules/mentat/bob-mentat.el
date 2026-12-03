@@ -260,7 +260,6 @@ the login under the Keychain account that the bridge reads."
       :fallback-effort nil
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
-                       "openai-codex/gpt-6-astra"
                        "claude-bridge/claude-opus-5-5"))))
 
   (mentat-enabled-models
