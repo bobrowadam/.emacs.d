@@ -3519,6 +3519,13 @@ The theme list is private to this call site."
     :config
     (bob/padding-enable))
 #+end_src
+** Font report
+#+begin_src elisp
+  (use-package bob-font-report
+    :ensure nil
+    :load-path "modules"
+    :commands bob/font-report)
+#+end_src
 ** Background Sounds
 #+begin_src elisp
   (use-package bob-background-sounds
