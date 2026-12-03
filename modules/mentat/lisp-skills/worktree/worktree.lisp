@@ -60,7 +60,8 @@ the main checkout, dirty worktrees, unsaved buffers, displayed or busy
 sessions, and branches whose commits are neither contained in the local default branch
 or a remote branch nor squash-merged into origin's default branch.  :FORCE T discards uncommitted
 and untracked changes, only when Bob explicitly authorizes it; the commit
-checks still apply.  A failed cleanup may have changed state: inspect the
+checks still apply.  When a worktree's only changes are untracked symbolic
+links into the main checkout, as setup creates, CLEAN removes them first.  A failed cleanup may have changed state: inspect the
 worktree, branches and sessions before retrying.
 
 CLEAN-CHILDREN cleans up after an orchestrator, PARENT-ID usually being
@@ -289,6 +290,35 @@ it, or a remote default branch that already has its changes."
     (when (same-directory-p main target) (error "Cannot clean the main checkout: ~A" target))
     (values target main record)))
 
+(defun remove-setup-links (target main)
+  "Remove untracked symbolic links in TARGET that point into checkout MAIN.
+Setup links shared files from the main checkout; they are not work.  Act only
+when such links are TARGET's only changes, and remove the directories they
+leave empty.  Never follow or delete a link's target."
+  (let* ((main (truename (uiop:ensure-directory-pathname main)))
+         (shared (uiop:subpathname main ".worktrees/"))
+         (entries (remove "" (uiop:split-string
+                                (git target '("status" "--porcelain" "-z" "--untracked-files=all"))
+                                :separator (string (code-char 0)))
+                          :test #'string=))
+         (links (mapcar (lambda (entry) (concatenate 'string target (subseq entry 3))) entries)))
+    (when (and links
+               (every (lambda (entry link)
+                        (and (str:starts-with-p "?? " entry)
+                             (sb-posix:s-islnk (sb-posix:stat-mode (sb-posix:lstat link)))
+                             (let ((resolved (probe-file link)))
+                               (and resolved
+                                    (uiop:subpathp resolved main)
+                                    (not (uiop:subpathp resolved shared))))))
+                      entries links))
+      (dolist (link links)
+        (sb-posix:unlink link)
+        (loop for directory = (uiop:pathname-directory-pathname link)
+                then (uiop:pathname-parent-directory-pathname directory)
+              while (and (uiop:subpathp directory (pathname target))
+                         (not (uiop:pathname-equal directory (pathname target)))
+                         (ignore-errors (sb-posix:rmdir (uiop:native-namestring directory)) t)))))))
+
 (defun clean-item (directory remote force &key expected archive-displayed session-id)
   "Check Git preservation, then retire sessions and remove DIRECTORY."
   (unless (member remote '(:check :delete :keep))
@@ -319,6 +349,7 @@ push or merge it first." branch))
                                                 "refs/heads/" "refs/remotes/" "refs/tags/"
                                                 "refs/mentat/review/"))))
             (error "Detached HEAD ~A is not preserved; create a branch or push it first." head))))
+      (remove-setup-links target main)
       (let* ((retired (sessions:remove-worktree target main record :force force
                                                :archive-displayed archive-displayed :session-id session-id))
              (blockers (jget retired "blockers")))

@@ -261,6 +261,17 @@
       (assert (equalp (vector "refs/mentat/review/7")
                       (jget (worktree:finish target) "review_refs_deleted"))))))
 
+(defun test-setup-links (main)
+  (let ((target (jget (worktree:create main "feature/links" :setup nil) "directory")))
+    (in main "mkdir -p vendor/editor && echo keep > vendor/editor/f")
+    (in target (format nil "mkdir -p vendor && ln -s '~Avendor/editor' vendor/editor && ln -s /tmp outside" main))
+    ;; A link outside the main checkout is still work, so nothing is removed.
+    (expect-error "--force" (lambda () (worktree:clean target)))
+    (in target "test -L vendor/editor && rm outside")
+    (worktree:clean target)
+    (assert (not (probe-file target)))
+    (in main "test -f vendor/editor/f && rm -r vendor")))
+
 (defun run-tests ()
   (let* ((root (uiop:native-namestring
                 (uiop:ensure-directory-pathname
@@ -298,6 +309,7 @@
              (worktree:clean b :force t)
              (assert (not (probe-file b))))
            (test-create-review main)
+           (test-setup-links main)
            (test-deferred-cleanup main)
            (test-clean-children main)
            (test-finish-review main)
