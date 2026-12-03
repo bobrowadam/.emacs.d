@@ -582,11 +582,13 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
   (setq custom-theme-directory (concat user-emacs-directory "themes"))
 
   ;; On macOS, let styled faces match the font family even when the
-  ;; inherited registry doesn't match.  Otherwise Core Text can fall back
-  ;; to an unrelated family for Commit Mono's regular and bold UI text.
+  ;; inherited registry or spacing doesn't match.  Otherwise Core Text can
+  ;; fall back to an unrelated family for Commit Mono's regular and bold
+  ;; UI text.
   (when (and (eq system-type 'darwin)
              (eq face-font-lax-matched-attributes t))
-    (setq face-font-lax-matched-attributes '(:weight :slant :width :registry)))
+    (setq face-font-lax-matched-attributes
+          '(:weight :slant :width :registry :spacing)))
 
   (let* ((monitor-geometry (assoc 'geometry (frame-monitor-attributes)))
          (monitor-width (or (and monitor-geometry (nth 3 monitor-geometry))
