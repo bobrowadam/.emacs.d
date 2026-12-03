@@ -164,7 +164,8 @@ Return the snapshot and the names of searches that returned only some matches."
   "Return the events from snapshot OLD to snapshot NEW, detected at DETECTED.
 Review requests and assignments are reported when a pull request enters the
 search; reviews on Bob's pull requests when a new review ID appears; and
-pr-approved when the review decision becomes APPROVED."
+pr-approved when the review decision becomes APPROVED, unless the same poll
+reported an approving review on that pull request."
   (let ((login (jget new "login")) (events '()))
     (dolist (entry (sorted-entries (jget new "review_requested")))
       (let ((before (jget old "review_requested" (jget entry "url"))))
@@ -176,7 +177,7 @@ pr-approved when the review decision becomes APPROVED."
       (unless (jget old "assigned" (jget entry "url"))
         (push (event "assigned" entry detected) events)))
     (dolist (entry (sorted-entries (jget new "authored")))
-      (let ((before (jget old "authored" (jget entry "url"))))
+      (let ((before (jget old "authored" (jget entry "url"))) (approved nil))
         (maphash (lambda (id review)
                    (let ((kind (cdr (assoc (jget review "state")
                                            '(("APPROVED" . "approved")
@@ -185,11 +186,12 @@ pr-approved when the review decision becomes APPROVED."
                                            :test #'equal))))
                      (when (and kind (not (equal (jget review "author") login))
                                 (not (jget before "reviews" id)))
+                       (when (equal kind "approved") (setf approved t))
                        (push (event kind entry detected :actor (jget review "author") :key id
                                     :at (jget review "submitted_at") :url (jget review "url"))
                              events))))
                  (jget entry "reviews"))
-        (when (and (equal (jget entry "decision") "APPROVED")
+        (when (and (not approved) (equal (jget entry "decision") "APPROVED")
                    (not (equal (jget before "decision") "APPROVED")))
           (push (event "pr-approved" entry detected :actor nil) events))))
     (nreverse events)))

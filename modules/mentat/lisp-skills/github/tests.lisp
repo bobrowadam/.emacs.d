@@ -54,7 +54,8 @@
   (let ((before (data :authored (list (node 9 :reviews (list (review "r1" "COMMENTED" "carol")))))))
     ;; A reviewer's newer review replaces the old one under a new ID; Bob's
     ;; own reviews, pending reviews and ghost authors' dismissals are skipped.
-    (check '(("approved" 9 "carol") ("changes-requested" 9 "dave") ("pr-approved" 9 nil))
+    ;; The new approval stands in for pr-approved on the same PR.
+    (check '(("approved" 9 "carol") ("changes-requested" 9 "dave"))
            (kinds before
                   (data :authored (list (node 9 :decision "APPROVED"
                                                 :reviews (list (review "r2" "APPROVED" "carol")
@@ -63,6 +64,17 @@
                                                                (review "r5" "PENDING" "erin")
                                                                (review "r6" "DISMISSED" nil)))))))
     (check '() (kinds before before))
+    ;; Without a new approving review in the poll, pr-approved is the fallback,
+    ;; and another PR's approval does not suppress it.
+    (check '(("commented" 9 "dave") ("pr-approved" 9 nil))
+           (kinds before
+                  (data :authored (list (node 9 :decision "APPROVED"
+                                                :reviews (list (review "r1" "COMMENTED" "carol")
+                                                               (review "r7" "COMMENTED" "dave")))))))
+    (check '(("approved" 8 "carol") ("pr-approved" 9 nil))
+           (kinds (data :authored (list (node 8) (node 9)))
+                  (data :authored (list (node 8 :reviews (list (review "r8" "APPROVED" "carol")))
+                                        (node 9 :decision "APPROVED")))))
     ;; An already approved PR does not repeat pr-approved.
     (let ((approved (data :authored (list (node 9 :decision "APPROVED")))))
       (check '() (kinds approved approved)))))
