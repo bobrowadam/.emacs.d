@@ -333,6 +333,8 @@ the login under the Keychain account that the bridge reads."
     :tools (exa_search jina_reader))
   (mentat-define-extension gist-orchestrator
     :prompt-file (expand-file-name "~/dotfiles/bradwell/gist-orchestrator-role.md"))
+  (mentat-define-extension on-call
+    :prompt-file (expand-file-name "~/dotfiles/bradwell/on-call-role.md"))
   (mentat-define-extension feature-orchestrator
     :prompt-file (expand-file-name "modules/mentat/feature-orchestrator-role.md"
                                   user-emacs-directory))
