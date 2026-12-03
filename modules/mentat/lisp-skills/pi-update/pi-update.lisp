@@ -1,5 +1,8 @@
 (defpackage #:pi-update
   (:use #:cl)
+  (:import-from #:mentat-kernel #:run-command #:session-directory)
+  (:import-from #:mentat-http #:jget #:obj #:parse-json #:to-json)
+  (:export #:smoke)
   (:documentation
    "Update the installed Pi CLI and align Mentat's Pi dependencies as one task.
 Preserve credentials, session history, memory, and unrelated edits. Reading
@@ -56,9 +59,21 @@ Do not restart Emacs or retry a state-changing evaluation without evidence.
 Run (doc 'mentat-checks) in the Lisp kernel for the validation workflow.
 Distinguish compilation, registration, fresh no-model startup, and exercised
 provider workflows. Isolate disposable smoke tests from live profiles and
-sessions. Load only required sources. Use synthetic data to test persistence,
-compaction, reopening, observation, reflection, and recall. Obtain approval
-for provider calls and session operations outside the update request.
+sessions. Load only required sources.
+
+Before changing live Pi, smoke-test the target release in isolation:
+
+  (pi-update:smoke \"1.8.0\")   ; :checkout DIR, :model ID, :keep T
+
+It installs that Pi under /tmp with its own profile, routes Anthropic to a
+local mock, and runs Mentat's subscription-usage extension through a 429
+retry, resume, directory move, side fork, and the real SideSession. It makes
+no provider calls. Install the checkout's pi-extensions first. A failed run
+keeps its /tmp root for inspection.
+
+Use synthetic data to test persistence, compaction, reopening, observation,
+reflection, and recall. Obtain approval for provider calls and session
+operations outside the update request.
 
 Verify approved configuration changes in live Emacs. Use
 bob/compile-and-load-init-file when reloading Emacs initialization. Existing
