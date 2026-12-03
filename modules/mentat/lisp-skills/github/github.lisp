@@ -59,7 +59,8 @@ Inbox: one poller in the shared kernel, started by the kernel init file,
 reads GitHub every two minutes and records review requests (direct, or
 for a team), assignments, and reviews on Bob's open PRs: approved,
 changes-requested, commented, and pr-approved when the PR's review
-decision becomes approved.  (inbox :limit 20 :kinds '(\"approved\"))
+decision becomes approved without a new approving review in the same
+poll.  (inbox :limit 20 :kinds '(\"approved\"))
 returns saved events, newest first; POLLER-STATUS shows the last poll and
 error.  Each poller cycle logs a github poll event to the kernel log:
 ok, new events, delivered, errors and the next delay.  Do not start a
