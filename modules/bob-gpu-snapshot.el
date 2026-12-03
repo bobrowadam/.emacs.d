@@ -22,6 +22,10 @@ frame-N-metal.png      Bmacs's Metal texture readback: text and cursor, without
 state.eld              Elisp plist: frame geometry and scale, windows, cursors,
                        child frames, and tracked plus untracked native
                        decorations (:untracked lists native IDs that Lisp lost).
+                       Tracked :anchor gives window, start/end positions and
+                       padding; :card identifies a Mentat outline or accent
+                       by window, card key, layer and semantic style when known.
+                       A nil style is the ordinary tool-card style.
                        Each window's :text-decorations places text decorations
                        on the buffer text they repeat: :row-y is where Emacs
                        laid that text out, :region-rect what
@@ -198,6 +202,27 @@ of date."
            :text-decorations (bob/gpu-snapshot--text-decorations window))
      (bob/gpu-snapshot--rows window))))
 
+(defun bob/gpu-snapshot--card (decoration)
+  "Return Mentat card identity for DECORATION, when available."
+  (let ((owner (gpu--decoration-owner decoration)) result)
+    (when (and (buffer-live-p owner)
+               (boundp 'mentat--gpu-cards)
+               (fboundp 'mentat--gpu-card-outline)
+               (fboundp 'mentat--gpu-card-accent)
+               (fboundp 'mentat--gpu-card-outline-geometry))
+      (with-current-buffer owner
+        (when (hash-table-p mentat--gpu-cards)
+          (maphash
+           (lambda (key card)
+             (let ((layer (cond ((eq decoration (mentat--gpu-card-outline card)) 'outline)
+                                ((eq decoration (mentat--gpu-card-accent card)) 'accent))))
+               (when layer
+                 (setq result (list :window (format "%s" (car key))
+                                    :key (cdr key) :layer layer
+                                    :style (nth 2 (car (mentat--gpu-card-outline-geometry card))))))))
+           mentat--gpu-cards))))
+    result))
+
 (defun bob/gpu-snapshot--decorations (frame)
   "Describe tracked decorations on FRAME and any untracked native ones."
   (let* ((tracked (seq-filter (lambda (d) (eq (gpu--decoration-frame d) frame))
@@ -208,6 +233,14 @@ of date."
           (mapcar (lambda (d)
                     (list :id (gpu--decoration-id d)
                           :owner (format "%s" (gpu--decoration-owner d))
+                          :anchor (list :window (and (gpu--decoration-window d)
+                                                    (format "%s" (gpu--decoration-window d)))
+                                        :start (and (gpu--decoration-start d)
+                                                    (marker-position (gpu--decoration-start d)))
+                                        :end (and (gpu--decoration-end d)
+                                                  (marker-position (gpu--decoration-end d)))
+                                        :padding (gpu--decoration-padding d))
+                          :card (bob/gpu-snapshot--card d)
                           :properties (gpu--decoration-properties d)
                           :native (gpu--decoration-state (gpu--decoration-id d) frame)))
                   tracked)
