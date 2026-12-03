@@ -247,7 +247,8 @@ the login under the Keychain account that the bridge reads."
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6-astra"
-                       "claude-bridge/claude-opus-5-5"))
+                       "claude-bridge/claude-opus-5-5"
+                       "claude-bridge/claude-sonnet-5-5"))
      ("Private"
       :directory "~/.pi/agent-private"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private"))
