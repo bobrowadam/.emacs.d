@@ -3485,9 +3485,13 @@ The theme list is private to this call site."
                  (if backward
                      (cons (car (last theme-ring)) (butlast theme-ring))
                    (append (cdr theme-ring) (list (car theme-ring)))))
-           (mapc #'disable-theme custom-enabled-themes)
-           (let ((theme (car theme-ring)))
+           (let ((theme (car theme-ring))
+                 ;; Enabling a theme reapplies the saved `default' face,
+                 ;; undoing `global-text-scale-adjust'.
+                 (height (face-attribute 'default :height)))
+             (mapc #'disable-theme custom-enabled-themes)
              (load-theme theme t)
+             (set-face-attribute 'default nil :height height)
              (message "Loaded %s" theme)))
          "Cycle through registered themes, or reverse with BACKWARD.")))
 
