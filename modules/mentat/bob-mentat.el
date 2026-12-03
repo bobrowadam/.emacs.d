@@ -41,10 +41,8 @@
                         (list agent "common"))))
     (mapconcat #'bob/mentat--read-agent-instructions-file files "\n\n")))
 
-(defvar mentat--buffer-model-provider)
 (declare-function bob/elpaca-package-dir "init-generated" (package))
 (declare-function fnm-auto-use-mode "fnm" (&optional arg))
-(declare-function mentat-extension-status "mentat" (extension))
 (declare-function mentat--register-extension "mentat-extensions" (name source tools &optional prompt-file))
 (declare-function mentat-reset-extensions "mentat-extensions" ())
 (declare-function mentat-reset-subagent-definitions "mentat" ())
@@ -195,14 +193,11 @@ the login under the Keychain account that the bridge reads."
   :custom
   (mentat-agents-auto-show nil)
   (mentat-show-injected-reminders nil)
-  (mentat-tool-default-display-state 'summary)
   (mentat-streaming-tool-display-state 'live-tail)
   (mentat-voice-transcript 'minimal)
-  (mentat-voice-name 'cove)
   (mentat-pi-directory (expand-file-name "~/.pi/agent"))
   (mentat-enabled-extensions
    '(codex worktree-skills claude-bridge))
-  (mentat-pi-disabled-tools nil)
   (mentat-emacs-tool-instructions
    (concat
     "Prefer functional Emacs Lisp. Keep transformations explicit and limit "
@@ -277,9 +272,6 @@ the login under the Keychain account that the bridge reads."
   (mentat-extension-menu-commands
    '(("C" "Codex controls" bob/mentat-codex-menu)))
 
-  (mentat-mode-line-extra-functions nil)
-
-  (mentat-prompt-extra-completion-at-point-functions nil)
   (mentat-prompt-word-completion-min-prefix 2)
 
   (mentat-prompt-extra-word-candidate-functions
@@ -311,9 +303,6 @@ the login under the Keychain account that the bridge reads."
     :tools (emacs_read emacs_read_buffer emacs_edit emacs_write
             emacs_grep emacs_find emacs_ls emacs_run_process
             emacs_eval_elisp emacs_eval_async emacs_elisp_call))
-  ;; Opt basic into notices only; ordinary profiles already load this internally.
-  (mentat-define-extension pi-update
-    :source mentat--pi-update-file)
   (mentat-inbox-mode 1)
   (mentat-define-extension codex
     :source "/Users/bob/.pi/agent/extensions/src/codex/controls.ts")
@@ -328,9 +317,6 @@ the login under the Keychain account that the bridge reads."
     (keymap-set mentat-buffer-mode-map "V" #'bob/gpu-record))
   (mentat-define-extension claude-bridge
     :source "npm:pi-claude-bridge@0.9.3")
-  (mentat-define-extension web-search
-    :source "/Users/bob/.pi/agent/extensions/src/web-search/index.ts"
-    :tools (exa_search jina_reader))
   (mentat-define-extension gist-orchestrator
     :prompt-file (expand-file-name "~/dotfiles/bradwell/gist-orchestrator-role.md"))
   (mentat-define-extension on-call
@@ -378,33 +364,6 @@ the login under the Keychain account that the bridge reads."
     :model "openai-codex/gpt-6.2-sol"
     :thinking high
     :extensions (mentat-emacs))
-
-  (bob/mentat-define-subagent effect-ts-backend-expert
-      (bob/mentat-load-agent-and-common-instructions
-       "effect-ts-backend-expert")
-    :description "Handle one bounded Effect TypeScript task requiring specialist expertise"
-    :model "openai-codex/gpt-6.2-sol"
-    :thinking high
-    :extensions (mentat-emacs)
-    :concurrency 1
-    :max-turns 50)
-
-  (bob/mentat-define-subagent frontend-react-expert
-      (bob/mentat-load-agent-and-common-instructions
-       "frontend-react-expert")
-    :description "Handle one bounded React frontend task requiring specialist expertise"
-    :model "openai-codex/gpt-6.2-sol"
-    :thinking high
-    :extensions (mentat-emacs)
-    :concurrency 1
-    :max-turns 50)
-
-  (bob/mentat-define-subagent ui-manual-qa
-      (bob/mentat-load-agent-and-common-instructions "ui-manual-qa")
-    :description "Test UI features in a web browser"
-    :model ("claude-bridge/claude-opus-5-5" "openai-codex/gpt-6.2-sol")
-    :thinking medium
-    :extensions (mentat-emacs claude-bridge))
 
   (remove-hook 'doom-modeline-mode-hook #'mentat-refresh-mode-lines)
   (add-hook 'doom-modeline-mode-hook #'mentat-refresh-mode-lines t))
