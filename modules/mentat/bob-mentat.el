@@ -274,6 +274,9 @@ the login under the Keychain account that the bridge reads."
   (require 'worktree-session
            (expand-file-name "modules/mentat/mentat-tools/worktree-session"
                              user-emacs-directory))
+  (require 'worktree-cleanup-scope
+           (expand-file-name "modules/mentat/mentat-tools/worktree-cleanup-scope"
+                             user-emacs-directory))
   ;; Mentat previews its top-ranked word inline; M-TAB shows alternatives.
   (add-hook 'mentat-prompt-mode-hook #'bob/mentat-prompt-disable-corfu-auto)
   (add-hook 'mentat-prompt-mode-hook

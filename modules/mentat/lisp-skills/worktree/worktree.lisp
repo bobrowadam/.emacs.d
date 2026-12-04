@@ -19,6 +19,7 @@ clean them up without losing commits.
   (worktree:finish dir :remote :delete)              also delete origin's branch after approval
   (worktree:clean-when-ready dir :remote :keep)       wait in a background job
   (worktree:clean-children parent-id :check)          sub-sessions and their worktrees
+  (worktree:clean-children parent-id :check :session-ids '(\"exact-id\"))
   (worktree:jobs)                                     background setup and logs
 
 CREATE never reuses or overwrites a path or branch.  It adds the worktree
@@ -69,7 +70,13 @@ CLEAN-CHILDREN cleans up after an orchestrator, PARENT-ID usually being
 its non-durable sub-sessions use, and kills the sub-sessions elsewhere.  A
 worktree that CLEAN refuses or that needs remote confirmation keeps its
 sessions; the result says why.  Durable sub-sessions are kept.  Run it only
-when Bob asks to clean up the sub-sessions.
+when Bob asks to clean up the sub-sessions. For finished-only cleanup, pass
+:SESSION-IDS with the exact IDs of the approved direct children. An explicit
+empty list or vector does nothing. Selective cleanup keeps a worktree if
+its removal would affect another session, and refuses a session kill if the
+ordinary cascade would kill any unselected descendants. Pi transcripts are
+preserved as in unfiltered cleanup. Omit :SESSION-IDS only when
+Bob authorizes the usual unfiltered cleanup.
 
 CLEAN-WHEN-READY queues a detached kernel job, even from a session in DIR.
 It waits until the target sessions are idle and not displayed.  Ask Bob to
@@ -319,13 +326,21 @@ leave empty.  Never follow or delete a link's target."
                          (not (uiop:pathname-equal directory (pathname target)))
                          (ignore-errors (sb-posix:rmdir (uiop:native-namestring directory)) t)))))))
 
-(defun clean-item (directory remote force &key expected archive-displayed session-id)
+(defun scoped-session-request (operation scope &rest fields)
+  "Use the private Emacs cleanup adapter to enforce SCOPE at retirement."
+  (destructuring-bind (parent-id session-ids) scope
+    (sessions::request (list* :operation operation :parent_id parent-id
+                             :session_ids (coerce session-ids 'vector) fields))))
+
+(defun clean-item (directory remote force &key expected archive-displayed session-id scope)
   "Check Git preservation, then retire sessions and remove DIRECTORY."
   (unless (member remote '(:check :delete :keep))
     (error "REMOTE must be :CHECK, :DELETE or :KEEP, not ~S." remote))
   (multiple-value-bind (target main record) (cleanup-target directory)
     (when (and expected (not (equal expected record)))
       (error "Worktree changed before cleanup: ~A" target))
+    (when scope
+      (scoped-session-request "check-scoped-worktree" scope :directory target))
     (check-closable target archive-displayed)
     (let* ((branch (record-value record "branch refs/heads/"))
            (remote-exists
@@ -350,8 +365,12 @@ push or merge it first." branch))
                                                 "refs/mentat/review/"))))
             (error "Detached HEAD ~A is not preserved; create a branch or push it first." head))))
       (remove-setup-links target main)
-      (let* ((retired (sessions:remove-worktree target main record :force force
-                                               :archive-displayed archive-displayed :session-id session-id))
+      (let* ((retired (if scope
+                          (scoped-session-request "remove-scoped-worktree" scope
+                                                  :directory target :main main
+                                                  :expected (coerce record 'vector))
+                          (sessions:remove-worktree target main record :force force
+                                                    :archive-displayed archive-displayed :session-id session-id)))
              (blockers (jget retired "blockers")))
         (when (plusp (length blockers))
           (error 'blocked-cleanup :reasons blockers))
@@ -384,43 +403,67 @@ FORCE discards uncommitted and untracked changes."
          (uiop:subpathp (pathname target)
                         (uiop:subpathname (uiop:ensure-directory-pathname main) ".worktrees/")))))
 
-(defun clean-children (parent-id remote)
-  "Kill the non-durable sub-sessions of PARENT-ID and remove their worktrees.
-REMOTE is :CHECK, :DELETE or :KEEP, as for CLEAN.  Return the removed
-worktrees, killed session IDs, directories needing remote confirmation, and
-what was kept with the reason."
+(defun clean-children (parent-id remote &key (session-ids nil selective))
+  "Kill non-durable sub-sessions of PARENT-ID and remove their worktrees.
+REMOTE is :CHECK, :DELETE or :KEEP, as for CLEAN. If supplied, SESSION-IDS
+is a list or vector of exact direct-child IDs; empty means no cleanup.
+Refuse a selective operation whose ordinary cleanup would also remove an
+unselected session. Return removed worktrees, killed session IDs, directories
+needing remote confirmation, and what was kept with the reason."
   (check-type parent-id string)
   (check-type remote (member :check :delete :keep))
-  (let ((children (coerce (sessions:list-children parent-id) 'list))
+  (when selective
+    (unless (and (or (and (vectorp session-ids) (not (stringp session-ids)))
+                     (and (listp session-ids) (list-length session-ids)))
+                 (every #'stringp session-ids))
+      (error "SESSION-IDS must be a list or vector of exact direct-child IDs.")))
+  (let ((children (unless (and selective (zerop (length session-ids)))
+                    (coerce (sessions:list-children parent-id) 'list)))
         (directories '()) removed killed confirm kept)
+    (when selective
+      (dolist (id (coerce session-ids 'list))
+        (unless (find id children :test #'equal :key (lambda (child) (jget child "session_id")))
+          (error "Session ~S is not a direct child of ~S." id parent-id)))
+      (setf children (remove-if-not (lambda (child)
+                                     (find (jget child "session_id") session-ids :test #'equal))
+                                   children)))
     (dolist (child children)
-      (pushnew (mentat-http:jget child "directory") directories :test #'equal))
+      (pushnew (jget child "directory") directories :test #'equal))
     (dolist (directory (nreverse directories))
       (let* ((here (remove directory children :test-not #'equal
-                                              :key (lambda (child) (mentat-http:jget child "directory"))))
-             (durable (remove-if-not (lambda (child) (eq t (mentat-http:jget child "durable"))) here)))
+                                              :key (lambda (child) (jget child "directory"))))
+             (durable (remove-if-not (lambda (child) (eq t (jget child "durable"))) here))
+             (worktree (child-worktree-p directory)))
         (dolist (child durable)
-          (push (obj "session_id" (mentat-http:jget child "session_id") "reason" "durable") kept))
+          (push (obj "session_id" (jget child "session_id") "reason" "durable") kept))
         (flet ((keep (condition)
                  (push (obj "directory" directory "reason" (princ-to-string condition)) kept)))
-          (cond ((and (child-worktree-p directory) (null durable))
+          (cond ((and worktree (null durable))
                  (handler-case
-                     (let ((result (clean directory :remote remote)))
-                       (if (mentat-http:jget result "confirmation_required")
+                     (let ((result (if selective
+                                       (clean-item directory remote nil
+                                                   :scope (list parent-id (mapcar (lambda (child)
+                                                                                    (jget child "session_id"))
+                                                                                  here)))
+                                       (clean directory :remote remote))))
+                       (if (jget result "confirmation_required")
                            (push directory confirm)
                            (progn (push result removed)
-                                  (setf killed (append killed (coerce (mentat-http:jget result "sessions_closed") 'list))))))
+                                  (setf killed (append killed (coerce (jget result "sessions_closed") 'list))))))
                    (error (condition) (keep condition))))
                 (t
-                 (when (child-worktree-p directory)
-                   (push (obj "directory" directory "reason" "A durable sub-session uses this worktree.") kept))
-                 (dolist (child (set-difference here durable))
-                   (handler-case
-                       (setf killed (append killed (coerce (mentat-http:jget
-                                                            (sessions:kill (mentat-http:jget child "session_id"))
-                                                            "killed_session_ids")
-                                                           'list)))
-                     (error (condition) (keep condition)))))))))
+                 (when worktree
+                   (keep "A durable sub-session uses this worktree."))
+                 (unless (and selective worktree)
+                   (dolist (child (set-difference here durable))
+                     (handler-case
+                         (let* ((id (jget child "session_id"))
+                                (result (if selective
+                                            (scoped-session-request "kill-scoped-child" (list parent-id (list id))
+                                                                    :session_id id)
+                                            (sessions:kill id))))
+                           (setf killed (append killed (coerce (jget result "killed_session_ids") 'list))))
+                       (error (condition) (keep condition))))))))))
     (obj "worktrees_removed" (coerce (nreverse removed) 'vector)
          "sessions_killed" (coerce killed 'vector)
          "confirmation_required" (coerce (nreverse confirm) 'vector)

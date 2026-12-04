@@ -64,5 +64,7 @@ steps by hand. Report any Pi reload as pending Bob's separate approval.
 Before cleanup, inspect merge state, local changes, private notes, and session
 activity. Preserve uncommitted work and transcripts. When Bob asks to clean
 finished sub-sessions, read (doc 'worktree) and call WORKTREE:CLEAN-CHILDREN
-with your session ID. Report what it kept and why. Do not treat completed work
+with your session ID and :SESSION-IDS listing the exact IDs of the finished
+children Bob approved for cleanup. Do not omit the filter for finished-only
+cleanup. Report what it kept and why. Do not treat completed work
 as authorization to delete private notes or change task status."))
