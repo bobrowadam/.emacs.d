@@ -43,14 +43,18 @@
            (when (and end (> end 10) (origin-pr-repository-p origin (subseq claim 10 end)))
              (review-number (subseq claim (1+ end))))))))
 
+(defun review-name-number (name)
+  "Return N from a review checkout NAME, pr-review-N or review-N."
+  (loop for prefix in '("pr-review-" "review-")
+        when (and (stringp name) (str:starts-with-p prefix name))
+          return (review-number (subseq name (length prefix)))))
+
 (defun review-directory-number (directory)
-  "Return the review number from a .worktrees/pr-review-N path."
+  "Return the review number from a .worktrees/pr-review-N or .worktrees/review-N path."
   (when directory
-    (let* ((parts (pathname-directory (uiop:ensure-directory-pathname directory)))
-           (name (car (last parts))))
-      (when (and (equal ".worktrees" (car (last (butlast parts))))
-                 (stringp name) (str:starts-with-p "pr-review-" name))
-        (review-number (subseq name (length "pr-review-")))))))
+    (let ((parts (pathname-directory (uiop:ensure-directory-pathname directory))))
+      (when (equal ".worktrees" (car (last (butlast parts))))
+        (review-name-number (car (last parts)))))))
 
 (defun item-review-refs (refs origin roots record)
   "Identify the item's refs by claim, review directory, or detached HEAD."
@@ -77,10 +81,10 @@
 (defun worktree-uses-review-p (record refs number)
   (or (equal number (review-ref-number (record-value record "branch ")))
       (member (record-value record "HEAD ") refs :key #'second :test #'equal)
-      ;; Gist names the checkout this way even when its HEAD has since moved.
-      (equal (format nil "pr-review-~A" number)
-             (car (last (pathname-directory
-                         (uiop:ensure-directory-pathname (record-value record "worktree "))))))))
+      ;; Review checkouts keep this name even when their HEAD has since moved.
+      (equal number (review-name-number
+                     (car (last (pathname-directory
+                                 (uiop:ensure-directory-pathname (record-value record "worktree ")))))))))
 
 (defun remove-review-refs (main origin refs result)
   "Delete unused REFS that still have the OIDs seen before cleanup."

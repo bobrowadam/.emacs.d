@@ -142,6 +142,25 @@
         (assert (not (probe-file target)))
         (in main "test $(git for-each-ref --format='%(refname)' refs/mentat/review/) = refs/mentat/review/18")))))
 
+(defun test-finish-detached-review (main)
+  "A detached .worktrees/review-N checkout owns refs/mentat/review/N."
+  (let ((target (concatenate 'string main ".worktrees/review-21/")))
+    ;; HEAD differs from the ref, so only the directory name identifies it.
+    ;; The holder's name alone protects the ref.
+    (in main "git update-ref refs/mentat/review/21 HEAD~1 && git worktree add -q --detach .worktrees/review-21 HEAD && git worktree add -q --detach .worktrees/hold/review-21 HEAD")
+    (with-stubs ((sessions:cleanup-state
+                   (lambda (&key session-id directory archive-displayed)
+                     (assert (and directory archive-displayed (null session-id)))
+                     (mentat-http:obj "blockers" #() "roots"
+                                      (vector (mentat-http:obj "session_id" "gist" "directory" target "claims" #())))))
+                 (sessions:claimed-sessions (constantly #())))
+      (let ((result (worktree:finish target)))
+        (assert (not (probe-file target)))
+        (assert (search "another worktree" (jget result "review_refs_kept" 0 "reason"))))
+      (in main "git worktree remove .worktrees/hold/review-21 && git worktree add -q --detach .worktrees/review-21 HEAD")
+      (assert (equalp #("refs/mentat/review/21") (jget (worktree:finish target) "review_refs_deleted")))
+      (assert (not (probe-file target))))))
+
 (defun test-finish-session (main)
   (let (job killed
         (blockers #("A child is displayed"))
@@ -313,6 +332,7 @@
            (test-deferred-cleanup main)
            (test-clean-children main)
            (test-finish-review main)
+           (test-finish-detached-review main)
            (test-finish-session main)
            (test-finish-deferred-worktree main)
            (test-finish-late-blocker-and-recovery main)
