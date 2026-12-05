@@ -151,26 +151,6 @@ the login under the Keychain account that the bridge reads."
       (term-char-mode))
     (pop-to-buffer buffer)))
 
-(transient-define-prefix bob/mentat-capture-menu ()
-  "Capture diagnostics from the current Mentat session."
-  [["Capture"
-    ("s" "Snapshot" bob/gpu-snapshot)
-    ("v" "Video" bob/gpu-record)
-    ("a" "Audio" bob/mentat-capture-audio)]
-   ["RPC recording"
-    ("r" (lambda ()
-           (if (mentat--diagnostic-capture-wanted-p (current-buffer))
-               "Stop (reload)"
-             "Record (reload)"))
-     mentat-diagnostic-toggle-session-capture)
-    ("o" "Open capture" mentat-diagnostic-open-current-capture)
-    ("x" (lambda ()
-           (format "Delete saved (%d)"
-                   (length (remove (mentat--diagnostic-capture-file t)
-                                   (mentat--diagnostic-current-session-captures)))))
-     mentat-diagnostic-delete-session-captures)
-    ("X" "Delete all saved" mentat-diagnostic-delete-all-captures)]])
-
 (defconst bob/mentat-kernel-profile-options
   '(:agent-features (voice pi-update references quick-prompts)
     :extensions (codex worktree-skills claude-bridge lisp-kernel)
@@ -269,6 +249,11 @@ the login under the Keychain account that the bridge reads."
      "openai-codex/gpt-6-luna"
      "claude-bridge/claude-opus-5-5"))
 
+  (mentat-capture-menu-commands
+   '(("s" "Snapshot" bob/gpu-snapshot)
+     ("v" "Video" bob/gpu-record)
+     ("a" "Audio" bob/mentat-capture-audio)))
+
   (mentat-extension-menu-commands
    '(("C" "Codex controls" bob/mentat-codex-menu)))
 
@@ -313,7 +298,7 @@ the login under the Keychain account that the bridge reads."
   (with-eval-after-load 'mentat-buffer
     (autoload 'bob/gpu-snapshot "bob-gpu-snapshot" nil t)
     (autoload 'bob/gpu-record "bob-gpu-snapshot" nil t)
-    (keymap-set mentat-buffer-mode-map "C" #'bob/mentat-capture-menu)
+    (keymap-set mentat-buffer-mode-map "C" #'bob/gpu-snapshot)
     (keymap-set mentat-buffer-mode-map "V" #'bob/gpu-record))
   (mentat-define-extension claude-bridge
     :source "npm:pi-claude-bridge@0.9.3")
