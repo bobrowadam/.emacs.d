@@ -19,13 +19,14 @@ mentat-gpu-code.el, and mentat-animation.el in /Users/bob/source/mentat.
 
 Read a snapshot
 
-C in a Mentat buffer opens bob/mentat-capture-menu (in
-~/.emacs.d/modules/mentat/bob-mentat.el). Its s key runs bob/gpu-snapshot
-(in ~/.emacs.d/modules/bob-gpu-snapshot.el), v records 10 seconds of screen,
-and the RPC column controls diagnostic captures. Each snapshot writes a
-directory named by local time, copies its path to the kill ring, and reports
-it in the echo area. Read README.txt and state.eld and view frame-N-screen.png
-first.
+C in a Mentat conversation runs bob/gpu-snapshot directly, without opening
+a menu. It saves the capture in a directory named by local time and puts a
+paste-ready diagnostic handoff with a link to that directory on the kill
+ring. Start with README.txt, frame-N-screen.png, and state.eld.
+
+In mentat-menu, g opens Capture. Its s, v, and a keys take a snapshot,
+record video, or capture audio. V still records video directly from the
+conversation.
 
 - frame-N-screen.png: The visible pixels captured first, including the title
   bar and anything overlaid on the frame. This is what Bob saw.
@@ -59,15 +60,16 @@ Late snapshots and RPC captures
 
 A snapshot taken after the glitch ends shows only correct state. A bad
 response card outline once lasted about 0.5 s. Ask whether the glitch was
-still visible when Bob pressed C s. If not, use the snapshot's time to find
+still visible when Bob pressed C. If not, use the snapshot's time to find
 the moment in the session's RPC capture.
 
-A session records only after Bob turns it on with C r
+In the Capture submenu, r toggles session RPC recording
 (mentat-diagnostic-toggle-session-capture). Toggling reloads the session so
-Pi starts with the recorder; a plain reload keeps the choice. The footer
-shows filled-dot diagnostics during recording and hollow-dot N diagnostics
-for saved captures. C o opens the current capture. C x deletes the session's
-finished captures and C X deletes all finished captures. Captures are JSONL
+Pi starts or stops the recorder; a plain reload keeps the choice. The
+footer shows filled-dot diagnostics during recording and hollow-dot N
+diagnostics for saved captures. In the same submenu, o opens the current
+capture, x deletes the session's finished captures, and X deletes all
+finished captures. Captures are JSONL
 in mentat-diagnostic-capture-directory (~/.emacs.d/mentat/diagnostics/);
 a session warns at mentat-diagnostic-capture-warning-size (3 GB).
 
