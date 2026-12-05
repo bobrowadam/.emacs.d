@@ -1,4 +1,0 @@
-#+TITLE: Update Pi
-#+DESCRIPTION: Find the current Pi update instructions.
-
-In a Lisp Kernel session, run =(doc 'pi-update)=.

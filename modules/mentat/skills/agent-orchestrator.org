@@ -1,4 +1,0 @@
-#+TITLE: Agent Orchestrator
-#+DESCRIPTION: Find the current Mentat orchestration instructions.
-
-In a Lisp Kernel session, run =(doc 'agent-orchestrator)=.
