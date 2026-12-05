@@ -279,8 +279,8 @@ SCREEN is the on-screen capture already taken for FRAME."
 (defun bob/gpu-snapshot ()
   "Save screen pixels, a Metal readback and display state for a glitch.
 The screen captures come first, before readbacks can trigger a redraw.
-Put the snapshot directory on the kill ring, to paste into a prompt, and
-report it once everything is saved."
+Copy a diagnostic handoff with a link to the snapshot directory to the
+kill ring, and report the directory once everything is saved."
   (interactive)
   (let* ((directory (file-name-as-directory
                      (expand-file-name (format-time-string "%Y%m%d-%H%M%S")
@@ -322,8 +322,10 @@ report it once everything is saved."
                     (expand-file-name "state.eld" directory) nil 'silent))
     (write-region bob/gpu-snapshot-readme nil
                   (expand-file-name "README.txt" directory) nil 'silent)
-    (kill-new directory)
-    (message "GPU snapshot saved to %s (path copied)" directory)))
+    (kill-new
+     (format "Investigate this rendering glitch using the bmacs-glitch skill. Start with README.txt, the screen image, and state.eld in the [GPU snapshot](<%s>)."
+             directory))
+    (message "GPU snapshot saved to %s (handoff copied)" directory)))
 
 (defvar bob/gpu-record-seconds 10
   "Default length of a `bob/gpu-record' recording, in seconds.")
