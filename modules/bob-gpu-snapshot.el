@@ -327,7 +327,7 @@ kill ring, and report the directory once everything is saved."
              directory))
     (message "GPU snapshot saved to %s (handoff copied)" directory)))
 
-(defvar bob/gpu-record-seconds 10
+(defvar bob/gpu-record-seconds 300
   "Default length of a `bob/gpu-record' recording, in seconds.")
 
 (defvar bob/gpu-record--process nil
