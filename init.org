@@ -1307,6 +1307,9 @@ Align tables in markdown and org-mode
     (org-refile-use-outline-path 'file)
     (org-deadline-warning-days 1)
     :config
+    ;; Org 10.0-pre font-lock uses `org-archive-tag' without loading
+    ;; org-archive, so fontifying any Org buffer signals void-variable.
+    (with-eval-after-load 'org-font-lock (require 'org-archive))
     (setq org-link-search-must-match-exact-headline nil)
     (setq org-capture-templates
           `(("t" "entry" entry
