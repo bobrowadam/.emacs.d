@@ -171,6 +171,7 @@ the login under the Keychain account that the bridge reads."
   :hook ((mentat-buffer-mode . bob/mentat-enable-footer)
          (mentat-buffer-mode . bob/mentat-enable-gpu-cards))
   :custom
+  (mentat-mode-line-elements '(status project session profile model warnings activity))
   (mentat-agents-auto-show nil)
   (mentat-show-injected-reminders nil)
   (mentat-streaming-tool-display-state 'live-tail)
@@ -289,6 +290,7 @@ the login under the Keychain account that the bridge reads."
             emacs_grep emacs_find emacs_ls emacs_run_process
             emacs_eval_elisp emacs_eval_async emacs_elisp_call))
   (mentat-inbox-mode 1)
+  (mentat-usage-mode 1)
   (mentat-define-extension codex
     :source "/Users/bob/.pi/agent/extensions/src/codex/controls.ts")
   (mentat-define-extension worktree-skills
