@@ -58,8 +58,8 @@ It preserves Pi history and removes the local branch after checkout removal.  Wi
 changes nothing and returns confirmation_required when the branch still
 exists on origin: ask Bob, then call again with :DELETE or :KEEP.  It refuses
 the main checkout, dirty worktrees, unsaved buffers, displayed or busy
-sessions, and branches whose commits are neither contained in the local default branch
-or a remote branch nor squash-merged into origin's default branch.  :FORCE T discards uncommitted
+sessions, and branches whose commits are neither contained in the local default branch,
+the main checkout's branch or a remote branch nor squash-merged into origin's default branch.  :FORCE T discards uncommitted
 and untracked changes, only when Bob explicitly authorizes it; the commit
 checks still apply.  When a worktree's only changes are untracked symbolic
 links into the main checkout, as setup creates, CLEAN removes them first.  A failed cleanup may have changed state: inspect the
@@ -260,20 +260,25 @@ Return its directory, full SHA, ref and setup jobs."
 
 (defun preserved-p (main branch delete-remote)
   "True when deleting BRANCH loses no commits.
-Accept the local default branch or a remaining remote branch that contains
-it, or a remote default branch that already has its changes."
+Accept the local default branch, the branch checked out in MAIN, or a
+remaining remote branch that contains it, or a remote default branch that
+already has its changes."
   (let* ((ref (concatenate 'string "refs/heads/" branch))
          (remote-default (str:trim (git main '("symbolic-ref" "--quiet" "refs/remotes/origin/HEAD")
                                         :accept '(0 1))))
          (local-default (concatenate 'string "refs/heads/"
                                      (if (str:starts-with-p "refs/remotes/origin/" remote-default)
                                          (subseq remote-default (length "refs/remotes/origin/"))
-                                         "main"))))
-    (or (and (not (equal ref local-default))
-             (zerop (nth-value 1 (git main (list "show-ref" "--verify" "--quiet" local-default)
-                                      :accept '(0 1))))
-             (zerop (nth-value 1 (git main (list "merge-base" "--is-ancestor" ref local-default)
-                                      :accept '(0 1)))))
+                                         "main")))
+         (main-line (str:trim (git main '("symbolic-ref" "--quiet" "HEAD") :accept '(0 1)))))
+    (or (some (lambda (line)
+                (and (plusp (length line))
+                     (not (equal ref line))
+                     (zerop (nth-value 1 (git main (list "show-ref" "--verify" "--quiet" line)
+                                              :accept '(0 1))))
+                     (zerop (nth-value 1 (git main (list "merge-base" "--is-ancestor" ref line)
+                                              :accept '(0 1))))))
+              (list local-default main-line))
         (remove-if (lambda (remote)
                      (and delete-remote (string= remote (concatenate 'string "refs/remotes/origin/" branch))))
                    (str:lines (git main (list "for-each-ref" "--format=%(refname)" "--contains" ref "refs/remotes/"))))

@@ -385,6 +385,13 @@
              (expect-error "--force" (lambda () (worktree:clean b)))
              (worktree:clean b :force t)
              (assert (not (probe-file b))))
+           ;; The main checkout's own unpushed branch preserves merged commits.
+           (let ((d (jget (worktree:create main "feature/d" :setup nil) "directory")))
+             (in d "echo d > d && git add d && git commit -qm d")
+             (in main "git checkout -q -b trunk && git merge -q --ff-only feature/d")
+             (worktree:clean d)
+             (assert (not (probe-file d)))
+             (in main "git checkout -q main && git branch -q -D trunk"))
            (test-create-review main)
            (test-setup-links main)
            (test-deferred-cleanup main)
