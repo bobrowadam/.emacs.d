@@ -48,7 +48,9 @@ with an approved decision.  Publish only comments and a decision the user
 authorized; approval does not merge the PR.  REVIEWED-COMMIT is the full SHA
 actually reviewed.  Each comment is a plist (:path P :line N :body B
 [:side \"LEFT\"|\"RIGHT\"]).  RIGHT, the default, uses new-file line
-numbers and LEFT uses old-file line numbers, not diff positions.  If the
+numbers and LEFT uses old-file line numbers, not diff positions.  Each
+line must appear in the PR diff on that side; the helper refuses comments
+outside it before posting anything.  If the
 head has changed, assess the new commits before trying again; never replace
 the reviewed SHA just to pass the check.
 
@@ -106,10 +108,50 @@ Signal an error with gh's message when it fails.  A cancelled call stops gh."
               (obj "path" path "line" line "side" side "body" body)))
           comments))
 
+(defun diff-lines (patch side)
+  "Return the line numbers on SIDE, LEFT or RIGHT, that PATCH's hunks show."
+  (let (lines old new)
+    (dolist (text (uiop:split-string patch :separator '(#\Newline)) (nreverse lines))
+      (cond ((str:starts-with-p "@@" text)
+             (ppcre:register-groups-bind ((#'parse-integer from to))
+                 ("^@@ -(\\d+)(?:,\\d+)? \\+(\\d+)" text)
+               (setf old from new to)))
+            ((or (null old) (equal text "") (str:starts-with-p "\\" text)))
+            (t
+             (unless (char= (char text 0) #\+)
+               (when (equal side "LEFT") (push old lines))
+               (incf old))
+             (unless (char= (char text 0) #\-)
+               (when (equal side "RIGHT") (push new lines))
+               (incf new)))))))
+
+(defun check-comment-lines (endpoint comments)
+  "Signal an error naming each of COMMENTS whose line is not in the PR diff."
+  (let ((patches (make-hash-table :test #'equal)))
+    (dolist (line (uiop:split-string
+                   (gh nil "api" (format nil "~A/files?per_page=100" endpoint) "--paginate"
+                       "--jq" ".[] | {filename, patch} | tojson")
+                   :separator '(#\Newline)))
+      (unless (equal line "")
+        (let ((file (parse-json line)))
+          (setf (gethash (jget file "filename") patches) (jget file "patch")))))
+    (let ((outside
+            (loop for comment in comments
+                  for path = (jget comment "path")
+                  for side = (jget comment "side")
+                  for patch = (gethash path patches)
+                  unless (and (stringp patch)
+                              (member (jget comment "line") (diff-lines patch side)))
+                    collect (format nil "~A:~D (~A)" path (jget comment "line") side))))
+      (when outside
+        (error "Not in the PR diff: ~{~A~^, ~}. Move those comments onto changed or context lines; nothing was submitted."
+               outside)))))
+
 (defun submit-inline-review (repository pull-number reviewed-commit event comments
                              &key body)
   "Submit an authorized review with inline COMMENTS, pinned to REVIEWED-COMMIT.
-Refuse a closed PR or a changed head before posting.  EVENT is APPROVE,
+Refuse a closed PR, a changed head or a line outside the diff before
+posting.  EVENT is APPROVE,
 COMMENT or REQUEST_CHANGES.  Return a plist with :state, :url and :comments,
 a list of (path url).  Never retry a failed or cancelled call."
   (let* ((comments (check-arguments repository pull-number reviewed-commit event comments body))
@@ -123,6 +165,7 @@ a list of (path url).  Never retry a failed or cancelled call."
     (unless (equal head reviewed-commit)
       (error "PR head changed: reviewed ~A, current ~A. Nothing was submitted."
              reviewed-commit head))
+    (check-comment-lines endpoint comments)
     (let* ((payload (to-json (apply #'obj "commit_id" reviewed-commit "event" event
                                     "comments" (coerce comments 'vector)
                                     (and body (list "body" body)))))

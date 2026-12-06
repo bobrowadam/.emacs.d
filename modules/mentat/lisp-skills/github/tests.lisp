@@ -356,7 +356,13 @@
   (assert (not (search "key-body" (github::watch-excerpt
                                     (format nil "-----BEGIN PRIVATE KEY-----~%key-body~%"))))))
 
+(defun test-diff-lines ()
+  (let ((patch (format nil "@@ -3,4 +3,5 @@ header~% keep~%-old~%+new~%+added~% tail~%\\ No newline at end of file~%@@ -20 +21,2 @@~% x~%+y")))
+    (check '(3 4 5 6 21 22) (github::diff-lines patch "RIGHT"))
+    (check '(3 4 5 20) (github::diff-lines patch "LEFT"))))
+
 (defun run-tests ()
+  (test-diff-lines)
   (test-review-requests)
   (test-assignments)
   (test-reviews)
