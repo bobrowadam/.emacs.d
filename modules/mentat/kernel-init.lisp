@@ -16,3 +16,10 @@
            (setf *inbox-refresh-function* (find-symbol "REQUEST-INBOX-REFRESH" '#:github)))
   (error (condition)
     (format *error-output* "~&GitHub inbox poller did not start: ~A~%" condition)))
+
+;; Forward subscribed Slack channels to sessions; idle without subscriptions.
+(handler-case
+    (progn (load-skill "slack")
+           (uiop:symbol-call '#:slack '#:start-poller))
+  (error (condition)
+    (format *error-output* "~&Slack poller did not start: ~A~%" condition)))
