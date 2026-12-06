@@ -37,6 +37,21 @@
            (assert (string= "t" (funcall evaluate rendered))))
       (uiop:delete-directory-tree directory :validate t))))
 
+(defun test-replay-history (evaluate)
+  (uiop:with-temporary-file (:stream stream :pathname file :type "jsonl"
+                            :external-format :utf-8)
+    (write-line "{\"type\":\"session\",\"id\":\"s\"}" stream)
+    (write-line "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"message\":{\"role\":\"user\",\"content\":\"Dropped.\"}}" stream)
+    (write-line "{\"type\":\"message\",\"id\":\"b\",\"parentId\":\"a\",\"message\":{\"role\":\"user\",\"content\":\"Saved question\"}}" stream)
+    (write-line "{\"type\":\"message\",\"id\":\"c\",\"parentId\":\"b\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"A saved café.\"}]}}" stream)
+    (finish-output stream)
+    (assert (= 2 (bmacs-glitch:replay-history evaluate file :start 3)))
+    (assert (string= "(t nil)"
+                     (funcall evaluate "(with-selected-frame bmacs-glitch--frame
+  (with-current-buffer (window-buffer (selected-window))
+    (list (and (string-search \"A saved café.\" (buffer-string)) t)
+          (and (string-search \"Dropped.\" (buffer-string)) t))))")))))
+
 (defun test-mentat-instance ()
   (multiple-value-bind (evaluate stop)
       (bmacs-glitch:mentat-instance (uiop:getcwd) :title "Mentat ERT test")
@@ -49,6 +64,7 @@
         (frame-parameter nil 'no-focus-on-map)
         (frame-parameter nil 'z-group)))")))
            (test-rpc-fixture evaluate)
+           (test-replay-history evaluate)
            (uiop:with-temporary-file (:stream stream :pathname file :type "el")
              (write-string "(ert-deftest glitch-test-pass () (should (display-graphic-p)))
 (ert-deftest glitch-test-skip () (skip-unless nil))

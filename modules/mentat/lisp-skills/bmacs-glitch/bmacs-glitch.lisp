@@ -1,6 +1,6 @@
 (defpackage #:bmacs-glitch
   (:use #:cl)
-  (:export #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert #:capture-rpc-fixture)
+  (:export #:replay-history #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert #:capture-rpc-fixture)
   (:documentation "Investigate visual glitches in Bmacs or Mentat. Use this skill when Bob
 reports a visual glitch, sends a screenshot, or gives a /tmp/gpu-glitch/
 snapshot path.
@@ -159,6 +159,15 @@ new standard diagnostic JSONL file. Raw events and normalized render
 records are written by Mentat's recorder; relative timings describe the
 feed, not the original source. Capture the frame before calling STOP.
 The capture survives STOP. Open it with mentat-diagnostic-replay-capture.
+
+Replay saved session history
+
+  (bmacs-glitch:replay-history evaluate session-file :start 21097 :end 21101)
+
+Renders lines of a Pi session JSONL file as a get_entries response, the
+path Mentat takes when reopening a session. Use it for glitches in durable
+history; use CAPTURE-RPC-FIXTURE for live streaming. A slice renders on
+its own: its first entry becomes the root. Capture the frame before STOP.
 
 Known issues
 

@@ -202,6 +202,54 @@ Relative replay uses the elapsed timings of this feed, not of its source."
         (check-type name string)
         (merge-pathnames name directory)))))
 
+(defun replay-history (evaluate session-file &key (start 1) end (buffer-name "*Mentat history fixture*"))
+  "Render saved Pi history through Mentat in the instance owned by EVALUATE.
+EVALUATE comes from MENTAT-INSTANCE. SESSION-FILE is a Pi session JSONL file.
+Lines START to END, numbered from 1 and inclusive, become the entries of a
+get_entries response, rendered as when Mentat reopens a session. END defaults
+to the last line. The session header line is skipped. The first entry
+becomes the root, so a slice of a long session renders on its own, and the
+last entry is the leaf. Leave BUFFER-NAME visible in the isolated frame; the
+name must not already be in use. Return the number of entries rendered."
+  (check-type buffer-name string)
+  (check-type start (integer 1 *))
+  (check-type end (or null (integer 1 *)))
+  (let ((path (uiop:native-namestring
+               (uiop:ensure-absolute-pathname session-file (mentat-kernel:session-directory)))))
+    (unless (probe-file path) (error "No session file at ~A." path))
+    (parse-integer
+     (funcall evaluate
+              (format nil "(with-selected-frame bmacs-glitch--frame
+  (when (get-buffer ~S) (error \"History buffer already exists\"))
+  (let (entries)
+    (with-temp-buffer
+      (let ((coding-system-for-read 'utf-8-unix))
+        (insert-file-contents ~S))
+      (goto-char (point-min))
+      (forward-line ~D)
+      (while (and (not (eobp)) ~:[t~;~:*(< (line-number-at-pos) ~D)~])
+        (let ((entry (json-parse-string
+                      (buffer-substring-no-properties (point) (line-end-position))
+                      :object-type 'alist :null-object nil :false-object :false)))
+          (unless (equal (alist-get 'type entry) \"session\") (push entry entries)))
+        (forward-line 1)))
+    (setq entries (nreverse entries))
+    (unless entries (error \"No history entries in the selected lines\"))
+    (setf (alist-get 'parentId (car entries)) nil)
+    (let* ((vui-render-delay nil)
+           (view (mentat--buffer-create ~S))
+           (buffer (mentat--buffer-buffer view)))
+      (set-window-buffer (selected-window) buffer)
+      (with-current-buffer buffer
+        (mentat-gpu-cards-mode 1)
+        (mentat--buffer-handle-entries
+         view `((type . \"response\") (command . \"get_entries\") (success . t)
+                (data (entries . ,(vconcat entries))
+                      (leafId . ,(alist-get 'id (car (last entries))))))))
+      (redisplay t)
+      (length entries))))"
+                      buffer-name path (1- start) (and end (1+ end)) buffer-name)))))
+
 (defun run-ert (evaluate test-files tests &key (timeout 15))
   "Run exact ERT test names in the graphical frame from MENTAT-INSTANCE.
 TEST-FILES are paths relative to the Mentat worktree or absolute paths.
