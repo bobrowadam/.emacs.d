@@ -12,11 +12,6 @@ its ID and link, scope, evidence, and constraints in the handoff. Apply the
 same check to added scope and continued sessions. Do not silently create
 issues. Follow the project's PR-link requirements before reporting readiness.
 
-In Mentat's todo.org, mark an item NEXT when you start working on it or
-assign it to a task session. Keep NEXT for active work. After marking an
-item DONE, sort the top-level entries by state: NEXT, TODO, CANCELED,
-then DONE. Preserve each subtree and the order within each state.
-
 Use a dedicated review session in a separate review worktree for each PR
 review. Obtain authorization before creating or using that session. The
 review session owns diff inspection, review delegation, validation, and

@@ -1,0 +1,25 @@
+# Snapshot format
+
+A snapshot directory holds `README.txt`, `frame-N-screen.png`, `frame-N-metal.png` and `state.eld`. Start with `README.txt`.
+
+- `frame-N-screen.png`: the visible pixels, captured first, including the title bar and anything overlaid on the frame. This is what Bob saw.
+- `frame-N-metal.png`: the Metal texture readback (text, faces and cursor), without Core Animation decorations.
+- `state.eld`: time, `last-command`, child frames, and per-frame geometry, scale, windows (edges, start, end, point, cursor) and decorations. `:tracked` lists Lisp decorations with their owner buffer, requested `:properties` and sampled `:native` state. `:untracked` lists native decorations Lisp lost track of.
+
+## Text decorations
+
+Each window's `:text-decorations` places decorations that repeat text, such as Mentat's shimmering activity label, on that text.
+
+- `:row-y` is where Emacs laid the text out.
+- `:region-rect` is what `gpu-decoration-region` measures at snapshot time.
+- `:sent-rect` is the last rect sent.
+
+If `:sent-rect` disagrees with a matching `:row-y` and `:region-rect`, it is stale. If `:region-rect` disagrees with `:row-y`, it is mismeasured; `:context` gives the layout properties to replay.
+
+## Outlines and rails
+
+For decorations with no text to match, use `:drawn-rows` (row tops Emacs last drew) and `:rows` (visible rows as `(START MEASURED-Y)`, measured by `gpu-decoration-region`). A `MEASURED-Y` not in `:drawn-rows` is mismeasured; a `:rect` that disagrees with correct `MEASURED-Y` values is stale. `:drawn-rows` is nil when Emacs was busy; then compare with the screen image.
+
+## Coordinates
+
+Coordinates are logical pixels from the top-left of the frame's content. Multiply by `:scale` for image pixels. The Metal image starts at the content origin; the screen image starts at the outer frame, offset by the title bar height (the difference in image heights).

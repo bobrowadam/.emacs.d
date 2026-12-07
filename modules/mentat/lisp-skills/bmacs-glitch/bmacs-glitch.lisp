@@ -19,59 +19,24 @@ mentat-gpu-code.el, and mentat-animation.el in /Users/bob/source/mentat.
 
 Read a snapshot
 
-C in a Mentat conversation runs bob/gpu-snapshot directly, without opening
-a menu. It saves the capture in a directory named by local time and puts a
-paste-ready diagnostic handoff with a link to that directory on the kill
-ring. Start with README.txt, frame-N-screen.png, and state.eld.
-
-In mentat-menu, g opens Capture. Its s, v, and a keys take a snapshot,
-record video, or capture audio. V still records video directly from the
-conversation.
-
-- frame-N-screen.png: The visible pixels captured first, including the title
-  bar and anything overlaid on the frame. This is what Bob saw.
-- frame-N-metal.png: Metal texture readback (text, faces, and cursor), without
-  Core Animation decorations.
-- state.eld: Time, last-command, child frames, and per-frame geometry, scale,
-  windows (edges, start, end, point, cursor), and decorations. :tracked lists
-  Lisp decorations with owner buffer, requested :properties, and sampled
-  :native state. :untracked lists native decorations Lisp lost track of.
-
-Each window's :text-decorations places decorations such as Mentat's
-shimmering activity label on the text they repeat. :row-y is where Emacs
-laid the text out, :region-rect what gpu-decoration-region measures at
-snapshot time, and :sent-rect the last rect sent. If :sent-rect disagrees
-with a matching :row-y and :region-rect, it is stale. If :region-rect
-disagrees with :row-y, it is mismeasured; :context gives the layout
-properties to replay.
-
-For outlines and rails with no text to match, use :drawn-rows (row tops
-Emacs last drew) and :rows (visible rows as (START MEASURED-Y), measured by
-gpu-decoration-region). A MEASURED-Y not in :drawn-rows is mismeasured; a
-:rect that disagrees with correct MEASURED-Y values is stale. :drawn-rows
-is nil when Emacs was busy; then compare with the screen image.
-
-Coordinates are logical pixels from the top-left of the frame's content.
-Multiply by :scale for image pixels. Metal starts at the content origin;
-the screen image starts at the outer frame, offset by the title bar height
-(the difference in image heights).
+Bob takes a snapshot with C in a Mentat conversation or from the Capture
+submenu of mentat-menu; it puts a paste-ready handoff linking the snapshot
+directory on the kill ring. Start with README.txt, frame-N-screen.png
+(what Bob saw), frame-N-metal.png (Metal only, no decorations) and
+state.eld. For state.eld's fields and coordinates, and how to tell stale
+from mismeasured rects, read references/snapshot-format.md in this skill's
+directory, ~/.emacs.d/modules/mentat/lisp-skills/bmacs-glitch/.
 
 Late snapshots and RPC captures
 
-A snapshot taken after the glitch ends shows only correct state. A bad
-response card outline once lasted about 0.5 s. Ask whether the glitch was
-still visible when Bob pressed C. If not, use the snapshot's time to find
-the moment in the session's RPC capture.
+A snapshot taken after the glitch ends shows only correct state, and some
+glitches last half a second. Ask whether the glitch was still visible when
+Bob took the snapshot. If not, use the snapshot's time to find the moment
+in the session's RPC capture.
 
-In the Capture submenu, r toggles session RPC recording
-(mentat-diagnostic-toggle-session-capture). Toggling reloads the session so
-Pi starts or stops the recorder; a plain reload keeps the choice. The
-footer shows filled-dot diagnostics during recording and hollow-dot N
-diagnostics for saved captures. In the same submenu, o opens the current
-capture, x deletes the session's finished captures, and X deletes all
-finished captures. Captures are JSONL
-in mentat-diagnostic-capture-directory (~/.emacs.d/mentat/diagnostics/);
-a session warns at mentat-diagnostic-capture-warning-size (3 GB).
+Ask Bob to turn on session RPC recording from the Capture submenu; it
+reloads the session so Pi starts the recorder. Captures are JSONL files in
+mentat-diagnostic-capture-directory.
 
 Records have an elapsed offset from capture start; the file name gives the
 start time. Map snapshot local time to that offset. Replay without Pi using
@@ -171,27 +136,5 @@ its own: its first entry becomes the root. Capture the frame before STOP.
 
 Known issues
 
-- An intermittent thin cream outline near the frame bottom, not in Metal
-  readbacks, has no identified source.
-- A partly drawn Mentat response card outline matches an interrupted
-  :stroke-end trace; not confirmed stuck.
-- A response card outline can briefly extend past the card during streaming
-  with tool calls. An isolated reproduction on 2026-11-08 did not support
-  changing Bmacs anchor commits, so the change was not made. Wait for a
-  snapshot or RPC capture from a recording session (e.g., Gist Orchestrator
-  in bradwell-monorepo).
-- Filled decorations can cover the animated cursor despite the documented
-  cursor-above-decorations contract: Metal draws it below Core Animation.
-- Mentat response-bottom line-spacing can stretch region highlights and
-  the newline cursor into the space below the last text row. The snapshot
-  /tmp/gpu-glitch/20261027-152855/ shows it in both images, with a 72-pixel
-  cursor and 24-pixel text rows. Emacs includes the extra spacing in newline
-  glyph height, even upstream. This is an unresolved Mentat layout artifact,
-  not evidence of a GPU-only defect. No layout fix has been validated.
-- For a card bottom edge crossing into the next prompt, two causes are fixed:
-  Mentat measured through hidden usage rows (Mentat 3d06304), and
-  gpu-decoration-region put a region end above window-start at the window
-  top (Bmacs 6ae4a85389d). On older Bmacs, an edge at the window top when the
-  card ended above it is the latter cause. Compare requested and drawn :rect.
-- gpu-decoration-animate with :rect and 'spring fails with
-  \"Property cannot animate with keyframes\"."))
+Before investigating from scratch, compare the report with
+references/known-issues.md in this skill's directory."))

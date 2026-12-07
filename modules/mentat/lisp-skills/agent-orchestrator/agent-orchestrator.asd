@@ -1,3 +1,3 @@
 (defsystem "agent-orchestrator"
-  :description "Coordinate Mentat sessions and report current task status."
+  :description "Use when orchestrating sessions. Dispatch, report status."
   :components ((:file "agent-orchestrator")))
