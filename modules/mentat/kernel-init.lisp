@@ -26,3 +26,10 @@
            (uiop:symbol-call '#:slack '#:start-poller))
   (error (condition)
     (format *error-output* "~&Slack poller did not start: ~A~%" condition)))
+
+;; Count skill use and stage archives of skills idle for 30 days.
+(handler-case
+    (progn (load-skill "curator")
+           (uiop:symbol-call '#:curator '#:start))
+  (error (condition)
+    (format *error-output* "~&Skill curator did not start: ~A~%" condition)))
