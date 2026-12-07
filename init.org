@@ -813,6 +813,15 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
   (use-package sema-mode
     :mode "\\.sema\\'")
 #+end_src
+** superchat
+#+begin_src elisp
+  (use-package superchat
+    :ensure (
+             :repo "yibie/superchat" 
+             :fetcher github
+             :main "superchat.el"
+             :files (:defaults "bridge/lisp/*.el")))
+#+end_src
 * Ediff
 #+begin_src elisp
   (defvar ediff-buffer-A)
@@ -3515,7 +3524,7 @@ The theme list is private to this call site."
   (with-eval-after-load 'modus-themes
     (bob/register-and-load-themes mentat-pi-dark modus-kanagawa-wave modus-kanagawa-lotus
                                   modus-kanagawa-dragon modus-flexoki-light
-                                  modus-flexoki-dark modus-nibelung-dark))
+                                  modus-flexoki-dark))
 #+end_src
 ** Padding
 #+begin_src elisp
