@@ -165,9 +165,22 @@
 
 (defun finish (target &key (remote :check) (timeout 300))
   "Clean one approved registered session ID or .worktrees directory TARGET.
-Return the cleanup result or a detached job ID if sessions block cleanup.
-TIMEOUT bounds the wait for blockers. REMOTE is as in CLEAN. FINISH never
-forces cleanup, interrupts work, or changes windows."
+For a worktree, remove it as CLEAN does, with its sessions and their
+non-durable descendants.  For a session outside a worktree, remove that
+session and its non-durable descendants without cleaning other worktrees.
+An unregistered session ID is an error.  REMOTE is as in CLEAN.
+
+Return the cleanup result, or a detached kernel job ID when busy sessions,
+unsent prompts or displayed sessions block cleanup.  The job waits up to
+TIMEOUT seconds and stops if the branch or HEAD changes meanwhile.  An idle
+displayed review checkout stays readable without Pi instead of blocking.
+
+For a review checkout, also delete the matching refs/mentat/review/N and
+N-current unless another worktree uses them or another session claims the
+PR; the result lists review_refs_deleted and review_refs_kept.  When an
+earlier cleanup removed .worktrees/pr-review-N but left its session, pass
+the session ID to remove it and check the refs.  FINISH never forces
+cleanup, interrupts work, or changes windows."
   (check-type target (or string pathname))
   (check-type remote (member :check :keep :delete))
   (check-type timeout (integer 1 *))

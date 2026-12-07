@@ -8,7 +8,7 @@
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command)
   (:import-from #:mentat-http #:obj #:jget)
-  (:export #:create #:create-review #:finish #:clean #:clean-children #:clean-when-ready #:start-job #:jobs #:*setup-functions*)
+  (:export #:create #:create-review #:finish #:clean #:clean-children #:*setup-functions*)
   (:documentation
    "Create Git worktrees under the main checkout's .worktrees directory and
 clean them up without losing commits.
@@ -17,74 +17,37 @@ clean them up without losing commits.
   (worktree:create-review repo 2191)                  detached PR head in pr-review-2191
   (worktree:finish session-id-or-dir)                clean up one approved item
   (worktree:finish dir :remote :delete)              also delete origin's branch after approval
-  (worktree:clean-when-ready dir :remote :keep)       wait in a background job
   (worktree:clean-children parent-id :check)          sub-sessions and their worktrees
   (worktree:clean-children parent-id :check :session-ids '(\"exact-id\"))
-  (worktree:jobs)                                     background setup and logs
 
 CREATE never reuses or overwrites a path or branch.  It adds the worktree
-to Emacs's projects and runs *SETUP-FUNCTIONS* in the background; report
-their logs, not that setup finished.  A failure after the worktree exists
-says so: inspect it, never recreate it.
+to Emacs's projects and starts *SETUP-FUNCTIONS* in the background; report
+their log files, not that setup finished.  A failure after the worktree
+exists says so: inspect it, never recreate it.
 
-CREATE-REVIEW fetches origin's refs/pull/N/head into refs/mentat/review/N
-and checks it out detached at .worktrees/pr-review-N.  It returns the
-directory and full SHA.  It refuses an existing path rather than reusing
-it, and runs no setup unless :SETUP is given, since reviews rarely need
-installs.  FINISH removes the checkout and its review refs.
+CREATE-REVIEW checks out a PR head detached at .worktrees/pr-review-N and
+returns the directory and full SHA.  It runs no setup unless :SETUP is
+given, since reviews rarely need installs.
 
-Use FINISH after Bob approves cleanup of one item. Pass a registered
-session ID or a linked worktree directory under .worktrees. FINISH removes
-worktree sessions and their non-durable descendants, preserving Pi history.
-Outside a worktree it removes the target session and non-durable descendants
-without cleaning other worktrees. It cannot act on an unregistered ID.
+Cleanup rules, for every cleanup function:
+- Clean only items Bob approved.  Pass :REMOTE :CHECK, the default, unless
+  Bob confirmed :KEEP or :DELETE for the branch on origin; on
+  confirmation_required, ask him, then call again.
+- Never force.  Only CLEAN takes :FORCE T, which discards uncommitted and
+  untracked changes; use it only when Bob explicitly authorizes it.
+- Never interrupt sessions or change Bob's windows.  Cleanup refuses the
+  main checkout, unsaved buffers, busy or displayed sessions, and branches
+  whose commits nothing else preserves.  Ask Bob to leave a buffer if needed.
+- Cleanup preserves Pi history.  A failed cleanup may have changed state:
+  inspect the worktree, branches and sessions before retrying.
 
-FINISH leaves an idle displayed review readable without Pi when it can
-identify the detached review checkout. Busy sessions, unsent prompts, and
-displayed sessions it cannot preserve make FINISH return a detached job ID.
-The job waits up to :TIMEOUT seconds (default 300). Inspect it with
-(JOB-RESULT id). FINISH never interrupts sessions, changes windows, or
-forces Git cleanup. Use :REMOTE :CHECK unless Bob confirmed :KEEP or :DELETE.
-
-FINISH checks the matching refs/mentat/review/N and N-current after cleanup.
-It retains refs used by another worktree or claimed by another session.
-Results report review_refs_deleted and review_refs_kept. If an earlier
-cleanup removed .worktrees/pr-review-N but left a registered review session,
-run FINISH with the session ID to remove the session and check the refs.
-Hide that session's buffer first, or let the job wait until you leave it.
-
-CLEAN retires the worktree's Mentat sessions before Git removes the checkout.
-It preserves Pi history and removes the local branch after checkout removal.  With :REMOTE :CHECK, the default, it
-changes nothing and returns confirmation_required when the branch still
-exists on origin: ask Bob, then call again with :DELETE or :KEEP.  It refuses
-the main checkout, dirty worktrees, unsaved buffers, displayed or busy
-sessions, and branches whose commits are neither contained in the local default branch,
-the main checkout's branch or a remote branch nor squash-merged into origin's default branch.  :FORCE T discards uncommitted
-and untracked changes, only when Bob explicitly authorizes it; the commit
-checks still apply.  When a worktree's only changes are untracked symbolic
-links into the main checkout, as setup creates, CLEAN removes them first.  A failed cleanup may have changed state: inspect the
-worktree, branches and sessions before retrying.
-
-CLEAN-CHILDREN cleans up after an orchestrator, PARENT-ID usually being
-(mentat-kernel:session-id).  It CLEANs each worktree under .worktrees that
-its non-durable sub-sessions use, and kills the sub-sessions elsewhere.  A
-worktree that CLEAN refuses or that needs remote confirmation keeps its
-sessions; the result says why.  Durable sub-sessions are kept.  Run it only
-when Bob asks to clean up the sub-sessions. For finished-only cleanup, pass
-:SESSION-IDS with the exact IDs of the approved direct children. An explicit
-empty list or vector does nothing. Selective cleanup keeps a worktree if
-its removal would affect another session, and refuses a session kill if the
-ordinary cascade would kill any unselected descendants. Pi transcripts are
-preserved as in unfiltered cleanup. Omit :SESSION-IDS only when
-Bob authorizes the usual unfiltered cleanup.
-
-CLEAN-WHEN-READY queues a detached kernel job, even from a session in DIR.
-It waits until the target sessions are idle and not displayed.  Ask Bob to
-leave their buffers if needed; never change his windows.  The job does not
-send a notice; use (JOB-RESULT id) or (CANCEL-JOB id) from any kernel session.
-It stops after :TIMEOUT seconds (default 300) if still blocked.  It uses CLEAN
-without :FORCE and never deletes a remote branch; use :REMOTE :KEEP only after
-Bob confirms.  If the branch or HEAD changes while waiting, it stops."))
+Use FINISH for one approved session ID or .worktrees directory.  When
+sessions block it, FINISH returns a detached job ID that waits up to
+:TIMEOUT seconds; inspect it with (JOB-RESULT id) or stop it with
+(CANCEL-JOB id) from any kernel session, including one inside the worktree.
+Use CLEAN only for :FORCE or a linked worktree outside .worktrees.  Use
+CLEAN-CHILDREN only when Bob asks to clean up an orchestrator's
+sub-sessions."))
 
 (in-package #:worktree)
 
@@ -133,7 +96,8 @@ The first record is the main checkout."
 
 (defun start-job (name command directory)
   "Run COMMAND in DIRECTORY in the background, logging its output.
-Return a JSON object with the job's name and log file."
+Return a JSON object with the job's name and log file.  This is a worktree
+setup job, unrelated to mentat-kernel:start-job."
   (let* ((log (uiop:xdg-cache-home "mentat" "jobs"
                                    (format nil "~A-~D.log" name (get-universal-time))))
          (process (progn (ensure-directories-exist log)
@@ -144,7 +108,7 @@ Return a JSON object with the job's name and log file."
       (push (list name (uiop:native-namestring log) process) *jobs*))
     (obj "name" name "log" (uiop:native-namestring log))))
 
-(defun jobs ()
+(defun setup-jobs ()
   "Return background setup jobs with their status: running or the exit code."
   (map 'vector (lambda (job)
                  (destructuring-bind (name log process) job
@@ -163,7 +127,9 @@ Return a JSON object with the job's name and log file."
 
 (defvar *setup-functions* '(update-graphify)
   "Functions called with a new worktree's directory.
-Each returns a job from START-JOB, or NIL.  CREATE does not wait for them.")
+Each returns a job from WORKTREE::START-JOB, which runs a command in the
+background with its output in a log file, or NIL.  CREATE does not wait for
+them; WORKTREE::SETUP-JOBS lists the jobs with their status.")
 
 ;;; Creation
 
@@ -396,8 +362,14 @@ push or merge it first." branch))
 
 (defun clean (directory &key (remote :check) force)
   "Remove worktree DIRECTORY, its local branch and its Mentat sessions.
-REMOTE is :CHECK, :DELETE or :KEEP for a branch that still exists on origin.
-FORCE discards uncommitted and untracked changes."
+REMOTE is :CHECK, :DELETE or :KEEP for a branch that still exists on origin;
+:CHECK changes nothing and returns confirmation_required when it does.
+Refuse dirty worktrees and branches whose commits are in none of the local
+default branch, the main checkout's branch or a remote branch, and not
+squash-merged into origin's default branch.  FORCE discards uncommitted and
+untracked changes; the commit checks still apply.  Untracked symbolic links
+into the main checkout, as setup creates, are removed first when they are
+the only changes."
   (values (clean-item directory remote force)))
 
 (defun child-worktree-p (directory)
@@ -410,10 +382,18 @@ FORCE discards uncommitted and untracked changes."
 
 (defun clean-children (parent-id remote &key (session-ids nil selective))
   "Kill non-durable sub-sessions of PARENT-ID and remove their worktrees.
-REMOTE is :CHECK, :DELETE or :KEEP, as for CLEAN. If supplied, SESSION-IDS
-is a list or vector of exact direct-child IDs; empty means no cleanup.
-Refuse a selective operation whose ordinary cleanup would also remove an
-unselected session. Return removed worktrees, killed session IDs, directories
+PARENT-ID is usually (mentat-kernel:session-id).  CLEAN each worktree under
+.worktrees that the sub-sessions use, and kill sub-sessions elsewhere.  A
+worktree that CLEAN refuses or that needs remote confirmation keeps its
+sessions, and durable sub-sessions are kept.  REMOTE is :CHECK, :DELETE or
+:KEEP, as for CLEAN.
+
+SESSION-IDS, when supplied, is a list or vector of exact direct-child IDs to
+clean, such as the approved finished children; empty means no cleanup.
+Selective cleanup keeps a worktree whose removal would affect another
+session, and refuses a kill whose ordinary cascade would kill an unselected
+descendant.  Omit SESSION-IDS only when Bob authorizes cleaning every
+sub-session.  Return removed worktrees, killed session IDs, directories
 needing remote confirmation, and what was kept with the reason."
   (check-type parent-id string)
   (check-type remote (member :check :delete :keep))
@@ -473,26 +453,3 @@ needing remote confirmation, and what was kept with the reason."
          "sessions_killed" (coerce killed 'vector)
          "confirmation_required" (coerce (nreverse confirm) 'vector)
          "kept" (coerce (nreverse kept) 'vector))))
-
-(defun clean-when-ready (directory &key (remote :check) (timeout 300))
-  "Return a detached kernel job ID for CLEAN once DIRECTORY's sessions can close.
-Wait up to TIMEOUT seconds for session blockers. Use JOB-RESULT to inspect
-its result. REMOTE is :CHECK or :KEEP; never force cleanup."
-  (check-type remote (member :check :keep))
-  (check-type timeout (integer 1 *))
-  (multiple-value-bind (target main record) (cleanup-target directory)
-    (mentat-kernel:start-job
-     (format nil "Clean worktree ~A" (car (last (pathname-directory (pathname target)))))
-     (lambda ()
-       (loop with deadline = (+ (get-internal-real-time) (* timeout internal-time-units-per-second))
-             for blockers = (sessions:directory-blockers target)
-             for remaining = (/ (- deadline (get-internal-real-time)) internal-time-units-per-second)
-             when (<= remaining 0)
-               do (error "Timed out waiting to clean ~A.~{~%  ~A~}" target (coerce blockers 'list))
-             when (zerop (length blockers))
-               do (unless (equal record (nth-value 2 (cleanup-target target)))
-                    (error "Worktree changed while cleanup was waiting; inspect ~A before retrying." target))
-                  (handler-case (return (clean-item target remote nil :expected record))
-                    (blocked-cleanup () nil))
-             do (sleep (min 2 remaining))))
-     :detached t :directory main)))
