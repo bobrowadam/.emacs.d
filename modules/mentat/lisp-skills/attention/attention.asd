@@ -1,4 +1,4 @@
 (defsystem "attention"
-  :description "Call Bob's attention to a Mentat session during a confirmed production incident, without taking focus."
+  :description "Use when a confirmed incident needs Bob's attention."
   :depends-on ("mentat-emacs" "sessions")
   :components ((:file "attention")))

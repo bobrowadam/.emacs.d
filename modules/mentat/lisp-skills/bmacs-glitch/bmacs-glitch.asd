@@ -1,5 +1,5 @@
 (defsystem "bmacs-glitch"
-  :description "Investigate Bmacs or Mentat rendering glitches from screenshots, GPU snapshots, and RPC captures."
+  :description "Use for Bmacs or Mentat rendering glitches."
   :serial t
   :components ((:file "bmacs-glitch") (:file "isolated"))
   :in-order-to ((test-op (test-op "bmacs-glitch/tests"))))

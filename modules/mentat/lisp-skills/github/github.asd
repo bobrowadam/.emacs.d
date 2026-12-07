@@ -1,5 +1,5 @@
 (defsystem "github"
-  :description "Inspect GitHub, watch Actions in a background job, write PR descriptions, submit approved inline reviews, and read the GitHub inbox."
+  :description "Use for GitHub: PRs, Actions, inline reviews, inbox."
   :depends-on ("mentat-http" "mentat-emacs" "str" "cl-ppcre" "sb-posix")
   :components ((:file "github")
                (:file "inbox" :depends-on ("github"))
