@@ -8,7 +8,7 @@
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command)
   (:import-from #:mentat-http #:obj #:jget)
-  (:export #:create #:create-review #:finish #:clean #:clean-children #:*setup-functions*)
+  (:export #:create #:create-review #:finish #:clean #:clean-children #:*setup-functions* #:start-job)
   (:documentation
    "Create Git worktrees under the main checkout's .worktrees directory and
 clean them up without losing commits.
@@ -127,7 +127,7 @@ setup job, unrelated to mentat-kernel:start-job."
 
 (defvar *setup-functions* '(update-graphify)
   "Functions called with a new worktree's directory.
-Each returns a job from WORKTREE::START-JOB, which runs a command in the
+Each returns a job from WORKTREE:START-JOB, which runs a command in the
 background with its output in a log file, or NIL.  CREATE does not wait for
 them; WORKTREE::SETUP-JOBS lists the jobs with their status.")
 
