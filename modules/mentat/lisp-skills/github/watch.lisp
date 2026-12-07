@@ -230,9 +230,23 @@
 (defun watch-checks (repository &key head-sha run-ids (timeout 1800) (interval 15))
   "Start a cancellable, read-only Actions job for REPOSITORY (owner/repo).
 Provide exactly one full HEAD-SHA or a nonempty list of exact RUN-IDS.
-TIMEOUT and INTERVAL are seconds. SHA watches discover runs for the full
-window; exact IDs may finish early. Results describe only Actions runs seen,
-not branch protection or merge readiness. Returns the job ID for CANCEL-JOB."
+TIMEOUT and INTERVAL are seconds. Returns the job ID for CANCEL-JOB.
+
+A SHA watch polls for the full TIMEOUT even if the first runs pass, because
+more workflows can register later. Exact RUN-IDS finish as soon as all runs
+finish. Metadata requests retry HTTP 500, 502, 503 and 504 up to twice
+within the deadline.
+
+The job's result is :passed, :failed-ci, :no-runs, :timeout or
+:github-error. A deadline reached while retrying yields :timeout; other API
+errors or a spent retry limit yield :github-error. Success, skipped and
+neutral conclusions pass; every other terminal conclusion fails. An
+incomplete watch can still show individual failures. Reports include run
+URLs, conclusions, and short, best-effort redacted failed-step log
+excerpts. Results cover only the Actions runs seen, not external checks,
+branch protection or merge readiness. See
+https://cli.github.com/manual/gh_run_list and
+https://cli.github.com/manual/gh_run_view."
   (unless (and (stringp repository) (cl-ppcre:scan "\\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\\z" repository))
     (error "Provide an explicit owner/repo."))
   (unless (if head-sha

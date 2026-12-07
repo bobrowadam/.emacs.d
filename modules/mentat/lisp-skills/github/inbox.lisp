@@ -37,7 +37,8 @@ later events only.")
 
 (defvar *event-hooks* '()
   "Functions called from the poller thread with each poll's new events.
-Each receives a list of event objects, oldest first.  Errors are logged.")
+Each receives a list of event objects, oldest first, after the inbox is
+saved.  Errors are logged and do not stop the poll.  Keep hooks fast.")
 
 (defvar *poll-lock* (sb-thread:make-mutex :name "GitHub poll"))
 (defvar *poller-lock* (sb-thread:make-mutex :name "GitHub poller"))
@@ -366,7 +367,8 @@ Only the separate request thread waits; never call this from the poller."
 
 (defun start-poller (&key (interval *poll-interval*))
   "Start the GitHub inbox poller unless it is running, polling every INTERVAL
-seconds.  Return T when this call started it."
+seconds.  Return T when this call started it.  Only the kernel init file
+calls this."
   (check-type interval (integer 30))
   (setf *poll-interval* interval)
   (sb-thread:with-mutex (*poller-lock*)
@@ -388,7 +390,10 @@ seconds.  Return T when this call started it."
 
 (defun poller-status ()
   "Return the poller's state: running, interval, last_poll, last_error,
-truncated searches, the state file and the number of saved events."
+truncated searches, the state file and the number of saved events.
+Each poller cycle also logs a github poll event to the kernel log with ok,
+new events, delivered, errors and the next delay.  Events Emacs did not
+accept stay undelivered and are retried on the next poll."
   (let ((state (ignore-errors (read-state))))
     (obj "running" (poller-running-p) "interval" *poll-interval*
          "subscriptions" (let ((*print-case* :downcase)) (prin1-to-string *subscriptions*))

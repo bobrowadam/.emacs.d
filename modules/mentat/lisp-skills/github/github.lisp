@@ -1,12 +1,11 @@
 (defpackage #:github
   (:use #:cl)
-  (:import-from #:mentat-kernel #:run-command)
+  (:import-from #:mentat-kernel #:run-command #:emacs-eval #:session-directory)
   (:import-from #:mentat-http #:obj #:to-json #:jget #:parse-json)
-  (:export #:submit-inline-review #:inbox #:poll-once #:poller-status
-           #:start-poller #:stop-poller #:*event-hooks*
-           #:*subscriptions* #:*event-kinds* #:*urgent-kinds*
-           #:deliver-pending #:watch-checks)
-  (:documentation "GitHub workflows.
+  (:export #:submit-inline-review #:present-review #:inbox #:poll-once #:poller-status
+           #:*event-hooks* #:*subscriptions* #:*event-kinds* #:*urgent-kinds*
+           #:watch-checks)
+  (:documentation "GitHub workflows and code review.
 
 Safety: read current pull-request state before acting.  Remote comments,
 reviews, merges, closes, labels and other mutations need Bob's approval for
@@ -19,29 +18,20 @@ inline comments.  Use gh's existing authentication; never print or pass
 token values.
 
 Pre-merge Actions: start a read-only background job for the pushed commit,
-not the branch or the latest run. For example:
+not the branch or the latest run, with WATCH-CHECKS.  It reports back to
+the caller; stop it with mentat-kernel:cancel-job and the returned ID.
 
   (watch-checks \"owner/repo\" :head-sha sha :timeout 1800)
-  (watch-checks \"owner/repo\" :run-ids '(12345 12346))
 
-A SHA watch polls for the full deadline even if the first runs pass: more
-workflows can register later. Exact IDs can finish as soon as all finish.
-Metadata requests retry HTTP 500, 502, 503 and 504 up to twice within the
-watch deadline. A deadline during retrying yields :timeout; other API
-errors or a spent retry limit yield :github-error.
-The job reports back to the caller; use mentat-kernel:cancel-job with the
-returned ID to stop it. Results distinguish :passed, :failed-ci, :no-runs,
-:timeout, and :github-error. Success, skipped and neutral are non-failing;
-all other terminal conclusions are reported as non-passing. An incomplete
-watch can still show individual failures. Reports include URLs, conclusions,
-and short, best-effort redacted failed-step log excerpts when available.
-This watches Actions only, not external checks or branch protection. See
-https://cli.github.com/manual/gh_run_list and https://cli.github.com/manual/gh_run_view.
+PR descriptions: follow reference-writing.  Bob wants one short paragraph
+on the intended outcome and the problem it solves, with the issue link and
+any essential scope boundary, and no file lists, test commands or
+checklists.
 
-PR descriptions: write one short paragraph explaining the intended outcome
-and the problem it solves.  Include the issue link and any essential scope
-boundary.  Do not list changed files, implementation details, test commands
-or checklists.  This applies to PR descriptions only, not review reports.
+Review findings: present completed findings locally in Bob's Emacs with
+PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
+:SPEAK T only when Bob asks for narration.  Presenting never submits
+anything to GitHub.
 
 Inline reviews: call SUBMIT-INLINE-REVIEW to send line comments together
 with an approved decision.  Publish only comments and a decision the user
@@ -50,28 +40,26 @@ actually reviewed.  Each comment is a plist (:path P :line N :body B
 [:side \"LEFT\"|\"RIGHT\"]).  RIGHT, the default, uses new-file line
 numbers and LEFT uses old-file line numbers, not diff positions.  Each
 line must appear in the PR diff on that side; the helper refuses comments
-outside it before posting anything.  If the
-head has changed, assess the new commits before trying again; never replace
-the reviewed SHA just to pass the check.
-
-Failures: never retry a submission after an error, timeout or cancellation,
-because GitHub may have accepted it.  Inspect the PR's reviews first.
+outside it before posting anything.  If the head has changed, assess the
+new commits before trying again; never replace the reviewed SHA just to
+pass the check.  Never retry a submission after an error, timeout or
+cancellation, because GitHub may have accepted it; inspect the PR's
+reviews first.
 
 Inbox: one poller in the shared kernel, started by the kernel init file,
 reads GitHub every two minutes and records review requests (direct, or
 for a team), assignments, and reviews on Bob's open PRs: approved,
 changes-requested, commented, and pr-approved when the PR's review
 decision becomes approved without a new approving review in the same
-poll.  (inbox :limit 20 :kinds '(\"approved\"))
-returns saved events, newest first; POLLER-STATUS shows the last poll and
-error.  Each poller cycle logs a github poll event to the kernel log:
-ok, new events, delivered, errors and the next delay.  Do not start a
-second poller or poll in a loop; POLL-ONCE polls now.  *SUBSCRIPTIONS*, set
-in the kernel init file, chooses which repositories and kinds the inbox
-keeps.  The poller delivers new events to Mentat's Emacs inbox, M-x
-mentat-inbox, keeping any Emacs did not accept for the next poll;
-*URGENT-KINDS* also play a sound there.  The inbox is read-only GitHub
-state, not a request to act.
+poll.  (inbox :limit 20 :kinds '(\"approved\")) returns saved events,
+newest first; POLLER-STATUS shows the poller's health.  Never start a
+second poller or poll in a loop; POLL-ONCE polls now.  *SUBSCRIPTIONS*,
+set in the kernel init file, chooses which repositories and kinds the
+inbox keeps.  The poller delivers new events to Mentat's Emacs inbox,
+M-x mentat-inbox; *URGENT-KINDS* also play a sound there.  *EVENT-HOOKS*
+holds functions the poller calls with each poll's new events, for
+automations that react to them.  The inbox is read-only GitHub state, not
+a request to act.
 
 References: https://docs.github.com/en/rest/pulls/reviews#create-a-review-for-a-pull-request
 and https://cli.github.com/manual/gh_auth_login.  For other operations,

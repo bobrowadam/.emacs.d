@@ -138,17 +138,17 @@
            ;; Delivery sends undelivered events oldest first, keeps them when
            ;; Emacs fails, and sends each one once it succeeds.
            (let ((sent '()))
-             (check 0 (github:deliver-pending :deliver (lambda (items) (declare (ignore items))
+             (check 0 (github::deliver-pending :deliver (lambda (items) (declare (ignore items))
                                                          (error "Emacs is closed."))))
              (assert github::*last-delivery-error*)
-             (check 2 (github:deliver-pending :deliver (lambda (items) (push items sent))))
+             (check 2 (github::deliver-pending :deliver (lambda (items) (push items sent))))
              (check '(("o/r#2 PR 2" "Assigned" nil) ("o/r#4 PR 4" "Assigned" nil))
                     (mapcar (lambda (item) (list (getf item :title) (getf item :kind) (getf item :urgent)))
                             (first sent)))
              ;; Subjects name the PR and its head branch, which links sessions.
              (check '("github-pr:o/r#2" "git-branch:github.com/fork/r:Feature-2")
                     (getf (first (first sent)) :subjects))
-             (check 0 (github:deliver-pending :deliver (lambda (items) (push items sent))))
+             (check 0 (github::deliver-pending :deliver (lambda (items) (push items sent))))
              (check 1 (length sent))
              (check nil github::*last-delivery-error*)))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
@@ -187,7 +187,7 @@
                      (when (= fetches 3) (error "mock delivery failed"))
                      (push (mapcar (lambda (item) (getf item :title)) items) sent)))
              (github::record-poll (data))
-             (github:start-poller)
+             (github::start-poller)
              (assert (sb-thread:wait-on-semaphore entered :timeout 5))
              (setf refresh (sb-thread:make-thread #'github::request-inbox-refresh))
              (sb-ext:with-timeout 5
@@ -204,7 +204,7 @@
              (check 4 fetches)
              (check '(("o/r#3 PR 3") ("o/r#2 PR 2")) sent))
         (sb-thread:signal-semaphore release)
-        (github:stop-poller)
+        (github::stop-poller)
         (when (and refresh (sb-thread:thread-alive-p refresh))
           (sb-thread:join-thread refresh :default nil :timeout 5))
         (setf github::*state-file* state-file
@@ -361,8 +361,22 @@
     (check '(3 4 5 6 21 22) (github::diff-lines patch "RIGHT"))
     (check '(3 4 5 20) (github::diff-lines patch "LEFT"))))
 
+(defun test-review-operation ()
+  ;; Valid findings resolve against the session directory; invalid ones fail
+  ;; before anything reaches Emacs.
+  (let ((finding '(:file "src/a.lisp" :line 3 :name "N" :start-line 2 :end-line 4
+                   :description "D" :symbols ("f") :narration "S")))
+    (check (namestring (merge-pathnames "src/a.lisp" (mentat-kernel:session-directory)))
+           (jget (github::review-operation finding) "file"))
+    (dolist (bad (list (list* :line 5 finding)
+                       (list* :name "" finding)
+                       (list* :symbols '(1) finding)))
+      (assert (handler-case (progn (github::review-operation bad) nil) (error () t))
+              () "Expected ~S to be rejected." bad))))
+
 (defun run-tests ()
   (test-diff-lines)
+  (test-review-operation)
   (test-review-requests)
   (test-assignments)
   (test-reviews)
