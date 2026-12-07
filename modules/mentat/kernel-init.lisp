@@ -1,7 +1,10 @@
 ;;;; kernel-init.lisp --- Bob's Mentat Lisp kernel settings
 
 (push #p"~/.emacs.d/modules/mentat/lisp-skills/" *skill-roots*)
-(push #p"~/dotfiles/bradwell/lisp-skills/" *skill-roots*)
+;; Bradwell's skills are listed only in its repository and worktrees.
+(push (list #p"~/dotfiles/bradwell/lisp-skills/"
+            :when (within-directory "~/source/gist/bradwell-monorepo/"))
+      *skill-roots*)
 
 ;; Register the provider before the kernel accepts requests.  START-POLLER
 ;; runs the polls in its own thread and reuses that thread across reloads.
