@@ -23,7 +23,7 @@ the caller; stop it with mentat-kernel:cancel-job and the returned ID.
 
   (watch-checks \"owner/repo\" :head-sha sha :timeout 1800)
 
-PR descriptions: follow reference-writing.  Bob wants one short paragraph
+PR descriptions: follow (doc 'writing).  Bob wants one short paragraph
 on the intended outcome and the problem it solves, with the issue link and
 any essential scope boundary, and no file lists, test commands or
 checklists.
