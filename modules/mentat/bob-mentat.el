@@ -251,9 +251,7 @@ the login under the Keychain account that the bridge reads."
      "claude-bridge/claude-opus-5-5"))
 
   (mentat-capture-menu-commands
-   '(("s" "Snapshot" bob/gpu-snapshot)
-     ("v" "Video" bob/gpu-record)
-     ("a" "Audio" bob/mentat-capture-audio)))
+   '(("a" "Audio" bob/mentat-capture-audio)))
 
   (mentat-extension-menu-commands
    '(("C" "Codex controls" bob/mentat-codex-menu)))
