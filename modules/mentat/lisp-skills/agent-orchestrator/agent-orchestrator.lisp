@@ -12,6 +12,11 @@ its ID and link, scope, evidence, and constraints in the handoff. Apply the
 same check to added scope and continued sessions. Do not silently create
 issues. Follow the project's PR-link requirements before reporting readiness.
 
+For a new built-in Mentat quick prompt, specify its transcript card and
+label in the handoff and reuse the shared quick-prompt animation. Verify the
+rendered card in live Emacs and replay, not just picker selection and RPC
+submission; an ordinary prompt can send successfully without a card.
+
 When Bob asks a task session to develop options independently, hand off the
 problem, evidence, and constraints without including your own candidates;
 sharing them up front biases the exploration. Ask for several distinct
