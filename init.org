@@ -1319,6 +1319,10 @@ Align tables in markdown and org-mode
     ;; Org 10.0-pre font-lock uses `org-archive-tag' without loading
     ;; org-archive, so fontifying any Org buffer signals void-variable.
     (with-eval-after-load 'org-font-lock (require 'org-archive))
+    ;; Likewise, `org-mode' adds `org-check-running-clock' to the local
+    ;; `kill-buffer-hook' without loading org-clock, so killing an Org
+    ;; buffer (including Consult previews) signals void-function.
+    (with-eval-after-load 'org-mode (require 'org-clock))
     (setq org-link-search-must-match-exact-headline nil)
     (setq org-capture-templates
           `(("t" "entry" entry
