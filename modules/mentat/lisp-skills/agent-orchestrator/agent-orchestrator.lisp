@@ -15,7 +15,8 @@ issues. Follow the project's PR-link requirements before reporting readiness.
 Use a dedicated review session in a separate review worktree for each PR
 review. Obtain authorization before creating or using that session. The
 review session owns diff inspection, review delegation, validation, and
-findings. Do not review from the orchestrator.
+findings. Do not review from the orchestrator. For the dispatch form and
+handoff prompt, read references/pr-review-dispatch.md.
 
 Start report and report mean fetch current status for all relevant sessions.
 Check again means refresh the subject just discussed. Use SESSIONS:LIST-SESSIONS
