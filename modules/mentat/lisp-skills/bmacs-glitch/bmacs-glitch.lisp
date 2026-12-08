@@ -110,6 +110,11 @@ test run. A timeout kills the daemon, even if Emacs cannot service timers.
 Start a new instance to run any remaining tests. A graphical frame does not
 satisfy other skip conditions, such as a missing GPU capability.
 
+When ERT needs a deterministic timer, intercept only its target callback
+in run-at-time and delegate all other callbacks to the original function.
+Graphical code can schedule and cancel real animation timers during the
+same test; a blanket stub can pass in batch and fail in a frame.
+
 The installed Bmacs and local Elpaca builds provide dependencies. The daemon
 uses -Q and a private socket. This is process isolation, not a filesystem or
 network sandbox. Run trusted worktrees and tests only. No live Emacs reload
