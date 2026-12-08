@@ -93,6 +93,12 @@ For a Mentat merge into local main that Bob or your role approves, read
 `git merge-tree --write-tree main BRANCH` before merging: branch tests do
 not detect integration conflicts, and this check leaves refs, index and
 working tree untouched. Send any conflict back to the task worktree.
+Before merging changed Elisp, confirm the task ran the strict changed-file
+check on the integration tip: `make check` can pass with warnings that the
+settle check treats as errors. When reproducing with `scripts/check-changed`,
+pass newline-separated paths in MENTAT_CHANGED_FILES and verify the expected
+files were actually compiled; a space-separated list can exit 0 without
+checking anything.
 Once ready, call (mentat-checks:merge \"branch\") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. Report any Pi reload as pending Bob's separate approval.
