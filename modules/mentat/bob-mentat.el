@@ -307,6 +307,8 @@ the login under the Keychain account that the bridge reads."
     :source "npm:pi-claude-bridge@0.9.3")
   (mentat-define-extension gist-orchestrator
     :prompt-file (expand-file-name "~/dotfiles/bradwell/gist-orchestrator-role.md"))
+  (mentat-define-extension gist-pr-reviewer
+    :prompt-file (expand-file-name "~/dotfiles/bradwell/gist-pr-reviewer-role.md"))
   (mentat-define-extension on-call
     :prompt-file (expand-file-name "~/dotfiles/bradwell/on-call-role.md"))
   (mentat-define-extension feature-orchestrator
