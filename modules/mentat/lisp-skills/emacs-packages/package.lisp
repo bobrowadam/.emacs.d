@@ -19,4 +19,12 @@
    block in ~/.emacs.d/init.org. Change the literate source, not its tangled
    output. Apply the equivalent value in live Emacs when safe, then exercise
    the exact failing package operation and verify its result. Clear only
-   the relevant cache if it would otherwise hide the effect of the fix."))
+   the relevant cache if it would otherwise hide the effect of the fix.
+4. To apply a config edit to live Emacs, don't rely on
+   `(bob/compile-and-load-init-file)' alone: modules such as bob-mentat.el
+   load through `use-package' as features, so an already-loaded feature is
+   not reread. Evaluate the changed top-level forms with EMACS-EVAL, then
+   verify the effect, such as SESSIONS:CHECK-ROLE for a new Mentat role.
+   If the reload fails with void `org-check-running-clock', `(require
+   'org-clock)' first and retry: the reload kills the init.org buffer,
+   whose buffer-local `kill-buffer-hook' calls that function."))

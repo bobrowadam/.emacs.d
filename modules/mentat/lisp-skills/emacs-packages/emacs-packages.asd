@@ -1,3 +1,3 @@
 (asdf:defsystem "emacs-packages"
-  :description "Use when diagnosing Emacs package loading or setup."
+  :description "Use when Emacs config or packages misload. Apply edits live."
   :components ((:file "package")))
