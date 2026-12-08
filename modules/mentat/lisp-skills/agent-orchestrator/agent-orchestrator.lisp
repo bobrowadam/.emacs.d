@@ -34,6 +34,14 @@ inferring it from one Pi profile's storage directory: Mentat sessions can
 be recorded under different Pi agent directories. For earlier decisions,
 use (doc 'ledger) and pass that path to LEDGER:RETRIEVE with a focused query.
 
+When Bob asks you to poll your children for status, take the recipients from
+(sessions:list-children (mentat-kernel:session-id)). It covers closed
+registered children too. SEND each one a short request and don't resume
+them first, because SEND resumes a closed recipient itself and queues for
+a busy one. Children that were killed or cleaned up are unregistered and
+can't receive messages. Name the ones that still have unfinished work as
+gone, and offer to start a new session, instead of probing old IDs.
+
 Compare current tracker items with the session registry by issue ID. Respect
 Bob's project, assignee, and cycle boundaries. A missing live buffer does not
 mean an issue has no session. Flag issues without a suitable session, conflicting
