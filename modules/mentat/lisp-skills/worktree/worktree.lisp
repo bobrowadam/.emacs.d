@@ -45,6 +45,9 @@ Use FINISH for one approved session ID or .worktrees directory.  When
 sessions block it, FINISH returns a detached job ID that waits up to
 :TIMEOUT seconds; inspect it with (JOB-RESULT id) or stop it with
 (CANCEL-JOB id) from any kernel session, including one inside the worktree.
+A kernel restart drops these jobs, so check that an approved cleanup's
+.worktrees directory is gone before reporting it done; if not, call FINISH
+again, with the directory when its session is no longer registered.
 Use CLEAN only for :FORCE or a linked worktree outside .worktrees.  Use
 CLEAN-CHILDREN only when Bob asks to clean up an orchestrator's
 sub-sessions."))
