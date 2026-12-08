@@ -122,8 +122,9 @@ is needed.
 
 Validate a new Mentat command, menu or view
 
-Use MENTAT-INSTANCE with TITLE, then capture the frame by that title. This
-validates worktree UI without loading it into Bob's Emacs.
+Edit worktree Elisp with :LOAD NIL and start a fresh MENTAT-INSTANCE
+with TITLE. Send all probes to its returned evaluator, not EMACS-EVAL.
+Capture the frame by that title when appearance matters beyond state.
 
 - Point Mentat's on-disk state, such as mentat-learning-pending-directory,
   at a make-temp-file directory, and write fixture records there. The
@@ -141,6 +142,10 @@ validates worktree UI without loading it into Bob's Emacs.
   awaiting the reply. A fixture Pi peer can answer before the command
   returns, and an idle-only prompt only renders on Pi's echo, so checking
   state right after the command races the turn.
+- For a changed binding, resolve it with (key-binding (kbd KEY)) in the
+  intended buffer and invoke it interactively. Do not set the key by
+  hand: reloading a defvar-keymap can leave the old map in use, and an
+  override can hide that the package never installed the new binding.
 - Open a transient by calling its key's binding interactively, capture
   the frame, then press a suffix with execute-kbd-macro.
   transient-get-suffix returns a layout list, not an object, so read
