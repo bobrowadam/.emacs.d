@@ -56,7 +56,11 @@ Use the project's workflow when authorized to start a new task. Use a separate
 worktree and follow the workflow's handoff.
 
 For a Mentat merge into local main that Bob or your role approves, read
-(doc 'mentat-checks) and call (mentat-checks:merge \"branch\") from main.
+(doc 'mentat-checks). If main advanced while the task was in flight, check
+`git merge-tree --write-tree main BRANCH` before merging: branch tests do
+not detect integration conflicts, and this check leaves refs, index and
+working tree untouched. Send any conflict back to the task worktree.
+Once ready, call (mentat-checks:merge \"branch\") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. Report any Pi reload as pending Bob's separate approval.
 
