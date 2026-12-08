@@ -61,6 +61,11 @@ startup. Recommend reopening a suitable session if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
 worktree and follow the workflow's handoff.
 
+When a task branch contains both ready changes and unfinished follow-up,
+ask the task session for a separate integration branch from current main
+with only the ready commits. Verify and validate that exact branch; this
+lets ready work land without altering the checkout still in use.
+
 For a Mentat merge into local main that Bob or your role approves, read
 (doc 'mentat-checks). If main advanced while the task was in flight, check
 `git merge-tree --write-tree main BRANCH` before merging: branch tests do
