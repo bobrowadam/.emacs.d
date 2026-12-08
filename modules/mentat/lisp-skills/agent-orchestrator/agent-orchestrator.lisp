@@ -47,6 +47,12 @@ does not establish current readiness. Distinguish session reports from facts
 you verified. Correct earlier reports when evidence changes. Classify failed
 lookups before retrying. Do not silently replace registered helpers.
 
+When Bob forwards an approved PR to merge, hand it to the session that
+owns the PR if it is still registered; it may already have queued the PR
+and started a watch, so a second watch duplicates reports. If the owner
+is no longer registered, call MERGE-DEPLOY:INSPECT-PULL before SUBMIT:
+the PR may already be queued or merged, and then only WATCH remains.
+
 Lead with the current outcome or decision. For each relevant task, give its
 purpose, session and task state, latest meaningful result, and next blocker or
 decision. Include direct session and task links. State unknowns beside affected
