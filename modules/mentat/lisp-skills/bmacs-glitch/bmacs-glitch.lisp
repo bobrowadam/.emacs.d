@@ -125,6 +125,15 @@ records are written by Mentat's recorder; relative timings describe the
 feed, not the original source. Capture the frame before calling STOP.
 The capture survives STOP. Open it with mentat-diagnostic-replay-capture.
 
+Compare visual prototypes
+
+Use the same rendered RPC fixture, theme, font, and frame size for every
+variant. Take a baseline, then substitute the drawing code with the
+isolated evaluator only; no live reload or product edit is needed. If a
+variant changes native decorations, clear the old handles and redisplay
+before capturing. For animation, capture several phases with the same
+crop so a single screenshot does not hide the effect.
+
 Replay saved session history
 
   (bmacs-glitch:replay-history evaluate session-file :start 21097 :end 21101)
