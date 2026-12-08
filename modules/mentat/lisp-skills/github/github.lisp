@@ -20,6 +20,8 @@ token values.
 Pre-merge Actions: start a read-only background job for the pushed commit,
 not the branch or the latest run, with WATCH-CHECKS.  It reports back to
 the caller; stop it with mentat-kernel:cancel-job and the returned ID.
+A kernel restart discards jobs, so if JOB-RESULT reports no such job, read
+the final state with gh pr checks PR instead of restarting the watch.
 
   (watch-checks \"owner/repo\" :head-sha sha :timeout 1800)
 
