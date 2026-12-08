@@ -25,6 +25,13 @@ to Emacs's projects and starts *SETUP-FUNCTIONS* in the background; report
 their log files, not that setup finished.  A failure after the worktree
 exists says so: inspect it, never recreate it.
 
+A Mentat worktree created from another project's session merges only from
+a session in the Mentat checkout, because MENTAT-CHECKS:MERGE uses the
+calling session's directory.  Once Bob approves the merge, start a
+sub-session there with (sessions:create MENTAT-DIR :parent
+(mentat-kernel:session-id) :reply t :handoff ...) whose only task is the
+merge, and report its reply.
+
 CREATE-REVIEW checks out a PR head detached at .worktrees/pr-review-N and
 returns the directory and full SHA.  It runs no setup unless :SETUP is
 given, since reviews rarely need installs.
