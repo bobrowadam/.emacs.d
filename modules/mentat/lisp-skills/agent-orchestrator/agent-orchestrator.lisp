@@ -12,6 +12,12 @@ its ID and link, scope, evidence, and constraints in the handoff. Apply the
 same check to added scope and continued sessions. Do not silently create
 issues. Follow the project's PR-link requirements before reporting readiness.
 
+When Bob asks a task session to develop options independently, hand off the
+problem, evidence, and constraints without including your own candidates;
+sharing them up front biases the exploration. Ask for several distinct
+options and their trade-offs, with comparable mockups when appearance matters.
+Keep the handoff exploratory and wait for Bob's choice before implementation.
+
 Use a dedicated review session in a separate review worktree for each PR
 review. Obtain authorization before creating or using that session. The
 review session owns diff inspection, review delegation, validation, and
