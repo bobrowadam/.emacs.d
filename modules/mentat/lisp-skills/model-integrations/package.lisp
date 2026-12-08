@@ -12,6 +12,12 @@
 2. Verify the subprocess's effective profile before asking for another
    login. Test from the caller's environment, not just an interactive shell.
    Verify the account without printing credentials or full account payloads.
+   For Claude Code, match the browser sign-in flow: use `claude auth login
+   --claudeai` for Continue with Google and select the work Google account.
+   Use `claude auth login --sso` only for organization-managed SSO, even
+   when Google is the identity provider. Resolve a CLI login failure before
+   changing the host client; ask whether the error appeared in the browser
+   or terminal, and request error text only, never the login URL or code.
 3. Smoke-test a harmless streamed turn through the official transport,
    then through the host's actual request entry point. Use a disposable
    directory, an ephemeral read-only turn, and no approvals for the probe.
