@@ -13,9 +13,12 @@ same check to added scope and continued sessions. Do not silently create
 issues. Follow the project's PR-link requirements before reporting readiness.
 
 For a new built-in Mentat quick prompt, specify its transcript card and
-label in the handoff and reuse the shared quick-prompt animation. Verify the
-rendered card in live Emacs and replay, not just picker selection and RPC
-submission; an ordinary prompt can send successfully without a card.
+label in the handoff and reuse the shared quick-prompt animation. For prompt
+presentation changes, require evidence from real sends in isolated Emacs
+and replay those same records. Cover distinct send paths and the smallest
+valid input (for a collection, a final request with no prior items), because
+a hand-built fixture can supply a header or metadata the real send omits.
+Check the rendered card and any disclosure, not just RPC success.
 
 When Bob asks a task session to develop options independently, hand off the
 problem, evidence, and constraints without including your own candidates;
