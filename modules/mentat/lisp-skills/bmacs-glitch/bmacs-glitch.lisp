@@ -46,6 +46,13 @@ Bmacs and log decoration rects on each redisplay around the offset.
 
 Locate the glitch
 
+- Raw structured Markdown instead of a compact prompt: compare the live
+  buffer text with the exact saved user message before debugging layout.
+  Check the display classifier against that payload, including its leading
+  whitespace and optional headings. Replay the actual entry as described
+  below, then reproduce the composer send if the payload's origin is unclear;
+  starting from a hand-built canonical payload can hide the failing variant.
+  For a display-only fix, verify that the text sent to Pi is unchanged.
 - In screen and Metal: Look at faces, display properties, window layout,
   and the Metal renderer.
 - Screen only, matching a :tracked rect: Compare :properties with the image
