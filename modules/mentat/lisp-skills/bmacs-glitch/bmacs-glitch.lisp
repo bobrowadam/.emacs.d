@@ -115,6 +115,25 @@ uses -Q and a private socket. This is process isolation, not a filesystem or
 network sandbox. Run trusted worktrees and tests only. No live Emacs reload
 is needed.
 
+Validate a new Mentat command, menu or view
+
+Use MENTAT-INSTANCE with TITLE, then capture the frame by that title. This
+validates worktree UI without loading it into Bob's Emacs.
+
+- Point Mentat's on-disk state, such as mentat-learning-pending-directory,
+  at a make-temp-file directory, and write fixture records there. The
+  daemon is not a filesystem sandbox.
+- Send the fixture setup and each view probe as separate EVALUATE calls.
+  Each probe returns state such as buffer-name, major-mode and faces at
+  point. A malformed probe can return nil silently, so separate calls show
+  which step failed.
+- Build probe strings with FORMAT ~S. Splicing text into Elisp with string
+  substitution easily mangles quoting.
+- Open a transient by calling its key's binding interactively, capture
+  the frame, then press a suffix with execute-kbd-macro.
+  transient-get-suffix returns a layout list, not an object, so read
+  its command with (plist-get (cdr SUFFIX) :command), not oref.
+
 Capture and replay a synthetic RPC fixture
 
   (multiple-value-bind (evaluate stop)
