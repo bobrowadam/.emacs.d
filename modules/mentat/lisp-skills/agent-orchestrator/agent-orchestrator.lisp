@@ -89,6 +89,11 @@ Once ready, call (mentat-checks:merge \"branch\") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. Report any Pi reload as pending Bob's separate approval.
 
+After a failed live activation, inspect what actually took effect before
+retrying: a failure can leave the runtime partially updated. Have the task
+session validate recovery from that state, not only from a clean start.
+Report what is merged separately from what is live.
+
 Before cleanup, inspect merge state, local changes, private notes, and session
 activity. Preserve uncommitted work and transcripts. When Bob asks to clean
 finished sub-sessions, read (doc 'worktree) and call WORKTREE:CLEAN-CHILDREN
