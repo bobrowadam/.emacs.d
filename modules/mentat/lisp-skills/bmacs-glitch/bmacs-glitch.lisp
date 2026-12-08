@@ -167,7 +167,17 @@ Replay saved session history
 Renders lines of a Pi session JSONL file as a get_entries response, the
 path Mentat takes when reopening a session. Use it for glitches in durable
 history; use CAPTURE-RPC-FIXTURE for live streaming. A slice renders on
-its own: its first entry becomes the root. Capture the frame before STOP.
+its own: its first entry becomes the root. If Bob points to an existing
+transcript entry, use SESSIONS:SEARCH-TRANSCRIPT (DOC 'SESSIONS) with the
+session ID and a distinctive phrase to get session_file and the match's
+line. Replay just that line when it stands alone: using the actual
+record catches old payload shapes a synthetic fixture may miss, without
+opening the rest of the conversation in the isolated editor.
+For a compact row with details on demand, probe both states: assert the
+status is present and raw diagnostics are absent, then activate the
+rendered button and compare the revealed text, including any log path,
+with the original record. Capture the frame before STOP when appearance
+matters beyond state.
 
 Known issues
 
