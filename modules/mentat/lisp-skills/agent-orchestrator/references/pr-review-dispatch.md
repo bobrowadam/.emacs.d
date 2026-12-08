@@ -11,22 +11,26 @@ rebuilding the handoff from the ledger each time.
 
    ```lisp
    (let* ((wt (worktree:create-review REPO N))
-          (dir (if (hash-table-p wt)
-                   (or (gethash "path" wt) (gethash "directory" wt))
-                   wt)))
-     (gethash "session_id"
-      (sessions:create-child
-       (mentat-kernel:session-id) dir
+          (dir (mentat-http:jget wt "directory"))
+          (sha (mentat-http:jget wt "sha")))
+     (mentat-http:jget
+      (sessions:create dir
+       :parent (mentat-kernel:session-id)
        :name "Review PR #N"
-       :profile "Work"
        :model "claude-bridge/claude-opus-5-5"
        :subjects '("github-pr:OWNER/REPO#N")
        :reply t
-       :prompt PROMPT)))
+       :handoff PROMPT)
+      "session_id"))
    ```
 
-   This form returns the session ID directly, so you don't need to look it
-   up in `sessions:list-children`.
+   There is no `sessions:create-child`; a sub-session is `sessions:create`
+   with `:parent`, inheriting the parent's profile. Pass the prompt as
+   `:handoff`, not `:prompt`: only a handoff carries the reply route the
+   review needs to message the orchestrator. Build PROMPT from `sha`.
+   The form returns the session ID directly, so you don't need to look it
+   up in `sessions:list-children`. For several PRs, loop this form, one
+   worktree and session per PR, then mark their inbox review requests read.
 3. Write `PROMPT` in this order:
    - The PR number, author, a one-line description of the change, and its
      size. Then say that the checkout is detached and pinned to the full
