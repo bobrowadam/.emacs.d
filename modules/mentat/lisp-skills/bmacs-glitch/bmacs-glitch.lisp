@@ -127,8 +127,15 @@ validates worktree UI without loading it into Bob's Emacs.
   Each probe returns state such as buffer-name, major-mode and faces at
   point. A malformed probe can return nil silently, so separate calls show
   which step failed.
-- Build probe strings with FORMAT ~S. Splicing text into Elisp with string
-  substitution easily mangles quoting.
+- Write each probe as an Elisp string template and insert values with
+  FORMAT ~S. Splicing text by string substitution mangles quoting, and
+  printing a quoted Lisp form with ~S upcases its symbols, so Emacs sees
+  WITH-CURRENT-BUFFER.
+- Record transient state, such as a spinner that starts and stops within
+  one turn, with advice set before the command, then assert after
+  awaiting the reply. A fixture Pi peer can answer before the command
+  returns, and an idle-only prompt only renders on Pi's echo, so checking
+  state right after the command races the turn.
 - Open a transient by calling its key's binding interactively, capture
   the frame, then press a suffix with execute-kbd-macro.
   transient-get-suffix returns a layout list, not an object, so read
