@@ -42,6 +42,10 @@ Cleanup rules, for every cleanup function:
   confirmation_required, ask him, then call again.
 - Never force.  Only CLEAN takes :FORCE T, which discards uncommitted and
   untracked changes; use it only when Bob explicitly authorizes it.
+  Before asking, classify the dirt with git status --porcelain and
+  git log origin/main..HEAD: a worktree with no commits ahead and only
+  deleted tracked files is an interrupted removal, not unfinished work,
+  so say that when asking for :FORCE T.
 - Never interrupt sessions or change Bob's windows.  Cleanup refuses the
   main checkout, unsaved buffers, busy or displayed sessions, and branches
   whose commits nothing else preserves.  Ask Bob to leave a buffer if needed.
