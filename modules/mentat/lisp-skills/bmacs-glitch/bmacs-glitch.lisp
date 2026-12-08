@@ -134,6 +134,15 @@ validates worktree UI without loading it into Bob's Emacs.
   transient-get-suffix returns a layout list, not an object, so read
   its command with (plist-get (cdr SUFFIX) :command), not oref.
 
+For a view that correlates a Pi result with a pending command, use an
+ERT fixture that invokes the command with an intercepted send. Build the
+reply from the emitted request ID and feed its JSONL through the normal
+RPC event handler with the originating session. Check that a reply from
+another session leaves the request pending before sending the matching
+reply. Inspect the resulting view and activate its action with the next
+outbound call stubbed. Run that test in isolated Bmacs; replaying a result
+alone cannot establish the pending request or verify its routing.
+
 Capture and replay a synthetic RPC fixture
 
   (multiple-value-bind (evaluate stop)
