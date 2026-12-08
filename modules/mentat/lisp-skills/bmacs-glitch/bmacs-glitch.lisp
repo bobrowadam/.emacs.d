@@ -69,6 +69,13 @@ window geometry, and buffer properties are fine. Ask before capturing or
 visually inspecting Bob's active Emacs. Never switch or scroll his buffers,
 select windows, or bring Emacs forward.
 
+For a missing Mentat footer indicator, check the affected conversation's
+buffer-local status and element visibility before debugging its producer
+or the renderer. For voice, inspect (mentat-extension-status \"mentat-voice\")
+and mentat--buffer-mode-line-elements without selecting the buffer. A valid
+status can be hidden by its group toggle; keep that toggle setting in the
+isolated reproduction.
+
 Reproduce in a separate Bmacs
 
   (multiple-value-bind (evaluate stop) (bmacs-glitch:isolated-bmacs)
