@@ -28,6 +28,13 @@ on the intended outcome and the problem it solves, with the issue link and
 any essential scope boundary, and no file lists, test commands or
 checklists.
 
+Reviewers: when Bob asks to add a reviewer without naming one, pick the
+recent author of the changed lines with git log -L on the edited range,
+falling back to the file's recent authors.  Git author names can differ
+from GitHub logins, so confirm the login from a recent PR with gh pr list
+--search \"author:LOGIN\" before passing --reviewer, and never request
+Bob himself.  Name the reviewer and why in the reply.
+
 Review findings: present completed findings locally in Bob's Emacs with
 PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
 :SPEAK T only when Bob asks for narration.  Presenting never submits
