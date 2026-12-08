@@ -21,8 +21,11 @@ Start report and report mean fetch current status for all relevant sessions.
 Check again means refresh the subject just discussed. Use SESSIONS:LIST-SESSIONS
 and bounded transcript reads. Include idle and closed sessions with unfinished
 work. Omit unrelated history and the orchestrator. Do not display buffers or
-move Bob's point. For earlier decisions, use (doc 'ledger) and pass the
-session's transcript path to LEDGER:RETRIEVE with a focused query.
+move Bob's point. When you need a known session's transcript path, take
+SESSION_FILE from (sessions:read-transcript id :max-records 1), rather than
+inferring it from one Pi profile's storage directory: Mentat sessions can
+be recorded under different Pi agent directories. For earlier decisions,
+use (doc 'ledger) and pass that path to LEDGER:RETRIEVE with a focused query.
 
 Compare current tracker items with the session registry by issue ID. Respect
 Bob's project, assignee, and cycle boundaries. A missing live buffer does not
