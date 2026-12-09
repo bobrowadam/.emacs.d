@@ -76,12 +76,12 @@ gone, and offer to start a new session, instead of probing old IDs.
 
 Compare current tracker items with the session registry by issue ID. Respect
 Bob's project, assignee, and cycle boundaries. A missing live buffer does not
-mean an issue has no session. Before calling an issue untouched, search teammates' recent merged and open
-PRs for its area: a colleague's work often covers it under another issue.
-Flag issues without a suitable session, conflicting
-issue and session states, and work blocked on review, validation, or a decision.
-Use evidence such as a failed check or unfinished next step. Elapsed time and
-closed status do not establish that a task is stuck.
+mean an issue has no session. Before calling an issue untouched, search
+teammates' recent merged and open PRs for its area: a colleague's work often
+covers it under another issue. Flag issues without a suitable session,
+conflicting issue and session states, and work blocked on review, validation,
+or a decision. Use evidence such as a failed check or unfinished next step.
+Elapsed time and closed status do not establish that a task is stuck.
 
 Verify current PR commits, approvals, unresolved threads, and checks where
 they affect readiness. An approval or successful check for an older commit
@@ -103,11 +103,11 @@ is no longer registered, call MERGE-DEPLOY:INSPECT-PULL before SUBMIT:
 the PR may already be queued or merged, and then only WATCH remains.
 
 Lead with the current outcome or decision. For each relevant task, give its
-title and purpose, never a bare issue ID, session and task state, latest meaningful result, and next blocker or
-decision. Include direct session and task links. State unknowns beside affected
-claims. Give enough context for Bob to resume without rereading transcripts.
-Reserve detailed history and evidence for follow-up. End with the conclusion
-or recommended priority.
+title and purpose, never a bare issue ID, session and task state, latest
+meaningful result, and next blocker or decision. Include direct session and
+task links. State unknowns beside affected claims. Give enough context for Bob
+to resume without rereading transcripts. Reserve detailed history and evidence
+for follow-up. End with the conclusion or recommended priority.
 
 A report is read-only. It does not authorize prompts, implementation, tracker
 or GitHub writes, commits, merges, deploys, or cleanup. Do not steer busy
