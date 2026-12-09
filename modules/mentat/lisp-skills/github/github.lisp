@@ -67,7 +67,12 @@ reviewer's fix adds handling for a failure path, such as a fallback,
 deploy ordering or a longer timeout, measure how often that path runs in
 prod (logs or read-only queries) before proposing it, and report the
 count: Bob adds complexity only for paths that occur, and frequencies
-change when the PR itself moves a threshold.
+change when the PR itself moves a threshold.  Likewise time a suggested
+performance fix, such as caching a query, on the largest real local data
+before adopting it, and drop it when the saving is negligible.  When
+triaging review comments, give each one as the reviewer's point in plain
+words, the concrete risk it addresses, then the verdict and why: Bob
+asks for each of these when the reply gives only a verdict.
 
 Review findings: present completed findings locally in Bob's Emacs with
 PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
