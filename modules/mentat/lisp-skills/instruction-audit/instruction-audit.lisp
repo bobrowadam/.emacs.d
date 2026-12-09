@@ -1,5 +1,6 @@
 (defpackage "INSTRUCTION-AUDIT"
   (:use "CL")
+  (:export "CHECK")
   (:documentation "Audit the instructions agents load for stale or conflicting rules.
 
 Use this when Bob asks to check skills, role and guide files, AGENTS.md
@@ -18,11 +19,14 @@ corrections appended next to the text they were meant to replace.
 
 2. Check references mechanically, then confirm each hit by reading its
    context before reporting it:
-   - PKG:SYMBOL: FIND-SYMBOL and FBOUNDP, and for keyword arguments compare
-     SB-INTROSPECT:FUNCTION-LAMBDA-LIST.  A keyword that is a positional
-     value, such as (worktree:finish dir :remote :delete), is not a
-     keyword argument; most keyword hits are these false positives.
-   - Emacs functions: (emacs-eval \"(fboundp 'NAME)\").  Never call them.
+   - Run (instruction-audit:check).  It lists PKG:SYMBOL names that are
+     not exported, (doc 'NAME) calls naming no skill, backquoted Emacs
+     names that Emacs does not define, and the lint findings, such as
+     overlong-line, of the skills in Bob's roots.
+   - Keyword arguments: compare SB-INTROSPECT:FUNCTION-LAMBDA-LIST.  A
+     keyword that is a positional value, such as (worktree:finish dir
+     :remote :delete), is not a keyword argument; most keyword hits are
+     these false positives.
    - Paths: check each against the repositories the file applies to.  A
      monorepo-relative path may sit under a service directory, so search
      with git ls-files \"*NAME*\", not a recursive DIRECTORY of the
@@ -45,3 +49,45 @@ corrections appended next to the text they were meant to replace.
    each fix as replacement text in a fenced block.  Ask Bob before applying
    any change; change skills in his roots as lessons and other instruction
    files as ordinary edits, as (doc 'skill-authoring) describes."))
+
+(in-package "INSTRUCTION-AUDIT")
+
+(defun emacs-names (files)
+  "Return the backquoted Mentat and Bob Emacs names in FILES, each with the
+first FILE:LINE naming it."
+  (let ((names (make-hash-table :test #'equal)))
+    (dolist (file files)
+      (loop for line in (uiop:read-file-lines file)
+            for number from 1
+            do (cl-ppcre:do-register-groups (name) ("`\\(?((?:mentat|bob)[-/][\\w/-]*\\w)(?=[`'\\s)])" line)
+                 (unless (gethash name names)
+                   (setf (gethash name names) (format nil "~A:~D" (uiop:native-namestring file) number))))))
+    names))
+
+(defun undefined-in-emacs (names)
+  "Return those of NAMES that Emacs defines as no function, variable or face."
+  (when names
+    (let ((*read-eval* nil))
+      (read-from-string
+       (mentat-kernel:emacs-eval
+        (format nil "(mapcar #'symbol-name (seq-remove (lambda (s) (or (fboundp s) (boundp s) (facep s))) '(~{~A~^ ~})))"
+                names))))))
+
+(defun check ()
+  "Print step 2's mechanical hits across SKILL-AUTHORING:INSTRUCTION-FILES as
+FILE:LINE: MESSAGE, then the lint findings of each skill in Bob's roots."
+  (let* ((files (skill-authoring:instruction-files))
+         (names (emacs-names files)))
+    (loop for (file line message) in (skill-authoring:stale-references-in files)
+          do (format t "~A:~D: ~A~%" file line message))
+    (dolist (name (undefined-in-emacs (sort (loop for name being the hash-keys of names collect name)
+                                            #'string<)))
+      (format t "~A: Emacs defines no ~A.~%" (gethash name names) name))
+    (loop for name being the hash-keys of mentat-kernel::*skill-files* using (hash-value asd)
+          when (some (lambda (root) (uiop:subpathp (truename asd) root)) (skill-authoring:writable-roots))
+            do (dolist (line (uiop:split-string (with-output-to-string (*standard-output*)
+                                                  (skill-authoring:lint name))
+                                                :separator '(#\Newline)))
+                 (when (and (search " [" line) (not (search "[unknown-" line)))
+                   (format t "~A~%" line)))))
+  (values))
