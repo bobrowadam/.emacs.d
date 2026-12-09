@@ -35,6 +35,10 @@ mixed turn in isolated Emacs. Judge the default by what Bob can act on
 while the agent is running, what stays inspectable without adding clutter,
 and how easily he can switch views repeatedly without reopening a menu.
 Keep the handoff exploratory and wait for Bob's choice before implementation.
+If a view would render full tool results, measure the switch through redisplay
+on typical and large retained results, against the bounded baseline. If slow,
+profile buffer construction separately from redisplay before proposing GPU work.
+Keep a ready view shortcut separable from a slower preview change.
 
 When the role assigns PR reviews to another session, leave reviews and
 review requests to it: do not start, track or report them. Otherwise,
