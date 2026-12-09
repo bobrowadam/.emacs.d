@@ -137,7 +137,9 @@ Capture the frame by that title when appearance matters beyond state.
   at a make-temp-file directory, and write fixture records there. The
   daemon is not a filesystem sandbox.
 - Send the fixture setup and each view probe as separate EVALUATE calls.
-  Each probe returns state such as buffer-name, major-mode and faces at
+  Wrap multiple forms within one call in (progn ...): emacsclient reads
+  only the first top-level form, so later setup definitions can be skipped
+  silently. Each probe returns state such as buffer-name, major-mode and faces at
   point. A malformed probe can return nil silently, so separate calls show
   which step failed.
 - Write each probe as an Elisp string template and insert values with
