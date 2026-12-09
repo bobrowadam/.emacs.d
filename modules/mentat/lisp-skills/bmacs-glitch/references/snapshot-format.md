@@ -16,6 +16,23 @@ Each window's `:text-decorations` places decorations that repeat text, such as M
 
 If `:sent-rect` disagrees with a matching `:row-y` and `:region-rect`, it is stale. If `:region-rect` disagrees with `:row-y`, it is mismeasured; `:context` gives the layout properties to replay.
 
+## Check whether a decoration follows its text
+
+In isolated Bmacs, redisplay and sample the affected mark itself and its
+text anchor. Get the anchor's frame-relative Y by adding the top edge from
+`window-inside-pixel-edges` to the Y from `pos-visible-in-window-p` with
+PARTIALLY non-nil. Read the mark's actual Y from the rect in the first
+value of the list returned by `gpu--decoration-state`, not the last rect
+Lisp sent.
+
+To isolate native anchoring, disable the decoration owner's redisplay and
+scroll sync callbacks in the fixture buffer, then insert visible lines
+above the anchor and redisplay. Find the same anchor at its new buffer
+position and sample both again. Require the text to stay visible and its
+Y to change, then compare the mark's offset from its anchor before and
+after. A scroll that redisplay undoes can otherwise make a fixed-position
+mark look correct.
+
 ## Outlines and rails
 
 For decorations with no text to match, use `:drawn-rows` (row tops Emacs last drew) and `:rows` (visible rows as `(START MEASURED-Y)`, measured by `gpu-decoration-region`). A `MEASURED-Y` not in `:drawn-rows` is mismeasured; a `:rect` that disagrees with correct `MEASURED-Y` values is stale. `:drawn-rows` is nil when Emacs was busy; then compare with the screen image.
