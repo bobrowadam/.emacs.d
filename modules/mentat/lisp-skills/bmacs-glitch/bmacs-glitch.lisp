@@ -105,6 +105,13 @@ For before-and-after numbers, add a detached worktree at the base revision
 and run it and the patched tree back to back, each in a fresh MENTAT-INSTANCE
 with the same seed and workload. Timings drift between separate runs.
 
+If Bob still reports pauses after a fix lands, first confirm his Emacs runs
+it: native-compiled functions are subrs, so compare the modification time
+of (native-comp-unit-file (subr-native-comp-unit (symbol-function F)))
+with the merge, and check that saved profiler reports postdate it. Ask
+before reading a running profiler: PROFILER-CPU-LOG starts a fresh log, so
+Bob's next profiler-report would lose the earlier samples.
+
 Reproduce in a separate Bmacs
 
   (multiple-value-bind (evaluate stop) (bmacs-glitch:isolated-bmacs)
