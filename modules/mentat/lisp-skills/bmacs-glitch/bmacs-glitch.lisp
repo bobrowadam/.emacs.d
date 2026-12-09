@@ -72,7 +72,11 @@ Check live state
 
 First check whether the owner buffer is displayed. Mentat removes a buffer's
 decorations when no window shows it. Read-only probes of gpu--decorations,
-window geometry, and buffer properties are fine. Ask before capturing or
+window geometry, and buffer properties are fine. Read GPU settings with
+(gpu-animation-status) or variables such as gpu-animations-enabled, never
+by calling a setter such as gpu-animations or gpu-scroll-effect with no
+argument: its optional argument defaults to nil and turns the feature off
+in Bob's Emacs. Ask before capturing or
 visually inspecting Bob's active Emacs. Never switch or scroll his buffers,
 select windows, or bring Emacs forward.
 
