@@ -80,7 +80,8 @@ no-accept-focus, no-focus-on-map, and z-group below."
   "Load Mentat from WORKTREE in isolated Bmacs and open a non-focusing NS frame.
 Return EVAL and STOP as in ISOLATED-BMACS. EVAL also accepts :TIMEOUT in
 seconds (default 30). A deadline kills the daemon and signals SB-EXT:TIMEOUT.
-TITLE names the frame. Requires the local Elpaca builds."
+TITLE names the frame. Mentat notification sounds are off in this instance.
+Requires the local Elpaca builds."
   (check-type title string)
   (let* ((root (uiop:ensure-directory-pathname
                 (uiop:ensure-absolute-pathname worktree (mentat-kernel:session-directory))))
@@ -112,6 +113,9 @@ TITLE names the frame. Requires the local Elpaca builds."
   (defvar bmacs-glitch--worktree ~S)
   (setq load-path (append '(~{~S~^ ~}) load-path))
   (require 'mentat ~S)
+  (setq mentat-waiting-sound nil
+        mentat-error-sound nil
+        mentat-inbox-urgent-sound nil)
   (defvar bmacs-glitch--frame (make-frame '((window-system . ns) (name . ~S))))
   (display-graphic-p bmacs-glitch--frame))"
                                            (uiop:native-namestring root)

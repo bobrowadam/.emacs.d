@@ -63,6 +63,10 @@
         (frame-parameter nil 'no-accept-focus)
         (frame-parameter nil 'no-focus-on-map)
         (frame-parameter nil 'z-group)))")))
+           (assert (string= "(nil nil nil)"
+                            (funcall evaluate "(list mentat-waiting-sound
+      mentat-error-sound mentat-inbox-urgent-sound)"))
+                   () "An isolated Mentat instance can play notification sounds.")
            (test-rpc-fixture evaluate)
            (test-replay-history evaluate)
            (uiop:with-temporary-file (:stream stream :pathname file :type "el")
