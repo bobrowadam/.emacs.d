@@ -114,7 +114,10 @@ files were actually compiled; a space-separated list can exit 0 without
 checking anything.
 Once ready, call (mentat-checks:merge \"branch\") from main.
 Use its validation, activation, and cleanup report instead of doing those
-steps by hand. Report any Pi reload as pending Bob's separate approval.
+steps by hand. MERGE removes the branch's worktree and closes its sessions,
+so for a standing session that should keep its worktree, such as a
+designated UI-glitch owner, point a new local branch at the verified tip
+and merge that instead. Report any Pi reload as pending Bob's separate approval.
 
 After a failed live activation, inspect what actually took effect before
 retrying: a failure can leave the runtime partially updated. Have the task
