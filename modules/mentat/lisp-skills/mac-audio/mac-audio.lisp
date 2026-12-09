@@ -34,15 +34,24 @@ Missing or misrouted sound
 
 Unexpected Mentat chimes
 
-1. If Bob just heard it, record local time and read Emacs's
-   `mentat--buffer-attention-times' with `emacs-eval' first. Return only
+1. If Bob hears it now or repeatedly, list players system-wide before
+   reading Emacs state, since isolated Bmacs test instances play the same
+   chime from their own processes, which Bob's Emacs records nothing about:
+
+     ps -ww -axo pid,ppid,lstart,command | grep -E 'afplay|Emacs'
+
+   Follow each player's PPID to its Emacs. One that is not Bob's
+   interactive Emacs, often with a .worktrees/ path or a temporary init
+   directory, is a test instance; find the session running it.
+2. For a chime from Bob's Emacs, record local time and read
+   `mentat--buffer-attention-times' with `emacs-eval'. Return only
    recent session IDs and timestamps. This records successful hidden runs;
    showing the conversation or starting another run can clear the marker.
-2. Compare live `mentat-waiting-sound' and `mentat-inbox-urgent-sound'.
+3. Compare live `mentat-waiting-sound' and `mentat-inbox-urgent-sound'.
    They can be identical. Use (doc 'inbox) and (inbox:items) to check for
    urgent items by `received' time, not the event's source time. Compare
    all times in the same zone.
-3. Use (doc 'sessions) to resolve the candidate IDs and get their transcript
+4. Use (doc 'sessions) to resolve the candidate IDs and get their transcript
    paths. Check the JSONL tail for `mentat-prompt-run' records, not just
    session recency or individual model/tool turns. Several short runs in
    the same hidden session can produce separate chimes. Match the whole-run
