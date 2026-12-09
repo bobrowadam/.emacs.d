@@ -27,9 +27,18 @@
   (error (condition)
     (format *error-output* "~&Slack poller did not start: ~A~%" condition)))
 
-;; Count skill use and stage archives of skills idle for 30 days.
+;; Memory writes wait for Bob's /memory approval; skill lessons apply on their own.
 (handler-case
-    (progn (load-skill "curator")
+    (progn (load-skill "pending-writes")
+           (setf (symbol-value (find-symbol "*REQUIRE-APPROVAL*" '#:pending-writes)) '("memory")))
+  (error (condition)
+    (format *error-output* "~&Memory approval was not set: ~A~%" condition)))
+
+;; Count skill use and archive skills idle for 30 days.  The curator
+;; depends on skill-authoring, which LOAD-SKILL must register first.
+(handler-case
+    (progn (load-skill "skill-authoring")
+           (load-skill "curator")
            (uiop:symbol-call '#:curator '#:start))
   (error (condition)
     (format *error-output* "~&Skill curator did not start: ~A~%" condition)))
