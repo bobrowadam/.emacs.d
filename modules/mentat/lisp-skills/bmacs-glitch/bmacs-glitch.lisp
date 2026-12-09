@@ -83,6 +83,20 @@ and mentat--buffer-mode-line-elements without selecting the buffer. A valid
 status can be hidden by its group toggle; keep that toggle setting in the
 isolated reproduction.
 
+Read a CPU profile for pauses
+
+For an existing profiler report, read the saved data without expanding the
+live buffer: use WITH-CURRENT-BUFFER, then PROFILER-PROFILE-LOG on
+PROFILER-REPORT-PROFILE. Build both caller and leaf views with
+PROFILER-CALLTREE-BUILD (normal and :REVERSE T), and return names and
+counts for hot branches, not the tree objects, which link back to parents.
+Inspect calls below COMMAND-EXECUTE and REDISPLAY_INTERNAL before assigning
+blame: a prompt minibuffer can process RPC updates, and redisplay hooks
+can do buffer work or geometry measurement rather than GPU drawing. Treat
+mixed CPU samples as leads, not freeze durations. Reproduce with the
+relevant transcript size and event cadence, then time event handling and
+redisplay separately before attributing the pauses or changing the renderer.
+
 Reproduce in a separate Bmacs
 
   (multiple-value-bind (evaluate stop) (bmacs-glitch:isolated-bmacs)
