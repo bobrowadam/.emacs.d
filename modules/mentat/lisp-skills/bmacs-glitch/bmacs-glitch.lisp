@@ -215,6 +215,14 @@ rendered button and compare the revealed text, including any log path,
 with the original record. Capture the frame before STOP when appearance
 matters beyond state.
 
+To check a rendering change on every path, feed the same saved records
+live, replay that capture, then REPLAY-HISTORY the records, and compare
+the visible text of each buffer. For live events, wrap each record's
+message in message_start and message_end between agent_start and
+agent_end. A custom_message record becomes a message with role custom
+and its customType, content, display, details and timestamp. Saved
+lines are entries, not events, so they cannot be fed as-is.
+
 Known issues
 
 Before investigating from scratch, compare the report with
