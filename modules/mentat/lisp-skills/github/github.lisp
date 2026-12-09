@@ -37,6 +37,14 @@ from GitHub logins, so confirm the login from a recent PR with gh pr list
 --search \"author:LOGIN\" before passing --reviewer, and never request
 Bob himself.  Name the reviewer and why in the reply.
 
+Review validation: run a review checkout's tests through the repository's
+dev skill when one exists, such as bradwell-dev:TEST, rather than
+hand-rolled pytest or npm jobs: a fresh review worktree has no synced
+environment or CI's dummy settings.  When the change calls an external
+API, check its assumptions with read-only live requests, such as field
+names, sort order and whether a limit truncates the results: mocked tests
+only confirm what the author expected.
+
 Review findings: present completed findings locally in Bob's Emacs with
 PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
 :SPEAK T only when Bob asks for narration.  Presenting never submits
