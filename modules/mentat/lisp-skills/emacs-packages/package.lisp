@@ -28,6 +28,10 @@
    If the reload fails with void `org-check-running-clock', `(require
    'org-clock)' first and retry: the reload kills the init.org buffer,
    whose buffer-local `kill-buffer-hook' calls that function.
+   Reloading a file or feature leaves `defvar' and `defvar-keymap' values
+   unchanged, so new key bindings stay undefined. Re-evaluate the keymap
+   form with `setq' on its expansion's value, then `use-local-map' it in
+   open buffers of that mode, and check `key-binding' in a temp buffer.
 
 State missing after restart
 
