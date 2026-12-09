@@ -111,7 +111,14 @@ to a wait that hits a timeout, which the Lisp profiler cannot show. Sample
 Bmacs's native stacks read-only with sample PID 10 -file FILE, taking PID
 from (emacs-pid), and search FILE for the heaviest blocking frames, such
 as semaphore waits, nextDrawable or waitUntilScheduled. Then read the
-Bmacs source at the frames' file and line to find the caller.
+Bmacs source at the frames' file and line to find the caller. Before
+blaming that wait, read the sample's other threads and per-thread CPU with
+ps -M -p PID: a thread pinned near 100% while the main thread waits is
+state a fresh isolated Bmacs lacks, so its reproduction will not pause.
+A thread looping in _sigtramp under deliver_fatal_thread_signal never
+recovers; only restarting Emacs frees it. If the isolated run stays
+smooth, run the gap-logging timer in Bob's Emacs for a minute after each
+change, such as stopping the profiler, to see whether the pauses persist.
 
 For Lisp-side pauses, size the reproduction from Bob's live Mentat buffers
 first: read buffer-size, the length of
