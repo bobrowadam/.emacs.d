@@ -63,8 +63,19 @@ be recorded under different Pi agent directories. For a child's latest
 reply, read the last assistant text record from the tail of that file;
 SEARCH-TRANSCRIPT needs a query and READ-TRANSCRIPT reads forward only.
 When Bob answers an earlier question, recheck the PR or issue before
-acting: it may have merged or moved since. For earlier decisions,
-use (doc 'ledger) and pass that path to LEDGER:RETRIEVE with a focused query.
+acting: it may have merged or moved since. Look up an earlier decision
+across sessions, not only in this one's ledger, because it is often made in
+another orchestrator or task session: find candidates with
+SESSIONS:SEARCH-SESSIONS, read Bob's own words there with SEARCH-TRANSCRIPT
+:ROLE \"user\", then read (doc 'ledger) and pass the session file to
+LEDGER:RETRIEVE with a focused query. Say when the decision rested on an
+assumption rather than evidence.
+
+Before recommending another robustness fix for a mechanism that keeps
+failing, check what its failures were. If none came from the risk the
+mechanism guards against, and all came from the mechanism itself, propose
+simplifying or removing it instead, and compare it with the reference
+design Bob cites; each added fix otherwise grows the machinery that fails.
 
 When Bob asks you to poll your children for status, take the recipients from
 (sessions:list-children (mentat-kernel:session-id)). It covers closed
