@@ -35,6 +35,9 @@ rebuilding the handoff from the ledger each time.
    - The PR number, author, a one-line description of the change, and its
      size. Then say that the checkout is detached and pinned to the full
      head SHA.
+   - For a stacked PR (`baseRefName` is not the default branch), name the
+     base branch and say to review only this PR's diff against it: the
+     parent PR's changes otherwise show up as findings twice.
    - PR-specific risks for the reviewer to check. Examples are related open
      or merged PRs in the same area, migration safety, authorization on
      write paths, and stale product copy that it should flag without
@@ -59,3 +62,19 @@ rebuilding the handoff from the ledger each time.
 5. After Bob approves, send the session a message telling it to confirm the
    head and post the review. Then call `worktree:finish` on the session.
    This queues the cleanup until the session is idle.
+   `finish` returns the cleanup result directly when nothing blocks it.
+   Read that result instead of calling it again: a second call errors
+   because the worktree is already gone.
+
+## Status refresh
+
+For each tracked PR, read `state`, `headRefOid` and Bob's reviews in one
+`gh pr view` call, then run
+`gh pr list --search "review-requested:@me"` to find new requests.
+- Merged, or Bob's review posted at the reviewed SHA: call `worktree:finish`.
+- Open, and the head moved past the reviewed SHA: send the existing
+  session a re-review request naming the old and new SHAs. A report on an
+  older head no longer supports its verdict, and starting a second
+  session would duplicate the review.
+- New request with no session: dispatch it as above when Bob asked for
+  reviews, and mark its inbox item read.
