@@ -93,9 +93,14 @@ counts for hot branches, not the tree objects, which link back to parents.
 Inspect calls below COMMAND-EXECUTE and REDISPLAY_INTERNAL before assigning
 blame: a prompt minibuffer can process RPC updates, and redisplay hooks
 can do buffer work or geometry measurement rather than GPU drawing. Treat
-mixed CPU samples as leads, not freeze durations. Reproduce with the
-relevant transcript size and event cadence, then time event handling and
-redisplay separately before attributing the pauses or changing the renderer.
+mixed CPU samples as leads, not freeze durations. Size the reproduction
+from Bob's live Mentat buffers first: read buffer-size, the length of
+mentat--tool-groups and whether a window shows each buffer, read-only.
+Seed the largest displayed transcript and the number of streaming
+buffers. A fixture several times smaller can show a large speedup that
+Bob does not feel. Then reproduce at that size and event cadence, and time
+event handling and redisplay separately before attributing the pauses or
+changing the renderer.
 For before-and-after numbers, add a detached worktree at the base revision
 and run it and the patched tree back to back, each in a fresh MENTAT-INSTANCE
 with the same seed and workload. Timings drift between separate runs.
