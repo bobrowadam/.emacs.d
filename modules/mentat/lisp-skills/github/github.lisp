@@ -100,7 +100,11 @@ outside it before posting anything.  If the head has changed, assess the
 new commits before trying again; never replace the reviewed SHA just to
 pass the check.  Never retry a submission after an error, timeout or
 cancellation, because GitHub may have accepted it; inspect the PR's
-reviews first.
+reviews first.  When Bob says to approve a review report that has
+findings, approve with each finding as an inline comment (severity,
+problem, impact, suggested fix) on its anchored line, and put minor notes
+that are not findings in the review body; a report without findings
+gets a plain approval with no comments.
 
 Inbox: one poller in the shared kernel, started by the kernel init file,
 reads GitHub every two minutes and records review requests (direct, or
