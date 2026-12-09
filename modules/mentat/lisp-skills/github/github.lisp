@@ -49,14 +49,20 @@ names, sort order and whether a limit truncates the results: mocked tests
 only confirm what the author expected.
 
 Feedback on Bob's PRs: read inline comments with gh api
-repos/OWNER/REPO/pulls/N/comments --paginate before merging or reporting
-readiness, because gh pr view shows only review bodies.  An approval that
+repos/OWNER/REPO/pulls/N/comments --paginate before planning fixes, merging
+or reporting readiness, because gh pr view shows only review bodies and a
+reviewer may add a second review minutes after the first.  An approval that
 arrives with open critical comments on the same head is not merge-ready;
 hold and report.  Push fixes as a new commit rather than amending the
 reviewed one, so reviewers can see what changed.  When a reviewer shows
 that tests miss a mutation, apply each mutation to a copy, rerun the new
-tests, and restore the file, so the fix is proven to catch it.  Ask before
-replying on the comment threads.
+tests, and restore the file, so the fix is proven to catch it.  When a
+fix replaces an implementation, such as reading data directly instead of
+through a service, Bob wants this order: first show the new path gives
+the old one's results on real local data, then make the change, then run
+a short sanity test of the feature on the local stack, then reply on the
+thread with that evidence; passing unit tests alone don't show the swap
+preserved behavior.  Ask before replying on the comment threads.
 
 Review findings: present completed findings locally in Bob's Emacs with
 PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
