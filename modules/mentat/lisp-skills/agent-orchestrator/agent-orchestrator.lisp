@@ -59,7 +59,11 @@ closed status do not establish that a task is stuck.
 
 Verify current PR commits, approvals, unresolved threads, and checks where
 they affect readiness. An approval or successful check for an older commit
-does not establish current readiness. Distinguish session reports from facts
+does not establish current readiness. Check mergeable too: GitHub runs no
+pull_request workflows while a PR conflicts, so an empty check list on a
+conflicting head means no CI ran, not that nothing failed. Read an
+approving review's inline comments before calling a PR ready: an approval
+can still carry blocking findings. Distinguish session reports from facts
 you verified. Correct earlier reports when evidence changes. Classify failed
 lookups before retrying. Do not silently replace registered helpers.
 
