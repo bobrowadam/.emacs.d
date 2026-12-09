@@ -212,6 +212,11 @@ Capture the frame by that title when appearance matters beyond state.
 - Point Mentat's on-disk state, such as mentat-learning-pending-directory,
   at a make-temp-file directory, and write fixture records there. The
   daemon is not a filesystem sandbox.
+- To check that state survives an Emacs restart, run two MENTAT-INSTANCEs
+  in turn against the same temp state files: change state in the first,
+  STOP it, then read the state in the second. Run the same sequence on a
+  detached base worktree first to confirm it reproduces the loss; a
+  single instance cannot show load-order or save-on-exit races.
 - Send the fixture setup and each view probe as separate EVALUATE calls.
   Wrap multiple forms within one call in (progn ...): emacsclient reads
   only the first top-level form, so later setup definitions can be skipped
