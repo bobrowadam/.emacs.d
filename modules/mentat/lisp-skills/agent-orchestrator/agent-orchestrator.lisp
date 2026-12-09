@@ -155,7 +155,11 @@ tip is already merged, reply with the earlier result instead of merging.
 For a change that spans the Pi extension and Lisp kernel, pin independent
 acceptance to the candidate commit. Exercise the normal trigger through to
 its observable result in isolated runtime state; component tests or a direct
-call to the handler can miss scheduling and delivery. Before merging, check
+call to the handler can miss scheduling and delivery. If hosted model auth
+is unavailable, script only the model's responses at a loopback endpoint;
+keep the real runtime, triggers, tools and persistence. Verify durable
+results and report model judgment separately: scripted responses prove the
+workflow, not whether a hosted model chooses the right action. Before merging, check
 whether the new kernel can serve still-running Pi processes, because the
 merge activates kernel changes but does not restart Pi. If mixed versions
 are unsafe, agree on a coordinated rollout first. Report any Pi reload as
