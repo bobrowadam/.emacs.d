@@ -53,7 +53,10 @@ repos/OWNER/REPO/pulls/N/comments --paginate before planning fixes, merging
 or reporting readiness, because gh pr view shows only review bodies and a
 reviewer may add a second review minutes after the first.  An approval that
 arrives with open critical comments on the same head is not merge-ready;
-hold and report.  Push fixes as a new commit rather than amending the
+hold and report.  Before merging or reporting readiness, match every
+top-level reviewer comment ID to a verdict and a reply: comments triaged
+one inbox review at a time let a thread from another review go unread
+until after approval.  Push fixes as a new commit rather than amending the
 reviewed one, so reviewers can see what changed.  When a reviewer shows
 that tests miss a mutation, apply each mutation to a copy, rerun the new
 tests, and restore the file, so the fix is proven to catch it.  When a
@@ -69,7 +72,14 @@ prod (logs or read-only queries) before proposing it, and report the
 count: Bob adds complexity only for paths that occur, and frequencies
 change when the PR itself moves a threshold.  Likewise time a suggested
 performance fix, such as caching a query, on the largest real local data
-before adopting it, and drop it when the saving is negligible.  When
+before adopting it, and drop it when the saving is negligible.  When a
+reviewer's concern about load or size can't be measured before release,
+such as repeated calls or large results in a new tool, Bob prefers to
+ship with the existing cap, add log fields that measure it, and reply
+that the fix follows if production data shows the problem.  Before
+declining a suggestion because of another mechanism, check that the
+mechanism runs in that case: a safeguard that triggers only past a
+threshold does not answer a concern below it.  When
 triaging review comments, give each one as the reviewer's point in plain
 words, the concrete risk it addresses, then the verdict and why: Bob
 asks for each of these when the reply gives only a verdict.
