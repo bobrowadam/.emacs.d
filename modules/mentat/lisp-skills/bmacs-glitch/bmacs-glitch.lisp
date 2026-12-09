@@ -193,7 +193,10 @@ Compare visual prototypes
 
 Use the same rendered RPC fixture, theme, font, and frame size for every
 variant. Take a baseline, then substitute the drawing code with the
-isolated evaluator only; no live reload or product edit is needed. If a
+isolated evaluator only; no live reload or product edit is needed. For
+views used while an agent works, capture each variant both at the same
+in-progress prefix of the fixture and at completion. A finished view can
+show details that the running status displaced. If a
 variant changes native decorations, clear the old handles and redisplay
 before capturing. For animation, capture several phases with the same
 crop so a single screenshot does not hide the effect.
