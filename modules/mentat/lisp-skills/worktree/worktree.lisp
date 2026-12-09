@@ -61,7 +61,9 @@ A kernel restart drops these jobs, so check that an approved cleanup's
 again, with the directory when its session is no longer registered.
 Use CLEAN only for :FORCE or a linked worktree outside .worktrees.  Use
 CLEAN-CHILDREN only when Bob asks to clean up an orchestrator's
-sub-sessions."))
+sub-sessions.  With :SESSION-IDS, clean finished grandchildren first by
+calling it with their own parent, deepest level first: selective cleanup
+refuses a kill that would cascade to an unselected descendant."))
 
 (in-package #:worktree)
 
