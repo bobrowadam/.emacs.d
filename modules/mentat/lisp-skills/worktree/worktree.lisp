@@ -39,7 +39,9 @@ given, since reviews rarely need installs.
 Cleanup rules, for every cleanup function:
 - Clean only items Bob approved.  Pass :REMOTE :CHECK, the default, unless
   Bob confirmed :KEEP or :DELETE for the branch on origin; on
-  confirmation_required, ask him, then call again.
+  confirmation_required, ask him, then call again.  When offering cleanup
+  of a pushed branch, ask about origin's branch in the same question, so
+  his approval covers :REMOTE and needs no second round.
 - Never force.  Only CLEAN takes :FORCE T, which discards uncommitted and
   untracked changes; use it only when Bob explicitly authorizes it.
   Before asking, classify the dirt with git status --porcelain and
