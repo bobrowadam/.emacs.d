@@ -135,6 +135,11 @@ changing the renderer.
 For before-and-after numbers, add a detached worktree at the base revision
 and run it and the patched tree back to back, each in a fresh MENTAT-INSTANCE
 with the same seed and workload. Timings drift between separate runs.
+Before skipping a redisplay hook's work behind a change key, time the key
+and the work it skips with benchmark-run in Bob's displayed windows; a key
+costing most of the skipped work adds risk for no gain. A key built on
+buffer-modified-tick misses overlay-only changes, such as folding text
+with an invisible overlay, so it can skip work that is due.
 
 If Bob still reports pauses after a fix lands, first confirm his Emacs runs
 it: native-compiled functions are subrs, so compare the modification time
