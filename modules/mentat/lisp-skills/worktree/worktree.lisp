@@ -30,7 +30,10 @@ a session in the Mentat checkout, because MENTAT-CHECKS:MERGE uses the
 calling session's directory.  Once Bob approves the merge, start a
 sub-session there with (sessions:create MENTAT-DIR :parent
 (mentat-kernel:session-id) :reply t :handoff ...) whose only task is the
-merge, and report its reply.
+merge, and report its reply.  When MERGE returns :STATUS :INCOMPLETE
+at :PHASE :CLEANUP, the merge landed but the worktree stayed: check it
+is clean, then remove it with (worktree:finish DIR), not raw git
+worktree remove --force, which skips its session and commit checks.
 
 CREATE-REVIEW checks out a PR head detached at .worktrees/pr-review-N and
 returns the directory and full SHA.  It runs no setup unless :SETUP is
