@@ -27,4 +27,16 @@
    verify the effect, such as SESSIONS:CHECK-ROLE for a new Mentat role.
    If the reload fails with void `org-check-running-clock', `(require
    'org-clock)' first and retry: the reload kills the init.org buffer,
-   whose buffer-local `kill-buffer-hook' calls that function."))
+   whose buffer-local `kill-buffer-hook' calls that function.
+
+State missing after restart
+
+1. Read values in the affected buffer with `with-current-buffer' without
+   selecting it. Trace the creation and save paths before blaming startup:
+   active buffer-local state, named presets, and minibuffer history can use
+   separate stores. A buffer-local value needs an explicit save/restore path.
+2. For savehist, check the live `savehist-file' and inspect only the data
+   assignments for the relevant variables. Being listed in
+   `savehist-additional-variables' or `savehist-minibuffer-history-variables'
+   does not mean a nonempty value was written. If history contains a query,
+   it can recover that text, not settings stored separately."))
