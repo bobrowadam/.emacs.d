@@ -815,12 +815,18 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
 #+end_src
 ** superchat
 #+begin_src elisp
-  (use-package superchat
-    :ensure (
-             :repo "yibie/superchat" 
-             :fetcher github
-             :main "superchat.el"
-             :files (:defaults "bridge/lisp/*.el")))
+  ;; (use-package superchat
+  ;;   :ensure (
+  ;;            :repo "yibie/superchat"
+  ;;            :fetcher github
+  ;;            :main "superchat.el"
+  ;;            :files (:defaults "bridge/lisp/*.el"))
+  ;;   :init
+  ;;   ;; The bridge finds data/ relative to its .elc, which elpaca builds
+  ;;   ;; outside the source tree, so point it at the source checkout.
+  ;;   (defvar superchat-bridge-data-directory
+  ;;     (expand-file-name "superchat.github.yibie/bridge/data/"
+  ;;                       elpaca-sources-directory)))
 #+end_src
 * Ediff
 #+begin_src elisp

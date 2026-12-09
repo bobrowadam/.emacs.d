@@ -551,8 +551,30 @@ REPLACEMENTS is an alternating sequence of old and new text strings."
            (pi/--save-named-elisp-draft-and-signal
             trimmed-name patched-code err)))))))
 
+(declare-function comp-el-to-eln-filename "comp")
+
+(defvar pi/--native-load-sources nil
+  "Loaded Elisp sources whose native code loads once compiled.")
+
+(defun pi/--load-native-when-compiled ()
+  "Load native code for each queued source that has finished compiling.
+A source without native code for its current contents stays queued, so
+a compile that started before a later edit loads nothing."
+  (dolist (source pi/--native-load-sources)
+    (let ((eln (comp-el-to-eln-filename source)))
+      (when (file-exists-p eln)
+        (setq pi/--native-load-sources
+              (delete source pi/--native-load-sources))
+        (with-demoted-errors "Pi native load: %S"
+          ;; Top-level forms often read their location from `load-file-name'.
+          (let ((load-file-name source)
+                (load-true-file-name eln))
+            (native-elisp-load eln)))))))
+
 (defun pi/eval-elisp-file (path)
-  "Load Elisp file PATH in the running Emacs and return base64 result text."
+  "Load Elisp file PATH in the running Emacs and return base64 result text.
+The source loads at once.  When native compilation is available, a
+background compile then replaces it with native code."
   (pi/with-tool-safety
     (unless (and (stringp path) (file-readable-p path))
       (user-error "Elisp file is not readable: %s" path))
@@ -560,9 +582,18 @@ REPLACEMENTS is an alternating sequence of old and new text strings."
           (with-temp-buffer
             (insert-file-contents path)
             (buffer-string)))
-    (pi/encode-result
-     (format "Loaded %s => %s"
-             path (pi/--print-elisp-result (load-file path))))))
+    (let ((result (pi/--print-elisp-result (load-file path))))
+      (when (native-comp-available-p)
+        (cl-pushnew (expand-file-name path) pi/--native-load-sources
+                    :test #'equal)
+        ;; `native-comp-async-cu-done-functions' receives nil rather
+        ;; than the source in Emacs 31, so wait for the whole queue.
+        (add-hook 'native-comp-async-all-done-hook
+                  #'pi/--load-native-when-compiled)
+        (native-compile-async path)
+        ;; A source whose native code is already current is not compiled.
+        (pi/--load-native-when-compiled))
+      (pi/encode-result (format "Loaded %s => %s" path result)))))
 
 (defun pi/--json-bool (value)
   "Return VALUE as an Emacs JSON boolean."
