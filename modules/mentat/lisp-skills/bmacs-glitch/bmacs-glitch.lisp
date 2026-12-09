@@ -96,6 +96,9 @@ can do buffer work or geometry measurement rather than GPU drawing. Treat
 mixed CPU samples as leads, not freeze durations. Reproduce with the
 relevant transcript size and event cadence, then time event handling and
 redisplay separately before attributing the pauses or changing the renderer.
+For before-and-after numbers, add a detached worktree at the base revision
+and run it and the patched tree back to back, each in a fresh MENTAT-INSTANCE
+with the same seed and workload. Timings drift between separate runs.
 
 Reproduce in a separate Bmacs
 
