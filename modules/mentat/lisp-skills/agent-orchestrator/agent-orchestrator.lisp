@@ -18,7 +18,12 @@ presentation changes, require evidence from real sends in isolated Emacs
 and replay those same records. Cover distinct send paths and the smallest
 valid input (for a collection, a final request with no prior items), because
 a hand-built fixture can supply a header or metadata the real send omits.
-Check the rendered card and any disclosure, not just RPC success.
+Check the rendered card and any disclosure, not just RPC success. For a
+compact external notification, specify a source and short preview with the
+full message available on expansion. Keep the model-facing untrusted-data
+envelope unchanged; it belongs to delivery, not presentation. Use a
+sanitized captured notification for live and replay checks so a fixture
+does not miss the wrapper that the transcript actually receives.
 
 When Bob asks a task session to develop options independently, hand off the
 problem, evidence, and constraints without including your own candidates;
