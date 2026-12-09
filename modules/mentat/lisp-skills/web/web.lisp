@@ -39,6 +39,12 @@ its URL, or the number of a result from the last search, research,
 multi-URL fetch or ask.  Outline entries show each heading's character
 offset for PAGE-TEXT.
 
+For empirical claims, verify the sample, comparison and limits in the
+paper's methods and results before citing the headline number. If an
+arXiv HTML fetch yields only a figure or a tiny unrelated body, fetch
+its linked PDF with WEB:FETCH and locate the methods with PAGE-FIND;
+the abstract alone may omit the denominator or how the sample was chosen.
+
 Search options: TYPE is \"auto\" (default), \"lite\" (fast, cached),
 \"deep-lite\" or \"deep\" (multi-step research, slower).  DOMAINS limits
 results to a list of domains; SINCE is an ISO date such as \"2026-01-01\".
