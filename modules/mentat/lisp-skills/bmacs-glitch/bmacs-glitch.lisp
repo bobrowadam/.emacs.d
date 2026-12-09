@@ -222,6 +222,12 @@ Capture the frame by that title when appearance matters beyond state.
   FORMAT ~S. Splicing text by string substitution mangles quoting, and
   printing a quoted Lisp form with ~S upcases its symbols, so Emacs sees
   WITH-CURRENT-BUFFER.
+- Finish fixture setup (including byte-compilation) before recording a
+  window baseline. To check that an action did not split a window or
+  replace its buffer, compare the window objects from `window-list' and
+  their `window-buffer' values before and after. Use `window-edges' only
+  when testing geometry: echo-area messages can resize the same window,
+  and compiler warnings during setup can open *Compile-Log*.
 - Record transient state, such as a spinner that starts and stops within
   one turn, with advice set before the command, then assert after
   awaiting the reply. A fixture Pi peer can answer before the command
