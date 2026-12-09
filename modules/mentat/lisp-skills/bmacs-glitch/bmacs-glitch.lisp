@@ -182,7 +182,10 @@ its rendered buffer in the isolated frame and returns the pathname of a
 new standard diagnostic JSONL file. Raw events and normalized render
 records are written by Mentat's recorder; relative timings describe the
 feed, not the original source. Capture the frame before calling STOP.
-The capture survives STOP. Open it with mentat-diagnostic-replay-capture.
+The capture survives STOP. To replay it in the same instance, evaluate
+(with-selected-frame bmacs-glitch--frame (funcall-interactively
+#'mentat-diagnostic-replay-capture FILE)): only an interactive call shows
+the replay buffer; a plain call returns the view and displays nothing.
 
 Compare visual prototypes
 
