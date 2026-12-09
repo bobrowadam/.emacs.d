@@ -36,7 +36,9 @@ while the agent is running, what stays inspectable without adding clutter,
 and how easily he can switch views repeatedly without reopening a menu.
 Keep the handoff exploratory and wait for Bob's choice before implementation.
 
-Use a dedicated review session in a separate review worktree for each PR
+When the role assigns PR reviews to another session, leave reviews and
+review requests to it: do not start, track or report them. Otherwise,
+use a dedicated review session in a separate review worktree for each PR
 review. Obtain authorization before creating or using that session. The
 review session owns diff inspection, review delegation, validation, and
 findings. Do not review from the orchestrator. For the dispatch form and
