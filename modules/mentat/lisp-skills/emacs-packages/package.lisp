@@ -43,4 +43,11 @@ State missing after restart
    assignments for the relevant variables. Being listed in
    `savehist-additional-variables' or `savehist-minibuffer-history-variables'
    does not mean a nonempty value was written. If history contains a query,
-   it can recover that text, not settings stored separately."))
+   it can recover that text, not settings stored separately.
+3. Savehist saves whatever value is current when it runs, so a `let'
+   binding active during a save, or a session whose load lost a race,
+   writes nil over saved state. Keep valuable state such as named
+   presets in a dedicated file written atomically on each change. After
+   moving a variable off savehist, also `delq' it from the live
+   `savehist-additional-variables', or the old copy keeps being saved and
+   loads over the new store at startup."))
