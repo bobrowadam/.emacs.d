@@ -45,6 +45,16 @@ API, check its assumptions with read-only live requests, such as field
 names, sort order and whether a limit truncates the results: mocked tests
 only confirm what the author expected.
 
+Feedback on Bob's PRs: read inline comments with gh api
+repos/OWNER/REPO/pulls/N/comments --paginate before merging or reporting
+readiness, because gh pr view shows only review bodies.  An approval that
+arrives with open critical comments on the same head is not merge-ready;
+hold and report.  Push fixes as a new commit rather than amending the
+reviewed one, so reviewers can see what changed.  When a reviewer shows
+that tests miss a mutation, apply each mutation to a copy, rerun the new
+tests, and restore the file, so the fix is proven to catch it.  Ask before
+replying on the comment threads.
+
 Review findings: present completed findings locally in Bob's Emacs with
 PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
 :SPEAK T only when Bob asks for narration.  Presenting never submits
