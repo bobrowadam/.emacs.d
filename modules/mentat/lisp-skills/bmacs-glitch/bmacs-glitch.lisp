@@ -105,6 +105,10 @@ can do buffer work or geometry measurement rather than GPU drawing. Treat
 mixed CPU samples as leads, not freeze durations. To measure the pauses
 themselves, run a repeating 0.05 s timer beside the profiler that logs
 the time and length of every gap over 200 ms between its ticks.
+Profile Bob's Emacs in a bounded window: call profiler-reset, start the
+CPU profiler and the timer, sleep about 90 s, then stop both. A profiler
+left running for tens of minutes coincided with the stuck signal-handler
+threads described below.
 
 Pauses of nearly identical length, such as about one second each, point
 to a wait that hits a timeout, which the Lisp profiler cannot show. Sample
