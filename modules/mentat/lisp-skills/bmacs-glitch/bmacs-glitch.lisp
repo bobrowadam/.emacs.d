@@ -137,7 +137,11 @@ it: native-compiled functions are subrs, so compare the modification time
 of (native-comp-unit-file (subr-native-comp-unit (symbol-function F)))
 with the merge, and check that saved profiler reports postdate it. Ask
 before reading a running profiler: PROFILER-CPU-LOG starts a fresh log, so
-Bob's next profiler-report would lose the earlier samples.
+Bob's next profiler-report would lose the earlier samples. Once Bob stops
+it, the variables profiler-cpu-log and profiler-memory-log hold the
+whole run; summarize them in place without asking. Its samples count
+process CPU time, so threads spinning outside Lisp inflate the total;
+compare shares, not absolute counts.
 
 Reproduce in a separate Bmacs
 
