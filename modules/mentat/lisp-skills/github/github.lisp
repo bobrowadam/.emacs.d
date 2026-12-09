@@ -62,7 +62,12 @@ through a service, Bob wants this order: first show the new path gives
 the old one's results on real local data, then make the change, then run
 a short sanity test of the feature on the local stack, then reply on the
 thread with that evidence; passing unit tests alone don't show the swap
-preserved behavior.  Ask before replying on the comment threads.
+preserved behavior.  Ask before replying on the comment threads.  When a
+reviewer's fix adds handling for a failure path, such as a fallback,
+deploy ordering or a longer timeout, measure how often that path runs in
+prod (logs or read-only queries) before proposing it, and report the
+count: Bob adds complexity only for paths that occur, and frequencies
+change when the PR itself moves a threshold.
 
 Review findings: present completed findings locally in Bob's Emacs with
 PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
