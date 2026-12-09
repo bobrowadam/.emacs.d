@@ -201,6 +201,15 @@ variant changes native decorations, clear the old handles and redisplay
 before capturing. For animation, capture several phases with the same
 crop so a single screenshot does not hide the effect.
 
+When responsiveness matters, compare a typical fixture and a realistically
+large batch with the same rows visible in each variant. Measure the actual
+command inside the evaluator: take `float-time' before it and after
+`(redisplay t)', since rendering can happen after the command returns. Time
+opening a capture separately from operating on the replayed view, and check
+the collapsed state for work done before disclosure. If the large case
+stalls, report the timings and a practical fallback before changing display
+policy.
+
 Replay saved session history
 
   (bmacs-glitch:replay-history evaluate session-file :start 21097 :end 21101)
