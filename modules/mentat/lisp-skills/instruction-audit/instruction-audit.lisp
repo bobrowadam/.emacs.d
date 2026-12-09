@@ -16,6 +16,11 @@ corrections appended next to the text they were meant to replace.
    ~/.emacs.d/modules/mentat/*.md), every AGENTS.md agents load, and
    ~/.mentat/memories/MEMORY.md and USER.md.  Take skill text from (doc
    'NAME) so the corpus matches what agents read, plus references/*.md.
+   Add the text Mentat injects from code, which no file above holds:
+   (memory:prompt-section), SKILLS_HEADER in Mentat's
+   pi-extensions/src/mentat-lisp-kernel.ts and the review prompts in
+   mentat-learning-prompts.ts; they apply to every session, so a conflict
+   there misleads them all.
 
 2. Check references mechanically, then confirm each hit by reading its
    context before reporting it:
