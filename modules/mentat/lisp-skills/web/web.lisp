@@ -45,6 +45,14 @@ arXiv HTML fetch yields only a figure or a tiny unrelated body, fetch
 its linked PDF with WEB:FETCH and locate the methods with PAGE-FIND;
 the abstract alone may omit the denominator or how the sample was chosen.
 
+For benchmark research, name the decision and what must be measured
+before recommending a suite. For agentic quality, cost, and speed,
+compare live runs on matched tasks at the same model and effort. Report
+verified outcomes, total model cost including failed attempts, and time
+to a verified result separately. Replay tests the client, not agent choices.
+Use a cheap-model pilot to check the setup, not to infer how another model
+will rank the harnesses.
+
 Search options: TYPE is \"auto\" (default), \"lite\" (fast, cached),
 \"deep-lite\" or \"deep\" (multi-step research, slower).  DOMAINS limits
 results to a list of domains; SINCE is an ISO date such as \"2026-01-01\".
