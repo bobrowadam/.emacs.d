@@ -29,6 +29,11 @@ When Bob asks a task session to develop options independently, hand off the
 problem, evidence, and constraints without including your own candidates;
 sharing them up front biases the exploration. Ask for several distinct
 options and their trade-offs, with comparable mockups when appearance matters.
+For transcript visibility and view controls, audit the existing modes,
+settings and keys first. Compare the options with the same representative
+mixed turn in isolated Emacs. Judge the default by what Bob can act on
+while the agent is running, what stays inspectable without adding clutter,
+and how easily he can switch views repeatedly without reopening a menu.
 Keep the handoff exploratory and wait for Bob's choice before implementation.
 
 Use a dedicated review session in a separate review worktree for each PR
