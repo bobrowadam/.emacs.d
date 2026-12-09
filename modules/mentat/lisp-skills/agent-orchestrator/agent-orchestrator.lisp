@@ -90,7 +90,10 @@ pull_request workflows while a PR conflicts, so an empty check list on a
 conflicting head means no CI ran, not that nothing failed. Read an
 approving review's inline comments before calling a PR ready: an approval
 can still carry blocking findings. Distinguish session reports from facts
-you verified. Correct earlier reports when evidence changes. Classify failed
+you verified. Before relaying an impact verdict such as only two errors,
+check that each count has its total, rate and affected user path; if not,
+ask the session for them first, because a bare count cannot show the
+impact is small. Correct earlier reports when evidence changes. Classify failed
 lookups before retrying. Do not silently replace registered helpers.
 
 When Bob forwards an approved PR to merge, hand it to the session that
