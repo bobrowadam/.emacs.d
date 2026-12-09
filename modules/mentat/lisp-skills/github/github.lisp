@@ -15,7 +15,10 @@ checking remote state.
 Simple actions: run gh directly with bash to view a PR or diff, list checks,
 read reviews, post a general comment, or submit a review decision without
 inline comments.  Use gh's existing authentication; never print or pass
-token values.
+token values.  gh pr review --approve pins no commit, so in the same
+command first check that the PR is open and its full head SHA equals the
+reviewed SHA, and approve only if it does; a moved head needs a
+re-review of the new commits, not a blind approval.
 
 Pre-merge Actions: start a read-only background job for the pushed commit,
 not the branch or the latest run, with WATCH-CHECKS.  It reports back to
