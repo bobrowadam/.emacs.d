@@ -24,8 +24,7 @@ rebuilding the handoff from the ledger each time.
       "session_id"))
    ```
 
-   There is no `sessions:create-child`; a sub-session is `sessions:create`
-   with `:parent`, inheriting the parent's profile. Pass the prompt as
+   A sub-session is `sessions:create` with `:parent`, inheriting the parent's profile. Pass the prompt as
    `:handoff`, not `:prompt`: only a handoff carries the reply route the
    review needs to message the orchestrator. Build PROMPT from `sha`.
    The form returns the session ID directly, so you don't need to look it
