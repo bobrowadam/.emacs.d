@@ -90,11 +90,27 @@ live buffer: use WITH-CURRENT-BUFFER, then PROFILER-PROFILE-LOG on
 PROFILER-REPORT-PROFILE. Build both caller and leaf views with
 PROFILER-CALLTREE-BUILD (normal and :REVERSE T), and return names and
 counts for hot branches, not the tree objects, which link back to parents.
+Convert each entry inside Emacs: SYMBOL-NAME for a symbol and a fixed
+placeholder for anything else. Entries can be closures, and printing one
+dumps its captured data, which can hang Bob's Emacs. Keep a new profile's
+tree in a global variable before summarizing it, so a timed-out read can
+be retried without profiling again.
 Inspect calls below COMMAND-EXECUTE and REDISPLAY_INTERNAL before assigning
 blame: a prompt minibuffer can process RPC updates, and redisplay hooks
 can do buffer work or geometry measurement rather than GPU drawing. Treat
-mixed CPU samples as leads, not freeze durations. Size the reproduction
-from Bob's live Mentat buffers first: read buffer-size, the length of
+mixed CPU samples as leads, not freeze durations. To measure the pauses
+themselves, run a repeating 0.05 s timer beside the profiler that logs
+the time and length of every gap over 200 ms between its ticks.
+
+Pauses of nearly identical length, such as about one second each, point
+to a wait that hits a timeout, which the Lisp profiler cannot show. Sample
+Bmacs's native stacks read-only with sample PID 10 -file FILE, taking PID
+from (emacs-pid), and search FILE for the heaviest blocking frames, such
+as semaphore waits, nextDrawable or waitUntilScheduled. Then read the
+Bmacs source at the frames' file and line to find the caller.
+
+For Lisp-side pauses, size the reproduction from Bob's live Mentat buffers
+first: read buffer-size, the length of
 mentat--tool-groups and whether a window shows each buffer, read-only.
 Seed the largest displayed transcript and the number of streaming
 buffers. A fixture several times smaller can show a large speedup that
