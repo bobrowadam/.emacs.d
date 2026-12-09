@@ -152,9 +152,19 @@ Capture the frame by that title when appearance matters beyond state.
   returns, and an idle-only prompt only renders on Pi's echo, so checking
   state right after the command races the turn.
 - For a changed binding, resolve it with (key-binding (kbd KEY)) in the
-  intended buffer and invoke it interactively. Do not set the key by
-  hand: reloading a defvar-keymap can leave the old map in use, and an
-  override can hide that the package never installed the new binding.
+  intended buffer, then press it with (execute-kbd-macro (kbd KEY)) in
+  the isolated frame. Calling the command directly skips the command
+  loop and can miss viewport changes from post-command-hook. To check hot
+  activation, open the buffer under the old worktree, load the new
+  worktree's mentat-reload.el, and call mentat-load-changed-modules with
+  the changed module paths before checking the same buffer again. Do not
+  set the key by hand: reloading a defvar-keymap can leave the old map in
+  use, and a manual override hides that failure.
+- If the key reflows the transcript, redisplay and check the reader's
+  logical rows at window-start and point, not their numeric positions.
+  Also cycle at the live tail and feed another streamed update: a redraw
+  can look anchored yet disable following if a command hook mistakes it
+  for manual scrolling.
 - Open a transient by calling its key's binding interactively, capture
   the frame, then press a suffix with execute-kbd-macro.
   transient-get-suffix returns a layout list, not an object, so read
