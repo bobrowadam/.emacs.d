@@ -149,6 +149,9 @@ the macOS window number for the isolated daemon's PID and exact title.
 It uses screencapture -l, which works when other windows cover the frame.
 Bmacs's window-id is not a macOS window number. Screencapture -R captures
 whatever is visible in the rectangle, including windows covering the frame.
+The daemon inherits the kernel's environment, so to test a startup switch
+such as BMACS_CA_DECORATIONS=0 without restarting Bob's Emacs, set it with
+sb-posix:setenv before the call and unset it after STOP.
 Never install, replace, or restart Bob's Bmacs without approval.
 
 Run Mentat ERT tests in a graphical frame
