@@ -83,6 +83,17 @@ SESSIONS:SEARCH-SESSIONS, read Bob's own words there with SEARCH-TRANSCRIPT
 LEDGER:RETRIEVE with a focused query. Say when the decision rested on an
 assumption rather than evidence.
 
+When restoring lost parent links, compare SESSIONS:LIST-CHILDREN with the
+last good registry or recorded child lists. If those are incomplete, use
+creator IDs only to find candidates: a creator can start an independent
+session, and a child can later move or detach. Verify each edge in the
+parent's transcript with the creation call and matching receipt, and check
+for later reparenting evidence. When Bob asks for restoration, use
+SESSIONS:SET-PARENT only for verified, registered children with missing
+links. Leave conflicting links and ambiguous candidates alone; parentage
+can affect cascading cleanup. Re-list each parent's children and report
+what was restored separately from what could not be reconstructed.
+
 For a local merge-status report, start with `git branch --no-merged main`,
 then check plausible candidates with
 `git log --right-only --cherry-pick --no-merges --oneline main...BRANCH`.
