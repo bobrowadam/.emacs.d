@@ -217,7 +217,7 @@ the next one.
 Run Mentat ERT tests in a graphical frame
 
   (multiple-value-bind (evaluate stop)
-      (bmacs-glitch:mentat-instance worktree)
+      (bmacs-glitch:mentat-instance (mentat-kernel:session-directory))
     (unwind-protect
          (bmacs-glitch:run-ert evaluate test-files test-names :timeout 15)
       (funcall stop)))
@@ -227,7 +227,12 @@ and a list of exact ERT name strings. Tests share one non-focusing NS frame
 and one daemon. The result lists pass, skip, failure, or timeout for each
 test run. A timeout kills the daemon, even if Emacs cannot service timers.
 Start a new instance to run any remaining tests. A graphical frame does not
-satisfy other skip conditions, such as a missing GPU capability.
+satisfy other skip conditions, such as a missing GPU capability. Pass the
+session directory (or the explicit worktree), not UIOP:GETCWD, which is
+the kernel process directory. For a display-dependent replay smoke, put
+the fixture's conversation buffer in the isolated frame's selected window
+before delivering its events and redisplay there. Running ERT in a
+graphical frame alone does not display buffers created by the test.
 
 When ERT needs a deterministic timer, intercept only its target callback
 in run-at-time and delegate all other callbacks to the original function.
