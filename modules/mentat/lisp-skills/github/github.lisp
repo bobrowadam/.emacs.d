@@ -159,7 +159,11 @@ review himself or through another session, confirm it on GitHub with
 gh api .../pulls/N/reviews, filtered to his login, before closing that
 review's session and worktree: the review can land on a sibling PR or
 not at all, so report the mismatch and keep the session until he
-confirms.
+confirms.  Before reporting review status or posting a ready report,
+compare each PR's live head with its reviewed SHA; when it moved, git
+fetch origin pull/N/head, read git log OLD..NEW, and ask the existing
+review session to re-review that range: a merge from main can resolve
+or reopen an overlap finding, so the old verdict no longer applies.
 
 Inbox: one poller in the shared kernel, started by the kernel init file,
 reads GitHub every two minutes and records review requests (direct, or
