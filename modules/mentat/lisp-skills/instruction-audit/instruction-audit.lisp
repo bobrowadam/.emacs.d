@@ -8,6 +8,25 @@ files or memory for rules that could push agents the wrong way: helpers,
 files or workflows that no longer exist, two rules that conflict, and
 corrections appended next to the text they were meant to replace.
 
+For a specific Mentat reply that appears to follow stale guidance, start
+with the affected turn rather than a corpus sweep. Use
+SESSIONS:SEARCH-TRANSCRIPT (doc 'sessions) with a distinctive reply phrase
+to find the saved JSONL file and message line. Read the matching run's
+prompt-observability-prompt record and its data.effectiveSystemPrompt;
+the current role file does not prove what Pi assembled for that turn.
+Follow parentId from the reply, using the compaction's firstKeptEntryId
+and summary to distinguish retained context from older archived messages.
+Check the actual tool calls and results before treating a skill as read:
+a prompt directing the model to consult a skill is not the skill text.
+Identify whether any matching text was an instruction, an earlier model
+reply, or a quoted search hit. An earlier malformed reply can serve as an
+example without being a rule. Report the Pi prompt as such: a provider
+bridge can reconstruct it, so it is not proof of the final model request.
+If a format is only named, recommend putting its shortest valid grammar
+where the model is instructed to use it, rather than broadening the parser.
+
+For a broad audit:
+
 1. Collect the corpus.  Write each group's text to one file under
    /tmp/instr-audit/, headed \"===== SKILL NAME (DIR) =====\" per skill, so
    later greps can name the source: bundled skills, dev-skills, each entry of
