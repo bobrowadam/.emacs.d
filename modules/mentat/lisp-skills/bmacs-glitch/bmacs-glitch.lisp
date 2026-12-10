@@ -185,6 +185,16 @@ such as BMACS_CA_DECORATIONS=0 without restarting Bob's Emacs, set it with
 sb-posix:setenv before the call and unset it after STOP.
 Never install, replace, or restart Bob's Bmacs without approval.
 
+For freeze-recovery tests, get (emacs-pid) and (expand-file-name
+server-name server-socket-dir) from the returned evaluator before
+triggering the freeze. Direct the watcher and any follow-up probes to
+that exact socket; selecting by process name, CPU use, or the last
+attached session can target Bob's Emacs instead. Verify recovery by a
+successful round trip on that socket, not by the presence of a backtrace:
+a handler can write a trace while the editor remains unresponsive. Use
+a fresh daemon for each freeze case so an unrecovered case cannot block
+the next one.
+
 Run Mentat ERT tests in a graphical frame
 
   (multiple-value-bind (evaluate stop)
