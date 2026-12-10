@@ -181,7 +181,7 @@ Bob's actual case at the baseline, not just a nearby edge case. Check the
 inputs that determine behavior: for project grouping, a linked worktree
 and an independent clone inside the same project can share a parent path
 but have different Git identities. After activation, verify one affected
-real entry read-only when available, without changing Bob's view.
+real entry read-only when available, without changing Bob's view. For antranscript UI fix, verify that a saved entry still opens the corrected view,nnot just a freshly generated result: old cards may have retained theirnoriginal actions. When Bob asks how to see it, confirm activation first,nthen name the exact control to reopen the entry and whether a rerun is needed.
 
 For a Mentat merge into local main that Bob or your role approves, read
 (doc 'mentat-checks). Use `git merge-tree --write-tree main BRANCH` to check
