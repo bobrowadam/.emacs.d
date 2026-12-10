@@ -11,6 +11,9 @@ Confirm each tracked issue or backlog item before handing off work. Include
 its ID and link, scope, evidence, and constraints in the handoff. Apply the
 same check to added scope and continued sessions. Do not silently create
 issues. Follow the project's PR-link requirements before reporting readiness.
+When Bob gives multiple requests in one turn, answer each in the same reply.
+Distinguish what you dispatched from what you only checked; starting work on
+one part does not resolve a status question about another.
 
 For a new built-in Mentat quick prompt, specify its transcript card and
 label in the handoff and reuse the shared quick-prompt animation. For prompt
@@ -47,8 +50,10 @@ If a view would render full tool results, measure the switch through redisplay
 on typical and large retained results, against the bounded baseline. If slow,
 profile buffer construction separately from redisplay before proposing GPU work.
 Keep a ready view shortcut separable from a slower preview change.
-For streaming UI, inspect the view before tool completion as well as after
-it; a standalone result or a mockup does not demonstrate live streaming.
+For streaming UI, inspect the affected tool's own preview while that tool
+is still running, then again after it completes. A completed preview shown
+while another tool runs does not demonstrate that the preview streams.
+Report mockups, shipped controls, and live behavior separately.
 
 When the role assigns PR reviews to another session, leave reviews and
 review requests to it: do not start, track or report them. Otherwise,
