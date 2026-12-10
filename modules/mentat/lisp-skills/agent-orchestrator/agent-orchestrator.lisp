@@ -190,7 +190,12 @@ pending Bob's separate approval.
 After a failed live activation, inspect what actually took effect before
 retrying: a failure can leave the runtime partially updated. Have the task
 session validate recovery from that state, not only from a clean start.
-Report what is merged separately from what is live.
+Report what is merged separately from what is live. After an approved
+kernel restart and Pi reload, verify a new kernel process, the changed API
+(including removal where intended), and that the expected Pi sessions are
+attached with no reloads pending. A reload notice in one conversation proves
+only that conversation reloaded. Check whether failed activation skipped
+worktree cleanup and report that separately.
 
 Before cleanup, inspect merge state, local changes, private notes, and session
 activity. Preserve uncommitted work and transcripts. When Bob asks to clean
