@@ -62,8 +62,10 @@ Locate the glitch
 - Screen only, no matching rect: Check :untracked, visible child frames
   such as Corfu, and other macOS windows or overlays.
 
-gpu--decoration-state reports rect, opacity, and whether geometry and
-opacity tracks are active. It does not report keyframe progress such as
+After redisplay, get rect, opacity, and active track flags with
+(gpu--decoration-state (gpu--decoration-id HANDLE) FRAME) when the ID is
+non-nil. Pass the native ID, not the Lisp handle. This samples drawn state
+rather than the properties last sent. It does not report keyframe progress such as
 :stroke-end tracing. One snapshot cannot distinguish an animation caught
 mid-flight from a stuck one. Ask for two snapshots about a second apart;
 an unchanged partial decoration is stuck. Running Mentat cards trace for
@@ -325,7 +327,12 @@ in-progress prefix of the fixture and at completion. A finished view can
 show details that the running status displaced. If a
 variant changes native decorations, clear the old handles and redisplay
 before capturing. For animation, capture several phases with the same
-crop so a single screenshot does not hide the effect.
+crop so a single screenshot does not hide the effect. Check both PNGs with
+sips -g pixelWidth -g pixelHeight: the same logical frame can produce
+images at different backing scales. Normalize them for visual comparison;
+use the native rect in logical pixels to measure size and alignment. For a
+mark sized relative to its slot, compare both diameter and center offset,
+and try a non-default value through Customize on the same fixture.
 
 When responsiveness matters, compare a typical fixture and a realistically
 large batch with the same rows visible in each variant. Measure the actual
