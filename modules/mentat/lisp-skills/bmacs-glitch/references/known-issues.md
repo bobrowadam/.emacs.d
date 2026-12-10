@@ -11,6 +11,12 @@ Check a report against these before investigating from scratch.
 - For a stray horizontal rule below a tool group, match its one-pixel rectangle and row anchor in `state.eld` before treating it as a card edge or scroll artifact. Replay the saved reply with the job folded, then expand it with `RET` on the job header. A folded job can own the full reply while the tool group remains in a separate response segment. Check for visible, non-usage content on both sides of the separator in that segment; visible tools above it do not justify a final-answer divider when the answer moved into the job card.
 - `gpu-decoration-animate` with `:rect` and `'spring` fails with "Property cannot animate with keyframes".
 
+## Replies hidden in folded cards
+
+1. Replay the saved turn from its initiating prompt through the final assistant message, including any intervening tool turns and notices. Expand the suspected disclosure with `RET`. If the missing text appears, trace which card claimed the reply before investigating renderer clipping.
+2. Distinguish what started the run from what arrived during it. Read the Pi branch's run markers and message ordering, and trace the producer that starts a run versus the producer that appends context to an existing one. The last notice before an answer is not evidence that it owns the answer. If fixing ownership, use durable evidence of the actual trigger and leave uncertain replies visible.
+3. Check both directions in the live-shaped fixture, its recorded replay, and saved history: a prompt answer stays visible while job output is folded, and a confirmed job-started reply still folds and can be expanded. Probe for a distinctive phrase after the preview line; the preview itself cannot tell the two cases apart.
+
 ## Scroll jumps and stalls
 
 When a video is available, characterize the motion before choosing a replay.

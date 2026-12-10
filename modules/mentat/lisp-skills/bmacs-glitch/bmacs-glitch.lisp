@@ -396,6 +396,10 @@ message in message_start and message_end between agent_start and
 agent_end. A custom_message record becomes a message with role
 \"custom\" and its customType, content, display, details and timestamp.
 Saved lines are entries, not events, so they cannot be fed as-is.
+Preserve relevant durable run markers in their original order by wrapping
+custom entries as entry_appended events; don't turn metadata into messages.
+For a missing reply near a disclosure, see the folded-card procedure in
+references/known-issues.md before narrowing the fixture to the final text.
 
 Known issues
 
