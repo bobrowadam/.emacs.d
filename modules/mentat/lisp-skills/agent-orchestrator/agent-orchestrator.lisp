@@ -240,4 +240,15 @@ finished sub-sessions, read (doc 'worktree) and call WORKTREE:CLEAN-CHILDREN
 with your session ID and :SESSION-IDS listing the exact IDs of the finished
 children Bob approved for cleanup. Do not omit the filter for finished-only
 cleanup. Report what it kept and why. Do not treat completed work
-as authorization to delete private notes or change task status."))
+as authorization to delete private notes or change task status.
+
+When proposing worktree cleanup, classify every leftover worktree before
+reporting it; never list one as unclear. For each, run `git cherry
+origin/main BRANCH` for unlanded commits, `git ls-remote --heads origin
+BRANCH` for a backup, and `git grep` a distinctive symbol from its
+uncommitted diff against origin/main. Report it as stale (everything is
+on main), parked (pushed but unmerged), or local-only (lost on removal),
+with one line on what the work does. WORKTREE:FINISH :REMOTE :DELETE
+removes a merged branch's GitHub copy once Bob approves deleting merged
+branches. Before saying a session belongs to someone else, read its
+current parent from SESSIONS:LIST-SESSIONS: Bob may have moved it."))
