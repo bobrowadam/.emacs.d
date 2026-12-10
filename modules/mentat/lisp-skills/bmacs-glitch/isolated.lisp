@@ -22,7 +22,7 @@
 EVAL takes an Elisp string and returns its printed result. Call STOP with no
 arguments to kill and reap this daemon, even if the experiment fails.
 SOCKET is a basename of up to 48 letters, digits, hyphens, or underscores.
-The socket is always inside a new private directory. New frames default to
+Return the private socket directory as a third value. New frames default to
 no-accept-focus, no-focus-on-map, and z-group below."
   (unless (and (stringp socket) (<= 1 (length socket) 48)
                (every (lambda (char) (find char "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")) socket))
@@ -73,15 +73,15 @@ no-accept-focus, no-focus-on-map, and z-group below."
                (sb-thread:with-mutex (*isolated-processes-lock*)
                  (push (cons process #'evaluate) *isolated-processes*))
                (setf ready t)
-               (values #'evaluate #'stop))
+               (values #'evaluate #'stop directory))
           (unless ready (stop)))))))
 
 (defun mentat-instance (worktree &key (title "Mentat graphical tests"))
   "Load Mentat from WORKTREE in isolated Bmacs and open a non-focusing NS frame.
 Return EVAL and STOP as in ISOLATED-BMACS. EVAL also accepts :TIMEOUT in
 seconds (default 30). A deadline kills the daemon and signals SB-EXT:TIMEOUT.
-TITLE names the frame. Mentat notification sounds are off in this instance.
-Requires the local Elpaca builds."
+TITLE names the frame. Use a disposable session registry and disable Mentat
+notification sounds. Requires the local Elpaca builds."
   (check-type title string)
   (let* ((root (uiop:ensure-directory-pathname
                 (uiop:ensure-absolute-pathname worktree (mentat-kernel:session-directory))))
@@ -96,8 +96,9 @@ Requires the local Elpaca builds."
     (dolist (path builds)
       (unless (uiop:directory-exists-p path)
         (error "Missing Elpaca build: ~A" path)))
-    (multiple-value-bind (evaluate stop) (isolated-bmacs)
-      (let (ready)
+    (multiple-value-bind (evaluate stop directory) (isolated-bmacs)
+      (let ((registry (uiop:native-namestring (merge-pathnames "sessions.eld" directory)))
+            ready)
         (flet ((evaluate-mentat (form &key (timeout 30))
                  (check-type timeout (real (0) *))
                  (handler-case (sb-ext:with-timeout timeout (funcall evaluate form))
@@ -112,7 +113,10 @@ Requires the local Elpaca builds."
                                            "(progn
   (defvar bmacs-glitch--worktree ~S)
   (setq load-path (append '(~{~S~^ ~}) load-path))
+  (setq mentat-registry-file ~S)
   (require 'mentat ~S)
+  (unless (equal mentat-registry-file ~S)
+    (error ~S))
   (setq mentat-waiting-sound nil
         mentat-error-sound nil
         mentat-inbox-urgent-sound nil)
@@ -120,7 +124,8 @@ Requires the local Elpaca builds."
   (display-graphic-p bmacs-glitch--frame))"
                                            (uiop:native-namestring root)
                                            (mapcar #'uiop:native-namestring (list* root tests builds))
-                                           (uiop:native-namestring mentat) title)))
+                                           registry (uiop:native-namestring mentat) registry
+                                           "Mentat did not keep the isolated registry path" title)))
                    (error "Expected a graphical Bmacs frame."))
                  (setf ready t)
                  (values #'evaluate-mentat stop))

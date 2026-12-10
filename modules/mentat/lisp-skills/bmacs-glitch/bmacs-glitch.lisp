@@ -226,9 +226,11 @@ Edit worktree Elisp with :LOAD NIL and start a fresh MENTAT-INSTANCE
 with TITLE. Send all probes to its returned evaluator, not EMACS-EVAL.
 Capture the frame by that title when appearance matters beyond state.
 
-- Point Mentat's on-disk state, such as mentat-learning-pending-directory,
-  at a make-temp-file directory, and write fixture records there. The
-  daemon is not a filesystem sandbox.
+- MENTAT-INSTANCE sets and verifies a disposable mentat-registry-file.
+  With a custom harness, set it to a fresh temporary path before loading
+  Mentat and verify it before creating sessions. A private socket and -Q
+  do not isolate the live registry. Redirect other on-disk state the test
+  exercises, such as mentat-learning-pending-directory, to temporary paths.
 - To check that state survives an Emacs restart, run two MENTAT-INSTANCEs
   in turn against the same temp state files: change state in the first,
   STOP it, then read the state in the second. Run the same sequence on a

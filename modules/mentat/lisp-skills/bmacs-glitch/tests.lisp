@@ -67,6 +67,9 @@
                             (funcall evaluate "(list mentat-waiting-sound
       mentat-error-sound mentat-inbox-urgent-sound)"))
                    () "An isolated Mentat instance can play notification sounds.")
+           (assert (string= "t" (funcall evaluate
+                       "(file-in-directory-p mentat-registry-file \"/tmp/\")"))
+                   () "Mentat is not using a disposable session registry.")
            (test-rpc-fixture evaluate)
            (test-replay-history evaluate)
            (uiop:with-temporary-file (:stream stream :pathname file :type "el")
