@@ -1,9 +1,10 @@
 (defpackage #:model-integrations
   (:use #:cl)
-  (:documentation "Integrate model providers and subscription-backed agents into clients.
+  (:documentation "Integrate local and hosted models and subscription-backed agents into clients.
 
 1. Read the provider's current official authentication and integration docs.
-   Identify whether the user wants metered API access or a subscription; a
+   Identify whether the user wants local inference, metered API access, or a
+   subscription. For hosted access, a
    model catalog is not evidence that either the transport or login exists.
    Prefer the documented integration that owns login and refresh over
    copying credentials or porting a private endpoint. An agent subprocess
@@ -33,6 +34,8 @@
    directory, run it with the project's environment and python -I, and
    pass the API key only in that process's environment.
 
+See references/local-inference.md for sizing, connecting, and comparing
+local models through Mentat.
 See references/codex-app-server.md for Codex profiles and a turn probe.
 See references/tool-deferral.md for loading tool schemas on demand per
 provider and checking that the prompt cache survives."))
