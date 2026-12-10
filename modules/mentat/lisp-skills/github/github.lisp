@@ -78,7 +78,12 @@ hold and report.  Before merging or reporting readiness, match every
 top-level reviewer comment ID to a verdict and a reply: comments triaged
 one inbox review at a time let a thread from another review go unread
 until after approval.  Push fixes as a new commit rather than amending the
-reviewed one, so reviewers can see what changed.  When a reviewer shows
+reviewed one, so reviewers can see what changed.  When the approval still
+counts after the fix push, Bob does not want a re-review request: once
+every comment is fixed and verified, rebase on main if he asks, rerun the
+affected tests, push, reply on each thread with its fix and the commit,
+and submit through merge-deploy.  Merge only when every comment is fixed;
+hold and report any left open.  When a reviewer shows
 that tests miss a mutation, apply each mutation to a copy, rerun the new
 tests, and restore the file, so the fix is proven to catch it.  When a
 fix replaces an implementation, such as reading data directly instead of
