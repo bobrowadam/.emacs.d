@@ -45,6 +45,12 @@ arXiv HTML fetch yields only a figure or a tiny unrelated body, fetch
 its linked PDF with WEB:FETCH and locate the methods with PAGE-FIND;
 the abstract alone may omit the denominator or how the sample was chosen.
 
+When the primary source is unpublished, such as a vendor's system prompt,
+secondhand copies like extractions in red-teaming repositories may be the
+only text.  Name the copy's source and say it is unofficial and possibly
+stale before quoting it.  For a file in a GitHub repository, fetch its
+raw.githubusercontent.com URL to get the file text without page chrome.
+
 For benchmark research, name the decision and what must be measured
 before recommending a suite. For agentic quality, cost, and speed,
 compare live runs on matched tasks at the same model and effort. Report
