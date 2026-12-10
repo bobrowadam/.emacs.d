@@ -16,6 +16,11 @@ Each window's `:text-decorations` places decorations that repeat text, such as M
 
 If `:sent-rect` disagrees with a matching `:row-y` and `:region-rect`, it is stale. If `:region-rect` disagrees with `:row-y`, it is mismeasured; `:context` gives the layout properties to replay.
 
+If the label is doubled only on screen but the sent, native, and drawn row
+coordinates agree, check text-mask baseline and font metrics rather than
+the row anchor. Reproduce with the exact captured font and size, and
+compare against another font before changing a global baseline offset.
+
 ## Check whether a decoration follows its text
 
 In isolated Bmacs, redisplay and sample the affected mark itself and its
