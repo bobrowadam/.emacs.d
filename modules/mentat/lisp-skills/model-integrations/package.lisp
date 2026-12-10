@@ -23,5 +23,16 @@
    directory, an ephemeral read-only turn, and no approvals for the probe.
    Distinguish a successful transport probe, a host-level test, live
    activation, and setup that survives restart in the handoff.
+4. Before designing on a provider API feature, such as deferred tool
+   loading or prompt caching, probe it live through the endpoint the
+   product actually calls, such as a cloud proxy like Bedrock, for each
+   model family in use. A proxy can accept a parameter and ignore it, and
+   the vendor's docs describe its own API, not the proxy. Measure the
+   effect from the response's usage fields with the feature on and off,
+   not from a 200. Write the probe as a Python script in a private temp
+   directory, run it with the project's environment and python -I, and
+   pass the API key only in that process's environment.
 
-See references/codex-app-server.md for Codex profiles and a turn probe."))
+See references/codex-app-server.md for Codex profiles and a turn probe.
+See references/tool-deferral.md for loading tool schemas on demand per
+provider and checking that the prompt cache survives."))
