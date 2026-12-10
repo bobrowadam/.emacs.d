@@ -46,7 +46,13 @@ hand-rolled pytest or npm jobs: a fresh review worktree has no synced
 environment or CI's dummy settings.  When the change calls an external
 API, check its assumptions with read-only live requests, such as field
 names, sort order and whether a limit truncates the results: mocked tests
-only confirm what the author expected.
+only confirm what the author expected.  Read a failed check's assertions
+with gh run view --job JOB_ID --log-failed, piped through grep for FAIL
+and AssertionError; gh api .../actions/jobs/ID/logs refuses colored
+output unless you pass --allow-escape-sequences.  When a PR changes a
+function's arguments, grep the whole test tree for exact-argument
+assertions on it, such as toHaveBeenCalledWith: tests in other suites
+that the author didn't run fail only on a CI shard.
 
 Feedback on Bob's PRs: read inline comments with gh api
 repos/OWNER/REPO/pulls/N/comments --paginate before planning fixes, merging
