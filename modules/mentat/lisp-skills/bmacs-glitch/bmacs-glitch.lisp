@@ -1,8 +1,8 @@
 (defpackage #:bmacs-glitch
   (:use #:cl)
   (:export #:replay-history #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert #:capture-rpc-fixture)
-  (:documentation "Investigate visual glitches in Bmacs or Mentat. Use this skill when Bob
-reports a visual glitch, sends a screenshot, or gives a /tmp/gpu-glitch/
+  (:documentation "Investigate visual and scrolling glitches in Bmacs or Mentat. Use this skill
+when Bob reports a glitch, sends a screenshot, or gives a /tmp/gpu-glitch/
 snapshot path.
 
 Background
