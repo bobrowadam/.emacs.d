@@ -120,6 +120,13 @@ a busy one. Children that were killed or cleaned up are unregistered and
 can't receive messages. Name the ones that still have unfinished work as
 gone, and offer to start a new session, instead of probing old IDs.
 
+A status also covers scheduled follow-ups: list open, due or overdue
+TODOs in Bob's reminders file (its location is in his global AGENTS.md)
+that belong to the focus, plus (sessions:reminders). A tracker and session
+sweep misses one-off actions, such as reverting a temporary production
+setting, that live only there. Before proposing such an action, read the
+current value read-only; it may already be done or changed.
+
 Compare current tracker items with the session registry by issue ID. Respect
 Bob's project, assignee, and cycle boundaries. A missing live buffer does not
 mean an issue has no session. Before calling an issue untouched, search
