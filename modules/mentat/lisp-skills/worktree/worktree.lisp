@@ -37,7 +37,11 @@ worktree remove --force, which skips its session and commit checks.
 
 CREATE-REVIEW checks out a PR head detached at .worktrees/pr-review-N and
 returns the directory and full SHA.  It runs no setup unless :SETUP is
-given, since reviews rarely need installs.
+given, since reviews rarely need installs.  For a detached checkout of an
+unpushed commit, such as reviewing your own branch before its PR exists,
+run git worktree add --detach with the absolute path
+MAIN-CHECKOUT/.worktrees/review-NAME: a relative .worktrees path from a
+linked worktree nests the new one inside it.
 
 Cleanup rules, for every cleanup function:
 - Clean only items Bob approved.  Pass :REMOTE :CHECK, the default, unless
