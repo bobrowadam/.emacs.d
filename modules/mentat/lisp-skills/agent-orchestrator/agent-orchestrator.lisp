@@ -132,6 +132,13 @@ ask the task session for a separate integration branch from current main
 with only the ready commits. Verify and validate that exact branch; this
 lets ready work land without altering the checkout still in use.
 
+Before accepting a bug fix, verify that its regression fixture fails on
+Bob's actual case at the baseline, not just a nearby edge case. Check the
+inputs that determine behavior: for project grouping, a linked worktree
+and an independent clone inside the same project can share a parent path
+but have different Git identities. After activation, verify one affected
+real entry read-only when available, without changing Bob's view.
+
 For a Mentat merge into local main that Bob or your role approves, read
 (doc 'mentat-checks). If main advanced while the task was in flight, check
 `git merge-tree --write-tree main BRANCH` before merging: branch tests do
