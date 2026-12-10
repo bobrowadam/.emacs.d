@@ -44,7 +44,9 @@ from GitHub logins, so confirm the login from a recent PR with gh pr list
 Bob himself.  Name the reviewer and why in the reply.  In the Bradwell
 monorepo, \"teamgist\" or \"the auto approval\" means requesting tbradwell:
 gh pr edit PR --add-reviewer tbradwell triggers the tbradwell
-auto-approve workflow, which approves within a minute.
+auto-approve workflow, which approves within a minute.  A Bradwell preview
+environment comes from the preview label: pass --label preview to gh pr
+create, or gh pr edit PR --add-label preview, and the PR's CI deploys it.
 
 Review validation: read (doc 'bradwell-dev) before validating, and run
 a review checkout's tests through the repository's dev skill when one
@@ -76,7 +78,10 @@ and AssertionError; gh api .../actions/jobs/ID/logs refuses colored
 output unless you pass --allow-escape-sequences.  When a PR changes a
 function's arguments, grep the whole test tree for exact-argument
 assertions on it, such as toHaveBeenCalledWith: tests in other suites
-that the author didn't run fail only on a CI shard.  When a review
+that the author didn't run fail only on a CI shard.  After rebasing a
+branch onto main, rerun its new tests before pushing: main may have
+changed a call's arguments, such as adding an AbortSignal, which breaks
+the branch's exact-argument assertions without a conflict.  When a review
 names sibling PRs, list each one's files with gh pr view N --json files,
 fetch its head SHA and diff the files it shares with the reviewed PR:
 siblings often fix the same bug differently, with different reason codes
