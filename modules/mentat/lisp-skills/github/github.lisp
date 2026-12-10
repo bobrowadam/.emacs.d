@@ -40,10 +40,13 @@ from GitHub logins, so confirm the login from a recent PR with gh pr list
 --search \"author:LOGIN\" before passing --reviewer, and never request
 Bob himself.  Name the reviewer and why in the reply.
 
-Review validation: run a review checkout's tests through the repository's
-dev skill when one exists, such as bradwell-dev:TEST, rather than
-hand-rolled pytest or npm jobs: a fresh review worktree has no synced
-environment or CI's dummy settings.  When the change calls an external
+Review validation: read (doc 'bradwell-dev) before validating, and run
+a review checkout's tests through the repository's dev skill when one
+exists, such as bradwell-dev:TEST with SERVICE \"client\" for client-only
+Vitest changes, rather than hand-rolled npm ci, vitest, pytest or jest
+jobs: a fresh review worktree lacks node_modules, the built @bradwell/*
+packages and CI's dummy settings, and the dev skill also gives the
+type-check step that follows.  When the change calls an external
 API, check its assumptions with read-only live requests, such as field
 names, sort order and whether a limit truncates the results: mocked tests
 only confirm what the author expected.  Read a failed check's assertions
