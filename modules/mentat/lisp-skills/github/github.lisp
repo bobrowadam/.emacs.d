@@ -55,7 +55,13 @@ and AssertionError; gh api .../actions/jobs/ID/logs refuses colored
 output unless you pass --allow-escape-sequences.  When a PR changes a
 function's arguments, grep the whole test tree for exact-argument
 assertions on it, such as toHaveBeenCalledWith: tests in other suites
-that the author didn't run fail only on a CI shard.
+that the author didn't run fail only on a CI shard.  When a review
+names sibling PRs, list each one's files with gh pr view N --json files,
+fetch its head SHA and diff the files it shares with the reviewed PR:
+siblings often fix the same bug differently, with different reason codes
+or messages on the same lines, so the second merge conflicts and Bob must
+choose one approach.  Compare the two fixes and recommend which parts of
+each to keep.
 
 Feedback on Bob's PRs: read inline comments with gh api
 repos/OWNER/REPO/pulls/N/comments --paginate before planning fixes, merging
