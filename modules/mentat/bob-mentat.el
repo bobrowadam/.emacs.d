@@ -272,6 +272,11 @@ the login under the Keychain account that the bridge reads."
 
   :config
   (require 'mentat-footer)
+  ;; Learning receipts carry commit IDs, not the worker's repository paths.
+  (add-to-list 'mentat-learning-skill-roots
+               (expand-file-name "~/dotfiles/bradwell/lisp-skills/"))
+  (add-to-list 'mentat-learning-skill-roots
+               (expand-file-name "modules/mentat/lisp-skills/" user-emacs-directory))
   (require 'worktree-session
            (expand-file-name "modules/mentat/mentat-tools/worktree-session"
                              user-emacs-directory))
