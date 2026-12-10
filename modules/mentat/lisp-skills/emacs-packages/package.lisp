@@ -33,6 +33,15 @@
    form with `setq' on its expansion's value, then `use-local-map' it in
    open buffers of that mode, and check `key-binding' in a temp buffer.
 
+Isolated tests that write package state
+
+Start a separate Emacs with `-Q --init-directory TEMP', set any relevant
+package storage paths and server socket directory inside TEMP before
+requiring the package, and verify the resolved paths before the first
+fixture write. For Mentat, explicitly set `mentat-registry-file' to a
+fixture path before `(require 'mentat)'; its default is computed at load
+time, so changing `user-emacs-directory' afterward does not redirect it.
+
 State missing after restart
 
 1. Read values in the affected buffer with `with-current-buffer' without
