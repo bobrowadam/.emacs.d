@@ -264,6 +264,16 @@ Capture the frame by that title when appearance matters beyond state.
   the changed module paths before checking the same buffer again. Do not
   set the key by hand: reloading a defvar-keymap can leave the old map in
   use, and a manual override hides that failure.
+- For missing picker candidates, seed eligible entries and match the
+  live completion styles, frontend, and active scope. Run the actual
+  command in the isolated frame: install a minibuffer-setup-hook that
+  schedules a one-shot timer to record the initial state and enqueue
+  input through unread-command-events. Use a buffer-local post-command-hook
+  to recognize a no-match query and then cleared input; record each state
+  after the frontend updates and exit with abort-recursive-edit. With
+  Vertico, compare vertico--total and its candidate overlay to distinguish
+  an empty result from an empty display. Clear search text and filter
+  rules separately: a blank input can still have an active scope.
 - If the key reflows the transcript, redisplay and check the reader's
   logical rows at window-start and point, not their numeric positions.
   Also cycle at the live tail and feed another streamed update: a redraw
