@@ -23,6 +23,9 @@ re-review of the new commits, not a blind approval.
 Pre-merge Actions: start a read-only background job for the pushed commit,
 not the branch or the latest run, with WATCH-CHECKS.  It reports back to
 the caller; stop it with mentat-kernel:cancel-job and the returned ID.
+Pass the SHA printed by git rev-parse HEAD after the push finished, never
+one computed in a tool call issued alongside the push: the parallel call
+can read the old head and watch the previous commit's checks.
 A kernel restart discards jobs, so if JOB-RESULT reports no such job, read
 the final state with gh pr checks PR instead of restarting the watch.
 
