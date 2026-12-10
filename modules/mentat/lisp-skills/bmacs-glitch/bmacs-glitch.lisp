@@ -96,6 +96,18 @@ and mentat--buffer-mode-line-elements without selecting the buffer. A valid
 status can be hidden by its group toggle; keep that toggle setting in the
 isolated reproduction.
 
+For an empty picker, identify the live command before tracing candidate
+code: use (active-minibuffer-window), then WITH-CURRENT-BUFFER on its
+window-buffer to read (minibuffer-prompt), (minibuffer-contents-no-properties),
+and, if bound, vertico--total. Similar pickers can have different candidate
+policies: opening a Mentat session, choosing an Inbox recipient, and attaching
+a session reference in the composer are separate paths. From the origin
+buffer, count eligible entries and entries passing the picker's predicate
+at blank input, without opening or previewing anything. Report those counts
+as a data-path check, not as proof of what was displayed. If the picker has
+closed, ask for its prompt label and query or use the isolated picker
+procedure below; do not infer the command from the originating buffer alone.
+
 Read a CPU profile for pauses
 
 For an existing profiler report, read the saved data without expanding the
