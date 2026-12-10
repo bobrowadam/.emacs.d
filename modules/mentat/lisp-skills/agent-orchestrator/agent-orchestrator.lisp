@@ -184,6 +184,11 @@ settle check treats as errors. When reproducing with `scripts/check-changed`,
 pass newline-separated paths in MENTAT_CHANGED_FILES and verify the expected
 files were actually compiled; a space-separated list can exit 0 without
 checking anything.
+If changed Elisp alters records held in live Emacs, have the task run
+`make check-reload RELOAD_BASE=<current main revision>` before reporting
+readiness: fresh-start tests can pass while a changed structure layout
+blocks hot reload. If the change requires a restart, agree on the rollout
+before merging rather than bypassing the reload guard.
 Once ready, call (mentat-checks:merge \"branch\") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. MERGE removes the branch's worktree and closes its sessions,
