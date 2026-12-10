@@ -285,6 +285,11 @@ Capture the frame by that title when appearance matters beyond state.
   the changed module paths before checking the same buffer again. Do not
   set the key by hand: reloading a defvar-keymap can leave the old map in
   use, and a manual override hides that failure.
+- For changed tabulated-list columns, keep a populated buffer open across
+  that same reload and refresh it through the real command. Compare its
+  buffer-local tabulated-list-format with the entry vector lengths: the
+  new row producer can run while the existing buffer keeps its old schema.
+  Opening a fresh buffer only verifies initialization.
 - For missing picker candidates, seed eligible entries and match the
   live completion styles, frontend, and active scope. Run the actual
   command in the isolated frame: install a minibuffer-setup-hook that
