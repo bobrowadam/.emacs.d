@@ -54,6 +54,11 @@ Locate the glitch
   below, then reproduce the composer send if the payload's origin is unclear;
   starting from a hand-built canonical payload can hide the failing variant.
   For a display-only fix, verify that the text sent to Pi is unchanged.
+- Raw JSON instead of a questions card: check the exact saved assistant
+  reply against (doc 'questions), including the fence and object-per-line
+  shape. Unsupported input may be ordinary Markdown, not a GPU glitch.
+  If the payload is valid, replay the saved entry; if invalid, use
+  (doc 'instruction-audit) to trace what guidance that turn received.
 - In screen and Metal: Look at faces, display properties, window layout,
   and the Metal renderer.
 - Screen only, matching a :tracked rect: Compare :properties with the image
