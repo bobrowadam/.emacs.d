@@ -61,7 +61,13 @@ fetch its head SHA and diff the files it shares with the reviewed PR:
 siblings often fix the same bug differently, with different reason codes
 or messages on the same lines, so the second merge conflicts and Bob must
 choose one approach.  Compare the two fixes and recommend which parts of
-each to keep.
+each to keep.  Also check Bob's own open PRs, from gh pr list --author
+@me --json number,files, for shared files, and report what the reviewed
+PR duplicates of his and what each covers alone: a teammate may fix half
+of a bug Bob is already fixing.  When Bob's PR is already approved and
+clean, recommend merging it first and asking the teammate to rebase and
+drop the duplicated part, rather than folding his change into theirs,
+which discards a finished review.
 
 Feedback on Bob's PRs: read inline comments with gh api
 repos/OWNER/REPO/pulls/N/comments --paginate before planning fixes, merging
