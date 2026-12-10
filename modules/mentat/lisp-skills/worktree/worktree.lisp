@@ -68,6 +68,13 @@ sessions block it, FINISH returns a detached job ID that waits up to
 A kernel restart drops these jobs, so check that an approved cleanup's
 .worktrees directory is gone before reporting it done; if not, call FINISH
 again, with the directory when its session is no longer registered.
+A review checkout re-reviewed at a newer PR head sits detached on a
+commit that refs/mentat/review/N does not hold, so FINISH refuses it as
+not preserved.  When the worktree is clean and HEAD equals the PR's head
+on GitHub, run git update-ref refs/mentat/review/N HEAD-SHA, then FINISH
+again.  A job that fails on an unsent prompt may be blocked by an empty
+draft: read the buffer's mentat--prompt-draft, and set it to nil only
+when it is the empty string; ask Bob about any real text.
 Use CLEAN only for :FORCE or a linked worktree outside .worktrees.  Use
 CLEAN-CHILDREN only when Bob asks to clean up an orchestrator's
 sub-sessions.  With :SESSION-IDS, clean finished grandchildren first by
