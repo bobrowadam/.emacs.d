@@ -10,7 +10,12 @@ reviews, and substantial validation in separate task sessions and checkouts.
 Confirm each tracked issue or backlog item before handing off work. Include
 its ID and link, scope, evidence, and constraints in the handoff. Apply the
 same check to added scope and continued sessions. Do not silently create
-issues. Follow the project's PR-link requirements before reporting readiness.
+issues. If Bob asks for a dedicated session, use a matching task session or
+create a named child for that task rather than routing it to a general owner.
+For investigation-first work, ask for findings and a recommended plan,
+explicitly exclude implementation from the handoff, and report the plan
+before dispatching changes. Follow the project's PR-link requirements
+before reporting readiness.
 When Bob gives multiple requests in one turn, answer each in the same reply.
 Distinguish what you dispatched from what you only checked; starting work on
 one part does not resolve a status question about another.
@@ -186,7 +191,11 @@ Bob's actual case at the baseline, not just a nearby edge case. Check the
 inputs that determine behavior: for project grouping, a linked worktree
 and an independent clone inside the same project can share a parent path
 but have different Git identities. After activation, verify one affected
-real entry read-only when available, without changing Bob's view. For antranscript UI fix, verify that a saved entry still opens the corrected view,nnot just a freshly generated result: old cards may have retained theirnoriginal actions. When Bob asks how to see it, confirm activation first,nthen name the exact control to reopen the entry and whether a rerun is needed.
+real entry read-only when available, without changing Bob's view. For a
+transcript UI fix, verify that a saved entry still opens the corrected view,
+not just a freshly generated result: old cards may have retained their
+original actions. When Bob asks how to see it, confirm activation first,
+then name the exact control to reopen the entry and whether a rerun is needed.
 
 For a Mentat merge into local main that Bob or your role approves, read
 (doc 'mentat-checks). Use `git merge-tree --write-tree main BRANCH` to check
