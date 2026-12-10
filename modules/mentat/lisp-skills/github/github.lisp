@@ -169,6 +169,10 @@ compare each PR's live head with its reviewed SHA; when it moved, git
 fetch origin pull/N/head, read git log OLD..NEW, and ask the existing
 review session to re-review that range: a merge from main can resolve
 or reopen an overlap finding, so the old verdict no longer applies.
+When a review's session is gone, find its saved transcript with
+(sessions:search-sessions \"pull/N\" :include-unregistered t) and hand
+that session_file path to a new review session, asking it to recheck
+each earlier finding at the live head rather than review from scratch.
 
 Inbox: one poller in the shared kernel, started by the kernel init file,
 reads GitHub every two minutes and records review requests (direct, or
