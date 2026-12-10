@@ -18,8 +18,16 @@ presentation changes, require evidence from real sends in isolated Emacs
 and replay those same records. Cover distinct send paths and the smallest
 valid input (for a collection, a final request with no prior items), because
 a hand-built fixture can supply a header or metadata the real send omits.
-Check the rendered card and any disclosure, not just RPC success. For a
-compact external notification, specify a source and short preview with the
+Check the rendered card and its expanded view, not just RPC success.
+When changing a workflow that used to expose a diff, preserve the actual
+change in the disclosure even if approval goes away: render worker notes
+as Markdown and show the committed Git diff separately, since the receipt
+and prose cannot substitute for the patch.
+For isolated Emacs checks that write fixtures, set the temporary home,
+registry and Pi paths before loading Mentat and assert the resolved paths
+before the first write: a registry default computed at load time can still
+point at Bob's real registry after the Emacs directory changes.
+For a compact external notification, specify a source and short preview with the
 full message available on expansion. Keep the model-facing untrusted-data
 envelope unchanged; it belongs to delivery, not presentation. Use a
 sanitized captured notification for live and replay checks so a fixture
