@@ -49,7 +49,22 @@ exists, such as bradwell-dev:TEST with SERVICE \"client\" for client-only
 Vitest changes, rather than hand-rolled npm ci, vitest, pytest or jest
 jobs: a fresh review worktree lacks node_modules, the built @bradwell/*
 packages and CI's dummy settings, and the dev skill also gives the
-type-check step that follows.  When the change calls an external
+type-check step that follows.  Run that type-check as a kernel job too;
+START-JOB takes a job name before the function, so a one-argument call
+fails:
+
+  (mentat-kernel:start-job \"tsc\"
+    (lambda () (uiop:run-program \"cd client && npx tsc --noEmit -p .; echo EXIT=$?\"
+                 :output :string :error-output :output :ignore-error-status t
+                 :directory wt))
+    :directory wt)
+
+then (mentat-kernel:wait-job ID :timeout 580), since the lisp tool caps a
+call at 600 seconds.  When a PR moves a server-side rule to the client,
+such as a time threshold, check whose clock and data the client compares:
+a client using Date.now() against a server timestamp acts early on a
+skewed clock, and a check placed in a shared read path also runs on every
+background poll, not just on load.  When the change calls an external
 API, check its assumptions with read-only live requests, such as field
 names, sort order and whether a limit truncates the results: mocked tests
 only confirm what the author expected.  Read a failed check's assertions
@@ -67,10 +82,13 @@ choose one approach.  Compare the two fixes and recommend which parts of
 each to keep.  Also check Bob's own open PRs, from gh pr list --author
 @me --json number,files, for shared files, and report what the reviewed
 PR duplicates of his and what each covers alone: a teammate may fix half
-of a bug Bob is already fixing.  When Bob's PR is already approved and
-clean, recommend merging it first and asking the teammate to rebase and
+of a bug Bob is already fixing.  When Bob's PR has an approval whose
+commit_id equals its current head and every reviewer comment is
+answered, recommend merging it first and asking the teammate to rebase and
 drop the duplicated part, rather than folding his change into theirs,
-which discards a finished review.
+which discards a finished review.  Check both with gh api
+.../pulls/N/reviews and .../comments before calling it ready: an
+approval on an older head with unanswered threads is not ready.
 
 Feedback on Bob's PRs: read inline comments with gh api
 repos/OWNER/REPO/pulls/N/comments --paginate before planning fixes, merging
@@ -133,7 +151,12 @@ reviews first.  When Bob says to approve a review report that has
 findings, approve with each finding as an inline comment (severity,
 problem, impact, suggested fix) on its anchored line, and put minor notes
 that are not findings in the review body; a report without findings
-gets a plain approval with no comments.
+gets a plain approval with no comments.  When Bob says he posted a
+review himself or through another session, confirm it on GitHub with
+gh api .../pulls/N/reviews, filtered to his login, before closing that
+review's session and worktree: the review can land on a sibling PR or
+not at all, so report the mismatch and keep the session until he
+confirms.
 
 Inbox: one poller in the shared kernel, started by the kernel init file,
 reads GitHub every two minutes and records review requests (direct, or
