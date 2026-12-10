@@ -75,6 +75,16 @@ SESSIONS:SEARCH-SESSIONS, read Bob's own words there with SEARCH-TRANSCRIPT
 LEDGER:RETRIEVE with a focused query. Say when the decision rested on an
 assumption rather than evidence.
 
+For a local merge-status report, start with `git branch --no-merged main`,
+then check plausible candidates with
+`git log --right-only --cherry-pick --no-merges --oneline main...BRANCH`.
+An unmerged ref can contain patches already landed under other commits;
+check the integration commit or resulting diff if work was squashed.
+Match the task's validation report to the candidate tip and use the dry
+merge below. Report what is ready, what still needs checks or a decision,
+and what already landed; a clean dry merge proves only that Git can combine
+the trees.
+
 Before recommending another robustness fix for a mechanism that keeps
 failing, check what its failures were. If none came from the risk the
 mechanism guards against, and all came from the mechanism itself, propose
@@ -144,10 +154,11 @@ but have different Git identities. After activation, verify one affected
 real entry read-only when available, without changing Bob's view.
 
 For a Mentat merge into local main that Bob or your role approves, read
-(doc 'mentat-checks). If main advanced while the task was in flight, check
-`git merge-tree --write-tree main BRANCH` before merging: branch tests do
-not detect integration conflicts, and this check leaves refs, index and
-working tree untouched. Send any conflict back to the task worktree.
+(doc 'mentat-checks). Use `git merge-tree --write-tree main BRANCH` to check
+for integration conflicts when reporting readiness or when main has advanced
+since validation. Branch tests do not detect these conflicts, and this check
+leaves refs, index and working tree untouched. For an approved merge, send
+any conflict back to the task worktree.
 Before merging changed Elisp, confirm the task ran the strict changed-file
 check on the integration tip: `make check` can pass with warnings that the
 settle check treats as errors. When reproducing with `scripts/check-changed`,
