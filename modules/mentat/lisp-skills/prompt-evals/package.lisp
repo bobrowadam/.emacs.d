@@ -74,6 +74,17 @@
    and sourcing rules, so it answers from memory with no research
    calls; judge it on length and focus only, and remember research
    results also lengthen the full prompt's answers.
+   When adapting another product's prompt, such as SolveIt's, map
+   each rule to the mode it comes from before testing: mixing a
+   teaching mode's give-a-step-and-stop rule into a concise mode's
+   thorough-for-open-ended rule leaves the model to ignore one.
+   Keep the concise mode's closing rule, no follow-up question or
+   offer after a factual answer, since dropping it brings back
+   'I can draft…' endings. Before attributing a length or latency
+   difference to the prompt, read the effective model settings, such
+   as the reasoning effort default in the service's settings rather
+   than a literal in the adapter, and compare the reference
+   product's model: a larger model at higher effort writes longer.
 8. When Bob tests by hand and asks you to follow along, find his
    newest chat in the local sessions table and read its text parts
    after each turn; wait for the assistant row, since it appears
