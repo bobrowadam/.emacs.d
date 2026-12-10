@@ -80,6 +80,12 @@ in Bob's Emacs. Ask before capturing or
 visually inspecting Bob's active Emacs. Never switch or scroll his buffers,
 select windows, or bring Emacs forward.
 
+If a report matches a known bug with a fix, distinguish the fix branch,
+the integration branch, and the code loaded in Bob's Emacs. Replay the
+same case on both branches in fresh MENTAT-INSTANCEs. When the live file
+path is ambiguous, compare a small read-only behavioral probe with the two
+replays; SYMBOL-FILE can name a file rebuilt since Emacs loaded it.
+
 For a missing Mentat footer indicator, check the affected conversation's
 buffer-local status and element visibility before debugging its producer
 or the renderer. For voice, inspect (mentat-extension-status \"mentat-voice\")
@@ -145,10 +151,10 @@ costing most of the skipped work adds risk for no gain. A key built on
 buffer-modified-tick misses overlay-only changes, such as folding text
 with an invisible overlay, so it can skip work that is due.
 
-If Bob still reports pauses after a fix lands, first confirm his Emacs runs
-it: native-compiled functions are subrs, so compare the modification time
+When checking a pause fix, also verify that saved profiles postdate its
+activation. For a native-compiled function, compare the modification time
 of (native-comp-unit-file (subr-native-comp-unit (symbol-function F)))
-with the merge, and check that saved profiler reports postdate it. Ask
+with the merge as a provenance clue. Ask
 before reading a running profiler: PROFILER-CPU-LOG starts a fresh log, so
 Bob's next profiler-report would lose the earlier samples. Once Bob stops
 it, the variables profiler-cpu-log and profiler-memory-log hold the
