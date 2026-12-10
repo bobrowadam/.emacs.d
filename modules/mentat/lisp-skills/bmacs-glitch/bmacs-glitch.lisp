@@ -2,8 +2,9 @@
   (:use #:cl)
   (:export #:replay-history #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert #:capture-rpc-fixture)
   (:documentation "Investigate visual and scrolling glitches in Bmacs or Mentat. Use this skill
-when Bob reports a glitch, sends a screenshot, or gives a /tmp/gpu-glitch/
-snapshot path.
+when Bob reports a glitch, sends a screenshot or video, or gives a
+/tmp/gpu-glitch/ capture path. For a scroll recording, start with the video
+procedure under Scroll jumps and stalls in references/known-issues.md.
 
 Background
 

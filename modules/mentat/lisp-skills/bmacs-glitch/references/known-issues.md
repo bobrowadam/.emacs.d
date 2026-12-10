@@ -13,6 +13,21 @@ Check a report against these before investigating from scratch.
 
 ## Scroll jumps and stalls
 
+When a video is available, characterize the motion before choosing a replay.
+Get the frame rate and dimensions with `ffprobe`; make a contact sheet with
+`ffmpeg -i INPUT -vf 'fps=4,scale=840:-2,tile=3x6' -frames:v 1 SHEET.png`
+to locate the interesting interval. Use every original frame in that
+interval for rapid jitter: sparse samples can miss reversals. Decode a
+high-contrast transcript crop to grayscale raw video with FFmpeg, then
+match a fixed patch from the first frame at nearby vertical offsets in
+later frames (minimize mean absolute pixel difference). Compare two
+separate text patches and a stationary UI region to distinguish viewport
+motion from a moving decoration or the whole window moving. Report direction,
+range and final displacement; distinguish Retina image pixels from logical
+scroll pixels. Screen motion does not identify the input: if available,
+inspect only wheel events in Emacs's `recent-keys` for direction and delta,
+not as a timestamped log of the recording.
+
 Identify the exact input, direction, and whether the transcript was following or streaming. In the affected buffer, resolve the key binding and read point relative to `point-max` and the window's size, start, and pixel `window-vscroll` without moving the view. Match the relevant fold state and geometry in an isolated replay. Compare line and tool-group counts: history replay normally starts at the latest compaction, while a live transcript can retain earlier turns. If the live view includes earlier history, set the replay's compaction depth before rendering; in the isolated evaluator, a filter on `mentat--buffer-compaction-aware-entry-path` can pass `most-positive-fixnum` as its depth to render the full path. Report any remaining mismatch; don't copy a live buffer line number blindly into the replay.
 
 For a report from the bottom, put point at `point-max` and align the isolated viewport with follow enabled before each independent trial. Compare the first upward input and repeated inputs, then keep the bottom-aligned viewport, suspend follow, and move point up one visible row with `(vertical-motion -1 WINDOW)`. Redisplay and verify that point stayed above the end; otherwise the follow repair can silently make both trials start at `point-max`. Run the actual binding in the isolated command loop and compare with the underlying scroll command from the same starting state. For a precision wheel trial, pass a Bmacs-shaped event to `execute-kbd-macro`, for example `(vector (list 'wheel-up (posn-at-x-y 100 160 WINDOW) 0 nil '(0.0 . 1.0)))` for a 1-pixel upward scroll over the transcript. Check the command in the pre/post hooks to confirm it reached the configured handler. This exercises Emacs dispatch and redisplay, not physical trackpad input or native event translation. Record `window-start`, pixel `window-vscroll`, point, and follow state before the command, after each step of a custom wrapper, and after redisplay. If the scroll moves correctly but cursor restoration sends point to the transcript end, check for `count-lines` fed to `move-to-window-line`: hidden and wrapped rows make buffer-line counts differ from display-row indexes, and landing at the end can re-enable follow and snap the viewport back. A clean wheel probe does not rule out a page-key bug, or vice versa.
