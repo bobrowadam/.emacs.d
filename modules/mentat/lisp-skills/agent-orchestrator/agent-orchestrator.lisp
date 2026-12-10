@@ -187,7 +187,11 @@ with only the ready commits. Verify and validate that exact branch; this
 lets ready work land without altering the checkout still in use.
 
 Before accepting a bug fix, verify that its regression fixture fails on
-Bob's actual case at the baseline, not just a nearby edge case. Check the
+Bob's actual case at the baseline, not just a nearby edge case. For a
+standalone ERT regression, run `make test MENTAT_TESTS=/absolute/path/to/test.el`
+from the baseline checkout with the candidate test file. This compiles the
+old implementation without copying the test onto main. Confirm the expected
+assertion fails, not a missing fixture, helper, or dependency. Check the
 inputs that determine behavior: for project grouping, a linked worktree
 and an independent clone inside the same project can share a parent path
 but have different Git identities. After activation, verify one affected
