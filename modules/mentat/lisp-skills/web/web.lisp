@@ -36,8 +36,11 @@ Pages stay in the kernel; results print an outline, not the text.  Read
 what you need with (web:page-find P \"regex\"), (web:page-section P
 \"heading\"), (web:page-text P :start N) or (web:outline P).  P is a page,
 its URL, or the number of a result from the last search, research,
-multi-URL fetch or ask.  Outline entries show each heading's character
-offset for PAGE-TEXT.
+multi-URL fetch or ask.  Each of those calls renumbers, so pass the URL
+to read a page from an earlier result set.  Outline entries show each
+heading's character offset for PAGE-TEXT.  GitHub PR and issue pages
+open with several KB of site navigation: start with PAGE-FIND on body
+headings such as \"## Summary|## Why\" rather than PAGE-TEXT from 0.
 
 For empirical claims, verify the sample, comparison and limits in the
 paper's methods and results before citing the headline number. If an
@@ -50,6 +53,10 @@ secondhand copies like extractions in red-teaming repositories may be the
 only text.  Name the copy's source and say it is unofficial and possibly
 stale before quoting it.  For a file in a GitHub repository, fetch its
 raw.githubusercontent.com URL to get the file text without page chrome.
+Before citing a project as implementing a feature, check that the PR
+merged and that no later PR or changelog removed it: closed PRs and
+removed features are contradictions, and their stated reasons often
+matter more than the original announcement.
 
 For benchmark research, name the decision and what must be measured
 before recommending a suite. For agentic quality, cost, and speed,
