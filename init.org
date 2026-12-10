@@ -826,6 +826,15 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
     (defvar superchat-bridge-data-directory
       (expand-file-name "superchat.github.yibie/bridge/data/"
                         elpaca-sources-directory)))
+
+  (use-package bob-superchat-codex
+    :ensure nil
+    :load-path "modules"
+    :after superchat-llm
+    :demand t
+    :init
+    (setq superchat-llm-provider "openai-codex"
+          superchat-llm-model "default"))
 #+end_src
 * Ediff
 #+begin_src elisp
