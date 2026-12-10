@@ -47,6 +47,8 @@ If a view would render full tool results, measure the switch through redisplay
 on typical and large retained results, against the bounded baseline. If slow,
 profile buffer construction separately from redisplay before proposing GPU work.
 Keep a ready view shortcut separable from a slower preview change.
+For streaming UI, inspect the view before tool completion as well as after
+it; a standalone result or a mockup does not demonstrate live streaming.
 
 When the role assigns PR reviews to another session, leave reviews and
 review requests to it: do not start, track or report them. Otherwise,
@@ -156,7 +158,9 @@ for follow-up. End with the conclusion or recommended priority.
 A report is read-only. It does not authorize prompts, implementation, tracker
 or GitHub writes, commits, merges, deploys, or cleanup. Do not steer busy
 sessions or start duplicates. Check existing sessions and worktrees before
-startup. Recommend reopening a suitable session if its context still applies.
+startup. For a matching checkout, inspect its status and unique commits;
+a related branch or a session that only explored options is not evidence
+that the requested behavior is being implemented. Recommend reopening a suitable session if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
 worktree and follow the workflow's handoff.
 
@@ -187,8 +191,10 @@ checking anything.
 If changed Elisp alters records held in live Emacs, have the task run
 `make check-reload RELOAD_BASE=<current main revision>` before reporting
 readiness: fresh-start tests can pass while a changed structure layout
-blocks hot reload. If the change requires a restart, agree on the rollout
-before merging rather than bypassing the reload guard.
+blocks hot reload. If hot reload is required, keep the live struct layout
+and use existing side metadata patterns where appropriate. Recheck the
+exact old-to-new transition in an isolated checkout. If a restart is
+required, agree on the rollout rather than bypassing the reload guard.
 Once ready, call (mentat-checks:merge \"branch\") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. MERGE removes the branch's worktree and closes its sessions,
