@@ -20,6 +20,10 @@
    live replay, so the rerun is known to reproduce production. Run each
    variant at least twice per case to see run-to-run variance before
    reading a difference as an effect.
+   Put every variant Bob has discussed in the variants folder, each
+   built from the current prompt, so a picker choice differs only in
+   the rules under test; diff each against the current prompt before
+   telling him what it changes.
 4. Judge by reply length per case and by a side-by-side judge. A
    behavior-neutral cleanup passes when lengths stay within run-to-run
    variance and the judge prefers neither prompt.
@@ -40,7 +44,24 @@
    end to end in the browser: send, switch variant, Regenerate, and
    check the service log shows the variant arrived. For his test
    chats, write plausible synthetic chats modeled on the production
-   case mix, never customer data, ending on an unanswered user turn.
+   case mix, never customer data. Drive a few turns on the regular
+   test account with agent-browser, sending each and waiting for the
+   stop button to vanish, then stop and give him the chat URL plus
+   next questions shaped for the variant: since Regenerate only
+   replaces the latest answer, include one that should get a short
+   answer, such as a single yes/no point, so over-answering shows.
+   The local stack's start task deletes the local namespace and
+   database, so reseed test chats after any restart.
+   When he asks for the full prompt a variant produces, render it in
+   the service pod with the service's own prompt-building function
+   for the test user, and save it to an owner-only file: per-user
+   catalogs, memory and checkpoints are appended to the variant file.
+7. A direct rule with a concrete word target, such as a default of
+   about 80 words with longer replies only when asked, shortened
+   replies where general advice about working in small steerable
+   steps did not. After a variant shortens replies, check it on
+   review and drafting requests too, so it does not cut complete
+   deliverables.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
