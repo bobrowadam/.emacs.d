@@ -38,7 +38,10 @@ recent author of the changed lines with git log -L on the edited range,
 falling back to the file's recent authors.  Git author names can differ
 from GitHub logins, so confirm the login from a recent PR with gh pr list
 --search \"author:LOGIN\" before passing --reviewer, and never request
-Bob himself.  Name the reviewer and why in the reply.
+Bob himself.  Name the reviewer and why in the reply.  In the Bradwell
+monorepo, \"teamgist\" or \"the auto approval\" means requesting tbradwell:
+gh pr edit PR --add-reviewer tbradwell triggers the tbradwell
+auto-approve workflow, which approves within a minute.
 
 Review validation: read (doc 'bradwell-dev) before validating, and run
 a review checkout's tests through the repository's dev skill when one
