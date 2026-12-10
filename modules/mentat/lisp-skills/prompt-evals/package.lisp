@@ -60,12 +60,31 @@
    the service pod with the service's own prompt-building function
    for the test user, and save it to an owner-only file: per-user
    catalogs, memory and checkpoints are appended to the variant file.
-7. A direct rule with a concrete word target, such as a default of
-   about 80 words with longer replies only when asked, shortened
-   replies where general advice about working in small steerable
-   steps did not. After a variant shortens replies, check it on
-   review and drafting requests too, so it does not cut complete
-   deliverables.
+7. A direct length rule shortened replies where general advice
+   about working in small steerable steps did not: the model reads
+   advice to give the most important part first as ordering, not length, and a
+   stripped prompt with no length or formatting rule still gives
+   full reviews with headings, even to a yes/no question. When
+   proposing a length rule, Bob wants it worded first without an
+   exact word count, such as one short paragraph for a single-issue
+   question, and the formatting rule kept; offer a number only if
+   that fails. After a variant shortens replies, check it on review
+   and drafting requests too, so it does not cut deliverables.
+   A variant that drops most of the prompt also drops the research
+   and sourcing rules, so it answers from memory with no research
+   calls; judge it on length and focus only, and remember research
+   results also lengthen the full prompt's answers.
+8. When Bob tests by hand and asks you to follow along, find his
+   newest chat in the local sessions table and read its text parts
+   after each turn; wait for the assistant row, since it appears
+   only when the reply finishes. Review each answer for substance
+   and for length against the question's shape, then suggest the
+   next message and what a good answer to it looks like. For a
+   latency question, read the service's per-turn usage log: time to
+   first token, time to first visible text, and output tokens
+   against the visible words; the gap is hidden reasoning, usually
+   the largest share, while the system prompt's size barely matters
+   once the prefix is cached.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
