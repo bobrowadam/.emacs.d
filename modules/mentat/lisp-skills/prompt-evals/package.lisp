@@ -26,6 +26,21 @@
 5. Remember the limit: a final-request rerun only changes the wording
    of the last reply. Test changes to tool guidance, which alter what
    the agent searches or calls, with full replays.
+6. Bob also judges prompt variants by hand, for qualitative feel, in
+   the local web app. Give him a local-only prompt switch: variant
+   files in a folder beside the service's prompt, read fresh on every
+   turn so an edit needs no restart, chosen by a dev-only composer
+   picker that sends the name with each request, plus a dev-only
+   Regenerate button on the latest answer that reuses the chat
+   library's existing regenerate or retry path. Fall back to the
+   default prompt for an unknown or path-like name and log a warning.
+   List variants through an API endpoint rather than a client-side
+   file glob, so new files appear without rebuilding the client. Keep
+   it out of PRs as a saved patch in the replay directory. Confirm it
+   end to end in the browser: send, switch variant, Regenerate, and
+   check the service log shows the variant arrived. For his test
+   chats, write plausible synthetic chats modeled on the production
+   case mix, never customer data, ending on an unanswered user turn.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
