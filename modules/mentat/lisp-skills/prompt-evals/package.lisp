@@ -38,6 +38,10 @@
    Regenerate button on the latest answer that reuses the chat
    library's existing regenerate or retry path. Fall back to the
    default prompt for an unknown or path-like name and log a warning.
+   Log the chosen variant name at info on every turn too: when Bob
+   asks for a review of his chat, read its turns from the local
+   database's message and text-part tables, and only that log tells
+   which prompt produced each answer; without it, ask him.
    List variants through an API endpoint rather than a client-side
    file glob, so new files appear without rebuilding the client. Keep
    it out of PRs as a saved patch in the replay directory. Confirm it
