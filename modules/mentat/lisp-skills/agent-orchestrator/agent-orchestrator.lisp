@@ -51,7 +51,9 @@ handoff prompt, read references/pr-review-dispatch.md.
 Unqualified status, report, and start report mean a read-only report on every
 registered sub-session's task, not just the last topic. Walk
 SESSIONS:LIST-CHILDREN recursively from the orchestrator, including idle and
-closed descendants. Check bounded transcript reads and verify task state
+closed descendants. Do not substitute LIST-SESSIONS :DIRECTORY for the main
+checkout: it matches that exact directory and misses sessions in worktrees.
+Check bounded transcript reads and verify task state
 against the backlog, branch, or tracker when applicable. Report completed
 tasks briefly and highlight open work and blockers. A named subject or
 check again limits the report to that subject. Omit unrelated history and
@@ -59,7 +61,9 @@ the orchestrator. Do not display buffers or
 move Bob's point. When you need a known session's transcript path, take
 SESSION_FILE from (sessions:read-transcript id :max-records 1), rather than
 inferring it from one Pi profile's storage directory: Mentat sessions can
-be recorded under different Pi agent directories. For a child's latest
+be recorded under different Pi agent directories. Do not glob those
+directories in the shell: their names begin with `--`, so `ls` parses the
+matches as options and finds nothing. For a child's latest
 reply, read the last assistant text record from the tail of that file;
 SEARCH-TRANSCRIPT needs a query and READ-TRANSCRIPT reads forward only.
 When Bob answers an earlier question, recheck the PR or issue before
