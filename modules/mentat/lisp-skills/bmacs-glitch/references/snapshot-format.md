@@ -27,7 +27,15 @@ isolated helper uses the installed app. On the test frame, verify the new
 capability and then check both callers: the native fixture should accept the
 anchor, and the real Mentat replay should create a handle whose anchor spans
 the label and whose sampled rect is visible after redisplay. An accepted
-native anchor alone does not prove Mentat used it. For each font, capture
+native anchor alone does not prove Mentat used it.
+
+To replay transient activity, keep VUI's normal render delay; a batch
+fixture that binds `vui-render-delay` to nil can leave the label unrendered.
+Display the conversation in the isolated frame before feeding events, call
+`(vui-flush-sync)`, refresh the activity, and force redisplay. Check that
+the label exists before diagnosing a missing decoration.
+
+For each font, capture
 the same isolated window once without shimmer and then across a full sweep.
 Within the label crop, compare brightened pixels to the unanimated glyphs:
 require a visible highlight, then check for brightening outside the glyphs.
