@@ -53,6 +53,11 @@
    reminder cuts filler such as tables, recaps and offers, but not
    extra related points on a short question; say the length for a
    single-issue question in the reminder if that is the target.
+   An answer-only-what-was-asked reminder also drops the one unasked
+   point a careful lawyer would add, and a clause allowing points
+   whose omission would cause real harm does not bring it back: the
+   model picks extras by how closely they relate to the question,
+   not by stakes, so report that trade-off rather than tuning it.
    Log the chosen variant name, and any reminder text, at info on
    every turn too: when Bob
    asks for a review of his chat, read its turns from the local
@@ -114,7 +119,11 @@
    first token, time to first visible text, and output tokens
    against the visible words; the gap is hidden reasoning, usually
    the largest share, while the system prompt's size barely matters
-   once the prefix is cached.
+   once the prefix is cached. When a turn reports a tool error, trace
+   it before judging the prompt: follow the agent service's HTTP
+   error log to the called service's log by request ID, since a local
+   setup fault, such as expired cloud credentials, surfaces as a
+   generic 500.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
