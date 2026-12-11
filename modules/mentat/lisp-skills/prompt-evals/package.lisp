@@ -138,7 +138,14 @@
    one behavior the base never exercised, such as document
    citations or product questions, give him one test message and
    the expected pass or failure, and propose the smallest wording
-   only once a test fails. Before proposing a rule, grep the tool
+   only once a test fails. Start with the bare rule, such as the tag
+   format alone, and compare its word count with the default prompt's
+   section; add a clause, such as where the tag goes, only after a
+   test shows that failure. Confirm a pass from the stored reply
+   text, such as a literal <cite tag, not from the answer reading
+   well. A test account's library may hold only files the agent
+   created in earlier test chats; attach one of those rather than
+   uploading customer documents. Before proposing a rule, grep the tool
    definitions for it: tool descriptions still reach the model, so a
    rule they already state, such as when to create a document, needs
    no prompt words. Prioritize behaviors whose break is silent or
