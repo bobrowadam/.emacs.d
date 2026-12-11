@@ -145,7 +145,12 @@
    text, such as a literal <cite tag, not from the answer reading
    well. A test account's library may hold only files the agent
    created in earlier test chats; attach one of those rather than
-   uploading customer documents. For an editing test, ask for a
+   uploading customer documents. Write test messages in the language
+   Bob tests in, such as Hebrew, and name each file to attach. For a
+   multi-file test, tell him to attach the files as composer chips:
+   without attachments the agent lists the library, whose listing
+   reads the search index, so unindexed agent-created files look
+   absent. For an editing test, ask for a
    change the document cannot already contain, such as a new clause,
    since earlier test chats may have made the obvious edit. Before proposing a rule, grep the tool
    definitions for it: tool descriptions still reach the model, so a
@@ -173,7 +178,9 @@
    Treat a removed behavior as broken only when unintended, and note
    each deliberate break, such as dropped closing offers.
    Propose a rule only for a failure seen in a test, not a risk:
-   an uncited claim is not a failure until shown wrong. Check a
+   an uncited claim is not a failure until shown wrong. Bob accepts
+   mild excess, such as a short restatement of a proposed edit or
+   one unasked sentence, rather than adding words for it. Check a
    doubtful legal claim against the primary source, such as the
    statute text, before calling it a failure, since recollection of
    the law can predate an amendment. Bob wants
