@@ -148,7 +148,14 @@
    uploading customer documents. Before proposing a rule, grep the tool
    definitions for it: tool descriptions still reach the model, so a
    rule they already state, such as when to create a document, needs
-   no prompt words. Prioritize behaviors whose break is silent or
+   no prompt words, but still check the output format: a tool can be
+   called correctly while its result comes back in its provider's
+   style, such as research links wrapped in parentheses and titled by
+   domain rather than source name. Check each link's title, wrapping
+   and position, and that its URL came from the tool. After an
+   iteration passes, commit the experiment state as a local
+   checkpoint, without pushing, before starting the next one.
+   Prioritize behaviors whose break is silent or
    user-visible, such as citation tags the client renders as chips.
    Treat a removed behavior as broken only when unintended, and note
    each deliberate break, such as dropped closing offers.
