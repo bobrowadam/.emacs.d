@@ -231,8 +231,12 @@ satisfy other skip conditions, such as a missing GPU capability. Pass the
 session directory (or the explicit worktree), not UIOP:GETCWD, which is
 the kernel process directory. For a display-dependent replay smoke, put
 the fixture's conversation buffer in the isolated frame's selected window
-before delivering its events and redisplay there. Running ERT in a
-graphical frame alone does not display buffers created by the test.
+before delivering its events and redisplay there. For transient activity
+rows, keep VUI's normal render delay and call (vui-flush-sync) after
+feeding the events, before refreshing the activity and forcing redisplay.
+A batch fixture that binds vui-render-delay to nil can leave the row
+unrendered in this replay. Check that the target text exists before
+diagnosing a missing native decoration.
 
 When ERT needs a deterministic timer, intercept only its target callback
 in run-at-time and delegate all other callbacks to the original function.

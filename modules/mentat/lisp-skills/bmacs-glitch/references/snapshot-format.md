@@ -21,10 +21,13 @@ coordinates agree, check text-mask baseline and font metrics rather than
 the row anchor. Reproduce with the exact captured font and size, and
 compare against another font before changing a global baseline offset.
 
-To test a native mask change, build and run the patched Bmacs separately.
-Confirm that the fixture calls the changed path (for example, assert
-`gpu-decoration-anchor` returns a handle); check the real caller separately
-before calling a native-only prototype a Mentat fix. For each font, capture
+To test a native mask change, build the patched Bmacs and start that bundle's
+`Contents/MacOS/Emacs` with `-Q` on a private daemon socket; the default
+isolated helper uses the installed app. On the test frame, verify the new
+capability and then check both callers: the native fixture should accept the
+anchor, and the real Mentat replay should create a handle whose anchor spans
+the label and whose sampled rect is visible after redisplay. An accepted
+native anchor alone does not prove Mentat used it. For each font, capture
 the same isolated window once without shimmer and then across a full sweep.
 Within the label crop, compare brightened pixels to the unanimated glyphs:
 require a visible highlight, then check for brightening outside the glyphs.
