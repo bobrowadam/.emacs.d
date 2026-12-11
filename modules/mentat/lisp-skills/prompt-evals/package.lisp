@@ -162,10 +162,17 @@
    checkpoint, without pushing, before starting the next one.
    Prioritize behaviors whose break is silent or
    user-visible, such as citation tags the client renders as chips.
+   A convention only the client knows, such as a fenced block tag it
+   renders as a copy card, fails for certain once dropped: restore it
+   without testing, and test only dropped rules the model might
+   follow from tool descriptions alone.
    Treat a removed behavior as broken only when unintended, and note
    each deliberate break, such as dropped closing offers.
    Propose a rule only for a failure seen in a test, not a risk:
-   an uncited claim is not a failure until shown wrong. Bob wants
+   an uncited claim is not a failure until shown wrong. Check a
+   doubtful legal claim against the primary source, such as the
+   statute text, before calling it a failure, since recollection of
+   the law can predate an amendment. Bob wants
    rules clear and simple, so prefer one standalone sentence over
    an exception carved into an existing rule, and weigh a product
    change, such as a button, against prompt words. Before adding
