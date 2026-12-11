@@ -184,10 +184,13 @@
    try, into the visible reply. Bob does not want narration banned:
    progress notes between tool calls show work is happening, and a
    prompt rule against next-step notes did not stop the leak anyway.
-   Treat a note running into the answer as a display fault, since the
-   chat joins a turn's text blocks into one part, and fix it in code,
-   such as a break between blocks split by a tool call; keep any prompt
-   rule to not naming tools. When a tool's gate cannot trigger on
+   Treat a note running into the answer as a persistence fault and fix
+   it in code; keep any prompt rule to not naming tools. The live
+   stream closes the text part before each tool call, but the chat
+   service saves all of a turn's text deltas as one part ahead of the
+   tool parts, so the run-in shows only after a reload or Regenerate.
+   Read the raw rows, one per part, before diagnosing: a dump that
+   joins text parts with no separator fakes the same run-in. When a tool's gate cannot trigger on
    the test account, such as a large-scope offer with only a few files,
    the model's stored reasoning stating the gate counts as the pass.
    To retest a failure that depends on a tool path, such as a leak
