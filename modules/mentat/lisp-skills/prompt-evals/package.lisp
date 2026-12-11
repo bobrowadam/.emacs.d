@@ -124,6 +124,13 @@
    error log to the called service's log by request ID, since a local
    setup fault, such as expired cloud credentials, surfaces as a
    generic 500.
+   Keep a numbered list of the exact messages Bob sends and each
+   turn's word count under each variant. Once the variant or
+   reminder changed mid-chat, the turns no longer compare, so
+   when he settles on settings, give him the list to resend in a
+   fresh chat and compare each turn with its earlier versions.
+   Watch drafting turns for a draft written in the chat and again
+   into a document: it doubles the longest output and its time.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
