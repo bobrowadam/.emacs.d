@@ -21,6 +21,17 @@ coordinates agree, check text-mask baseline and font metrics rather than
 the row anchor. Reproduce with the exact captured font and size, and
 compare against another font before changing a global baseline offset.
 
+To test a native mask change, build and run the patched Bmacs separately.
+Confirm that the fixture calls the changed path (for example, assert
+`gpu-decoration-anchor` returns a handle); check the real caller separately
+before calling a native-only prototype a Mentat fix. For each font, capture
+the same isolated window once without shimmer and then across a full sweep.
+Within the label crop, compare brightened pixels to the unanimated glyphs:
+require a visible highlight, then check for brightening outside the glyphs.
+Keep the scale and crop fixed and allow for antialiased edges. If measuring a
+cached mask, report bitmap creation separately from a redisplay or scroll
+update; a mask microbenchmark does not measure either of those paths.
+
 ## Check whether a decoration follows its text
 
 In isolated Bmacs, redisplay and sample the affected mark itself and its
@@ -35,8 +46,11 @@ scroll sync callbacks in the fixture buffer, then insert visible lines
 above the anchor and redisplay. Find the same anchor at its new buffer
 position and sample both again. Require the text to stay visible and its
 Y to change, then compare the mark's offset from its anchor before and
-after. A scroll that redisplay undoes can otherwise make a fixed-position
-mark look correct.
+after. To test scrolling itself, put window point on the label, call
+`set-window-start` with the label position, then `force-window-update` on
+that window and `(redisplay t)`. Verify `window-start` and the anchor's
+visible Y actually changed before checking the mark; redisplay can undo a
+requested scroll.
 
 ## Outlines and rails
 
