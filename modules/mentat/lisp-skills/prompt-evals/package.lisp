@@ -181,14 +181,23 @@
    cell, check that the client's Markdown renderer handles it there.
    Read each turn's stored parts in order, not only its text: a failed
    tool call can leak the model's next-step note, such as which tool to
-   try, into the visible reply. When a tool's gate cannot trigger on
+   try, into the visible reply. Bob does not want narration banned:
+   progress notes between tool calls show work is happening, and a
+   prompt rule against next-step notes did not stop the leak anyway.
+   Treat a note running into the answer as a display fault, since the
+   chat joins a turn's text blocks into one part, and fix it in code,
+   such as a break between blocks split by a tool call; keep any prompt
+   rule to not naming tools. When a tool's gate cannot trigger on
    the test account, such as a large-scope offer with only a few files,
    the model's stored reasoning stating the gate counts as the pass.
    To retest a failure that depends on a tool path, such as a leak
    after a tool error, read each run's tool calls in the service log
    and judge only runs that took that path; a regeneration may skip
-   it. Regenerate replaces the stored answer, so ask Bob to say check
-   after each one.
+   it. To force that path, make the tool fail on every call with a
+   temporary, marked stub in its handler, such as an error saying it
+   is not ready and to use other tools, and remove it after the test;
+   do not change the tool's real error message for a test. Regenerate
+   replaces the stored answer, so ask Bob to say check after each one.
    Treat a removed behavior as broken only when unintended, and note
    each deliberate break, such as dropped closing offers.
    Propose a rule only for a failure seen in a test, not a risk:
