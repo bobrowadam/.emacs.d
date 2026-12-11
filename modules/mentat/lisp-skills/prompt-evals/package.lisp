@@ -38,6 +38,15 @@
    Regenerate button on the latest answer that reuses the chat
    library's existing regenerate or retry path. Fall back to the
    default prompt for an unknown or path-like name and log a warning.
+   To test a per-turn reminder, such as a short be-concise line,
+   read an optional NAME.reminder.txt beside the variant fresh each
+   turn and append it to the newest user message before the request
+   is built, reusing the code path that appends the reply-language
+   instruction. That keeps it out of stored history, so copies do
+   not pile up, and after the cache mark, so it costs only its own
+   tokens. Tool results follow it in a tool-calling turn, so repeat
+   it after each result, as the language instruction is, if it
+   proves useful there.
    Log the chosen variant name at info on every turn too: when Bob
    asks for a review of his chat, read its turns from the local
    database's message and text-part tables, and only that log tells
@@ -78,6 +87,9 @@
    each rule to the mode it comes from before testing: mixing a
    teaching mode's give-a-step-and-stop rule into a concise mode's
    thorough-for-open-ended rule leaves the model to ignore one.
+   SolveIt's modes are system-prompt paragraphs only; per turn it
+   injects just warnings, such as missing variables, not style
+   reminders.
    Keep the concise mode's closing rule, no follow-up question or
    offer after a factual answer, since dropping it brings back
    'I can draft…' endings. Before attributing a length or latency
