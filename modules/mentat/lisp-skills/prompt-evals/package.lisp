@@ -152,7 +152,11 @@
    called correctly while its result comes back in its provider's
    style, such as research links wrapped in parentheses and titled by
    domain rather than source name. Check each link's title, wrapping
-   and position, and that its URL came from the tool. After an
+   and position, and that its URL came from the tool. Fix a tool's
+   format at its source rather than with prompt words, which every
+   turn pays for: log the tool's raw provider output temporarily,
+   find where the code renders it, fix that with a test, and remove
+   the log. A rule only that tool's turns need belongs in its result. After an
    iteration passes, commit the experiment state as a local
    checkpoint, without pushing, before starting the next one.
    Prioritize behaviors whose break is silent or
