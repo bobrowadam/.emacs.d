@@ -156,13 +156,21 @@
    format at its source rather than with prompt words, which every
    turn pays for: log the tool's raw provider output temporarily,
    find where the code renders it, fix that with a test, and remove
-   the log. A rule only that tool's turns need belongs in its result. After an
+   the log. A rule only that tool's turns need, such as copying its
+   titled links, belongs in its description or result. After an
    iteration passes, commit the experiment state as a local
    checkpoint, without pushing, before starting the next one.
    Prioritize behaviors whose break is silent or
    user-visible, such as citation tags the client renders as chips.
    Treat a removed behavior as broken only when unintended, and note
    each deliberate break, such as dropped closing offers.
+   Propose a rule only for a failure seen in a test, not a risk:
+   an uncited claim is not a failure until shown wrong. Bob wants
+   rules clear and simple, so prefer one standalone sentence over
+   an exception carved into an existing rule, and weigh a product
+   change, such as a button, against prompt words. Before adding
+   context, such as the current date, check what the per-turn
+   context already supplies.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
