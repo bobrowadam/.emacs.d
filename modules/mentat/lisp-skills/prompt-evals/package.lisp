@@ -145,7 +145,9 @@
    text, such as a literal <cite tag, not from the answer reading
    well. A test account's library may hold only files the agent
    created in earlier test chats; attach one of those rather than
-   uploading customer documents. Before proposing a rule, grep the tool
+   uploading customer documents. For an editing test, ask for a
+   change the document cannot already contain, such as a new clause,
+   since earlier test chats may have made the obvious edit. Before proposing a rule, grep the tool
    definitions for it: tool descriptions still reach the model, so a
    rule they already state, such as when to create a document, needs
    no prompt words, but still check the output format: a tool can be
@@ -157,7 +159,9 @@
    turn pays for: log the tool's raw provider output temporarily,
    find where the code renders it, fix that with a test, and remove
    the log. A rule only that tool's turns need, such as copying its
-   titled links, belongs in its description or result. After an
+   titled links, or not restating proposed edits in chat, belongs in
+   its description or result: the model sees it only when the tool is
+   offered, so other turns pay nothing. After an
    iteration passes, commit the experiment state as a local
    checkpoint, without pushing, before starting the next one.
    Prioritize behaviors whose break is silent or
