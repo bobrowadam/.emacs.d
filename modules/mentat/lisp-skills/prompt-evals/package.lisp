@@ -47,7 +47,9 @@
    tokens. Tool results follow it in a tool-calling turn, so repeat
    it after each result, as the language instruction is, if it
    proves useful there. Give the reminder file an extension the dev
-   file sync covers, or diff the pod's copy after each edit: Skaffold
+   file sync covers, or after each edit copy it in with
+   kubectl exec -i deploy/SERVICE -- sh -c 'cat > /app/PATH' < PATH
+   and diff the pod's copy: Skaffold
    syncs only the globs it lists, such as .py and .md, so a .txt edit
    silently leaves the old reminder running. A bare be-concise
    reminder cuts filler such as tables, recaps and offers, but not
@@ -131,6 +133,18 @@
    fresh chat and compare each turn with its earlier versions.
    Watch drafting turns for a draft written in the chat and again
    into a document: it doubles the longest output and its time.
+9. Bob builds a prompt up from a stripped base in very small
+   iterations, keeping each added word minimal. Per iteration, pick
+   one behavior the base never exercised, such as document
+   citations or product questions, give him one test message and
+   the expected pass or failure, and propose the smallest wording
+   only once a test fails. Before proposing a rule, grep the tool
+   definitions for it: tool descriptions still reach the model, so a
+   rule they already state, such as when to create a document, needs
+   no prompt words. Prioritize behaviors whose break is silent or
+   user-visible, such as citation tags the client renders as chips.
+   Treat a removed behavior as broken only when unintended, and note
+   each deliberate break, such as dropped closing offers.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
