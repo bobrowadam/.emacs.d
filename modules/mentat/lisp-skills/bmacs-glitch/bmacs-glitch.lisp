@@ -389,14 +389,8 @@ rendered button and compare the revealed text, including any log path,
 with the original record. Capture the frame before STOP when appearance
 matters beyond state.
 
-For Learning receipts, open the replayed receipt and verify that the patch
-appears inline with the worker notes, not in a second buffer. If the
-patch is missing, check the full receipt hash with `git -C REPO cat-file -t
-HASH` in the worker's skill repository and compare it with the repositories
-resolved from the running editor's mentat-learning-skill-roots. The saved
-receipt carries a hash, not a repository path. Reproduce with the same roots
-and wait for the async lookup to finish before asserting that the receipt
-contains the patch, not just its heading or loading text.
+For missing Learning patches, see Learning receipt patches in
+references/known-issues.md.
 
 To check a rendering change on every path, feed the same saved records
 live, replay that capture, then REPLAY-HISTORY the records, and compare

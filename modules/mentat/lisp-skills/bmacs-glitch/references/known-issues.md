@@ -18,6 +18,17 @@ Check a report against these before investigating from scratch.
 2. Distinguish what started the run from what arrived during it. Read the Pi branch's run markers and message ordering, and trace the producer that starts a run versus the producer that appends context to an existing one. The last notice before an answer is not evidence that it owns the answer. If fixing ownership, use durable evidence of the actual trigger and leave uncertain replies visible.
 3. Check both directions in the live-shaped fixture, its recorded replay, and saved history: a prompt answer stays visible while job output is folded, and a confirmed job-started reply still folds and can be expanded. Probe for a distinctive phrase after the preview line; the preview itself cannot tell the two cases apart.
 
+## Learning receipt patches
+
+Replay the actual saved receipt and open its card. If the patch is missing,
+check the full receipt hash with `git -C REPO cat-file -t HASH` in the
+worker's skill repository. Compare it with the repositories resolved from
+`mentat-learning-skill-roots` in the running editor: the saved receipt
+carries a hash, not a repository path. Match those roots in the reproduction
+and await the asynchronous lookup. Verify the actual patch appears inline
+with the formatted worker notes, not just a heading or loading text, and
+that no second diff buffer opens.
+
 ## Scroll jumps and stalls
 
 When a video is available, characterize the motion before choosing a replay.
