@@ -174,7 +174,14 @@
    A convention only the client knows, such as a fenced block tag it
    renders as a copy card, fails for certain once dropped: restore it
    without testing, and test only dropped rules the model might
-   follow from tool descriptions alone.
+   follow from tool descriptions alone. Before proposing a rule that
+   puts a rendered tag somewhere new, such as a citation inside a table
+   cell, check that the client's Markdown renderer handles it there.
+   Read each turn's stored parts in order, not only its text: a failed
+   tool call can leak the model's next-step note, such as which tool to
+   try, into the visible reply. When a tool's gate cannot trigger on
+   the test account, such as a large-scope offer with only a few files,
+   the model's stored reasoning stating the gate counts as the pass.
    Treat a removed behavior as broken only when unintended, and note
    each deliberate break, such as dropped closing offers.
    Propose a rule only for a failure seen in a test, not a risk:
