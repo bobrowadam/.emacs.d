@@ -46,8 +46,15 @@
    not pile up, and after the cache mark, so it costs only its own
    tokens. Tool results follow it in a tool-calling turn, so repeat
    it after each result, as the language instruction is, if it
-   proves useful there.
-   Log the chosen variant name at info on every turn too: when Bob
+   proves useful there. Give the reminder file an extension the dev
+   file sync covers, or diff the pod's copy after each edit: Skaffold
+   syncs only the globs it lists, such as .py and .md, so a .txt edit
+   silently leaves the old reminder running. A bare be-concise
+   reminder cuts filler such as tables, recaps and offers, but not
+   extra related points on a short question; say the length for a
+   single-issue question in the reminder if that is the target.
+   Log the chosen variant name, and any reminder text, at info on
+   every turn too: when Bob
    asks for a review of his chat, read its turns from the local
    database's message and text-part tables, and only that log tells
    which prompt produced each answer; without it, ask him.
