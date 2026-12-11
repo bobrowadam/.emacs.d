@@ -164,9 +164,11 @@
    turn pays for: log the tool's raw provider output temporarily,
    find where the code renders it, fix that with a test, and remove
    the log. A rule only that tool's turns need, such as copying its
-   titled links, or not restating proposed edits in chat, belongs in
-   its description or result: the model sees it only when the tool is
-   offered, so other turns pay nothing. After an
+   titled links, belongs in its description or result: the model sees
+   it only when the tool is offered, so other turns pay nothing. When
+   a tool error sends the model off course, make the error result
+   name the tools that work instead, such as the document readers
+   when the search index has no content. After an
    iteration passes, commit the experiment state as a local
    checkpoint, without pushing, before starting the next one.
    Prioritize behaviors whose break is silent or
@@ -182,6 +184,11 @@
    try, into the visible reply. When a tool's gate cannot trigger on
    the test account, such as a large-scope offer with only a few files,
    the model's stored reasoning stating the gate counts as the pass.
+   To retest a failure that depends on a tool path, such as a leak
+   after a tool error, read each run's tool calls in the service log
+   and judge only runs that took that path; a regeneration may skip
+   it. Regenerate replaces the stored answer, so ask Bob to say check
+   after each one.
    Treat a removed behavior as broken only when unintended, and note
    each deliberate break, such as dropped closing offers.
    Propose a rule only for a failure seen in a test, not a risk:
