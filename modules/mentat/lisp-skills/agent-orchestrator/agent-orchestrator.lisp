@@ -195,7 +195,8 @@ or GitHub writes, commits, merges, deploys, or cleanup. Do not steer busy
 sessions or start duplicates. Check existing sessions and worktrees before
 startup. For a matching checkout, inspect its status and unique commits;
 a related branch or a session that only explored options is not evidence
-that the requested behavior is being implemented. Recommend reopening a suitable child if its context still applies.
+that the requested behavior is being implemented.
+Recommend reopening a suitable child if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
 worktree and follow the workflow's handoff.
 
