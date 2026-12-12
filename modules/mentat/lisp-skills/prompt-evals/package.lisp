@@ -83,7 +83,9 @@ quality, not as the next step after each change.
    replaces the latest answer, include one that should get a short
    answer, such as a single yes/no point, so over-answering shows.
    The local stack's start task deletes the local namespace and
-   database, so reseed test chats after any restart.
+   database, so reseed test chats and the test library after any
+   restart; references/test-documents.md says where the library's
+   files live and how to extend it.
    When he asks for the full prompt a variant produces, render it in
    the service pod with the service's own prompt-building function
    for the test user, and save it to an owner-only file: per-user
@@ -148,9 +150,8 @@ quality, not as the next step after each change.
    section; add a clause, such as where the tag goes, only after a
    test shows that failure. Confirm a pass from the stored reply
    text, such as a literal <cite tag, not from the answer reading
-   well. A test account's library may hold only files the agent
-   created in earlier test chats; attach one of those rather than
-   uploading customer documents. Write test messages in the language
+   well. Never upload customer documents; use the saved test library
+   or files the agent created in earlier test chats. Write test messages in the language
    Bob tests in, such as Hebrew, and name each file to attach. For a
    multi-file test, tell him to attach the files as composer chips:
    without attachments the agent lists the library, whose listing
