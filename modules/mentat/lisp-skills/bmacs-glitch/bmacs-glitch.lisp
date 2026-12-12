@@ -356,6 +356,11 @@ dominate the conversation. Keep failures needing attention distinct and
 verify disclosure, timestamps and session links still work. Replay a
 collapsed row between prose and a tool, too: inspect the visible lines on
 both sides, since neighboring entries can add gaps even without a card.
+Gaps came from three places, so check each: a hidden usage row can leave
+the blank line before it visible (test INVISIBLE-P per line, not raw
+text); mentat--gpu-card-top-spacer adds an overlay gap above the next
+card that buffer text never shows; and a one-line session or peer preview
+can end with the blank line that separates tool outputs.
 
 For a requested live demo, run a harmless owned job with a unique label
 using START-JOB and let it finish independently. WAIT-JOB or JOB-RESULT
