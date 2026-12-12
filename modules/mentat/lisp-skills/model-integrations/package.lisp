@@ -4,8 +4,12 @@
 
 1. Read the provider's current official authentication and integration docs.
    Identify whether the user wants local inference, metered API access, or a
-   subscription. For hosted access, a
-   model catalog is not evidence that either the transport or login exists.
+   subscription. For subscription comparisons, check the provider's plan
+   terms and usage estimates for the same speed, effort and baseline model.
+   Separate included usage from purchased credits and API rates. Report each
+   reset window separately: a five-hour message estimate doesn't establish
+   a weekly multiplier or equal runtime on the user's workload.
+   A model catalog is not evidence that either transport or login works.
    Prefer the documented integration that owns login and refresh over
    copying credentials or porting a private endpoint. An agent subprocess
    owns its tools and approvals; don't present it as a raw model provider
@@ -13,6 +17,14 @@
 2. Verify the subprocess's effective profile before asking for another
    login. Test from the caller's environment, not just an interactive shell.
    Verify the account without printing credentials or full account payloads.
+   For an existing Pi provider in Mentat, verify the exact provider/model ID
+   in the installed Pi catalog. Compare bob-mentat.el with the live allowlists
+   by passing this Elisp to emacs-eval:
+     (mapcar (lambda (p) (cons (car p) (plist-get (cdr p) :enabled-models)))
+             mentat-pi-profiles)
+   Check each intended profile independently: a global or subagent list
+   doesn't establish picker access. Check for pending edits before loading
+   the config, since a full reload can activate unrelated changes.
    For Claude Code, match the browser sign-in flow: use `claude auth login
    --claudeai` for Continue with Google and select the work Google account.
    Use `claude auth login --sso` only for organization-managed SSO, even
