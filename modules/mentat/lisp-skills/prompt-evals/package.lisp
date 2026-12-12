@@ -2,6 +2,11 @@
   (:use #:cl)
   (:documentation "Measure how a system prompt change affects an agent's replies.
 
+Bob works in small iterations checked by hand in the local web app
+(steps 6 to 9). Propose the replays and reruns below, which take time
+and cost money, only once hand-testing gives him a good feeling about
+quality, not as the next step after each change.
+
 1. Replay real turns once on the local stack, with a local-only patch
    that saves each turn's final model request: system prompt, messages,
    tool results, tools and settings. Hook every provider path the cases
@@ -230,7 +235,8 @@ behavior changes, such as a new prompt, tool-format fixes, a trimmed
 tool schema and a new subagent, as one PR, because each separate PR
 costs its own review and eval runs: do not propose splitting a
 complementary change off to ship first. Land them in order, prompt
-first, and rerun the same eval set after each, so each effect shows.
+first, hand-testing each; once quality feels right, run the same eval
+set over the steps, so each effect shows.
 When Bob settles on a variant as the new default, follow
 references/promoting-a-variant.md to replace the prompt and remove the
 local-only switch."))
