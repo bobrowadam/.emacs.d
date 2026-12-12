@@ -38,4 +38,6 @@ See references/local-inference.md for sizing, connecting, and comparing
 local models through Mentat.
 See references/codex-app-server.md for Codex profiles and a turn probe.
 See references/tool-deferral.md for loading tool schemas on demand per
-provider and checking that the prompt cache survives."))
+provider and checking that the prompt cache survives.
+See references/bridge-prompt-capture.md for tracing Pi-to-Claude Bridge
+prompt mismatches from the live profile and replaying section order."))
