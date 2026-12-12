@@ -13,6 +13,8 @@ same check to added scope and continued sessions. Do not silently create
 issues.
 
 Before delegating, check (sessions:list-children (mentat-kernel:session-id)).
+Match session IDs with :test #'equal in FIND: its default EQL can miss a
+registered child because the registry returns fresh strings.
 Reuse a matching registered child, not an unrelated session with a familiar
 name or checkout. A message does not make its recipient a child. If no one
 owns the work, create a named task child with :parent (mentat-kernel:session-id),
@@ -48,7 +50,10 @@ handoff preview plus a redundant send-tool row. Keep mixed tool work and
 errors visible. Require click and RET on each session name to open its
 registered ID in folded and expanded views. Check grouped Session actions
 separately in live Emacs and replay: a working link on a single peer notice
-does not establish navigation in a group.
+does not establish navigation in a group. When routing and rendering change
+together, give the UI owner the runtime's emitted event shapes, including
+sender-side status events. Replay both ends: an incoming reply can render
+correctly while its sender sees a raw receipt or no failure indication.
 For a compact external notification, specify a source and short preview with the
 full message available on expansion. Keep the model-facing untrusted-data
 envelope unchanged; it belongs to delivery, not presentation. Use a
