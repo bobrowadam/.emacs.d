@@ -265,6 +265,14 @@ Capture the frame by that title when appearance matters beyond state.
   silently. Each probe returns state such as buffer-name, major-mode and faces at
   point. A malformed probe can return nil silently, so separate calls show
   which step failed.
+- Target the fixture buffer in every probe. Separate emacsclient calls do
+  not preserve the current buffer, even inside WITH-SELECTED-FRAME. For a
+  state check use (with-current-buffer BUFFER ...); for a key or screenshot
+  use (with-selected-frame bmacs-glitch--frame (switch-to-buffer BUFFER)
+  ... (redisplay t)) in the isolated instance. Check the captured image
+  for fallback text: -Q may omit optional icon packages. To exercise the
+  icon path, add the package's Elpaca build directory to load-path and
+  require it before rendering the fixture.
 - Write each probe as an Elisp string template and insert values with
   FORMAT ~S. Splicing text by string substitution mangles quoting, and
   printing a quoted Lisp form with ~S upcases its symbols, so Emacs sees
