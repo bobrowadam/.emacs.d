@@ -168,7 +168,7 @@
    a span that is exactly the provider's markup, not one that merely
    contains it: a span covering the claim too would delete claim text.
    Such a fix and the tool description serve every prompt variant, so
-   keep them in their own commit, shippable ahead of the prompt change.
+   keep them in their own commit, but on the same branch.
    A rule only that tool's turns need, such as copying its
    titled links, belongs in its description or result: the model sees
    it only when the tool is offered, so other turns pay nothing. When
@@ -224,5 +224,13 @@
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
-behavior in a separate change from edits meant to change it, so each
-can be measured against its own baseline."))
+behavior in a separate commit from edits meant to change it, so each
+can be measured against its own baseline. Bob ships a series of
+behavior changes, such as a new prompt, tool-format fixes, a trimmed
+tool schema and a new subagent, as one PR, because each separate PR
+costs its own review and eval runs: do not propose splitting a
+complementary change off to ship first. Land them in order, prompt
+first, and rerun the same eval set after each, so each effect shows.
+When Bob settles on a variant as the new default, follow
+references/promoting-a-variant.md to replace the prompt and remove the
+local-only switch."))
