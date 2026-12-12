@@ -347,6 +347,14 @@ the replay buffer; a plain call returns the view and displays nothing.
 
 Compare visual prototypes
 
+For transcript clutter, first replay one peer reply and a run of adjacent
+job and peer events. Check what already folds and which links work before
+proposing new interactions. Bob prefers muted inline rows for routine
+communication, without card backgrounds, borders or extra vertical padding.
+Try removing that styling before grouping events: even folded cards can
+dominate the conversation. Keep failures needing attention distinct and
+verify disclosure, timestamps and session links still work.
+
 Use the same rendered RPC fixture, theme, font, and frame size for every
 variant. Take a baseline, then substitute the drawing code with the
 isolated evaluator only; no live reload or product edit is needed. For
