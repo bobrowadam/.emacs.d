@@ -222,7 +222,7 @@ the login under the Keychain account that the bridge reads."
       :fallback-effort nil
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
-                       "openai-codex/gpt-6-astra"
+                       "openai-codex/gpt-6.3-astra"
                        "claude-bridge/claude-opus-5-5"
                        "claude-bridge/claude-sonnet-5-5"))
      ("Private"
@@ -238,18 +238,19 @@ the login under the Keychain account that the bridge reads."
                            "claude-bridge/claude-sonnet-5-5"))
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
+                       "openai-codex/gpt-6.3-astra"
                        "claude-bridge/claude-opus-5-5"
                        "claude-bridge/claude-sonnet-5-5"))))
 
   (mentat-enabled-models
    '("openai-codex/gpt-6.1-terra"
      "openai-codex/gpt-6.2-sol"
-     "openai-codex/gpt-6-astra"
+     "openai-codex/gpt-6.3-astra"
      "claude-bridge/claude-opus-5-5"))
 
   (mentat-subagent-enabled-models
    '("openai-codex/gpt-6.2-sol"
-     "openai-codex/gpt-6-astra"
+     "openai-codex/gpt-6.3-astra"
      "openai-codex/gpt-6-luna"
      "claude-bridge/claude-opus-5-5"))
 
@@ -331,37 +332,6 @@ the login under the Keychain account that the bridge reads."
     :tools (lisp))
 
   (mentat-reset-subagent-definitions)
-
-  (bob/mentat-define-subagent explorer
-      (bob/mentat-load-agent-and-common-instructions "explorer")
-    :description "Read-only project investigation"
-    :model "openai-codex/gpt-6.2-sol"
-    :thinking high
-    :extensions (mentat-emacs)
-    :concurrency 4)
-
-  (bob/mentat-define-subagent reviewer
-      (bob/mentat-load-agent-and-common-instructions "reviewer")
-    :description "Review one code change and optionally run read-only validation"
-    :model ("claude-bridge/claude-opus-5-5" "openai-codex/gpt-6-astra")
-    :thinking high
-    :extensions (mentat-emacs claude-bridge)
-    :concurrency 8)
-
-  (bob/mentat-define-subagent pr-reviewer
-      (bob/mentat-load-agent-and-common-instructions "pr-reviewer")
-    :description "Review one assigned PR slice using the parallel-review finding format"
-    :model ("claude-bridge/claude-opus-5-5" "openai-codex/gpt-6-astra")
-    :thinking high
-    :extensions (mentat-emacs claude-bridge)
-    :concurrency 8)
-
-  (bob/mentat-define-subagent worker
-      (bob/mentat-load-agent-and-common-instructions "worker")
-    :description "Implement one bounded, well-understood delegated change"
-    :model "openai-codex/gpt-6.2-sol"
-    :thinking high
-    :extensions (mentat-emacs))
 
   (remove-hook 'doom-modeline-mode-hook #'mentat-refresh-mode-lines)
   (add-hook 'doom-modeline-mode-hook #'mentat-refresh-mode-lines t))
