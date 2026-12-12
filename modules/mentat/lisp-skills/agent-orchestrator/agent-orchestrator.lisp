@@ -10,8 +10,16 @@ reviews, and substantial validation in separate task sessions and checkouts.
 Confirm each tracked issue or backlog item before handing off work. Include
 its ID and link, scope, evidence, and constraints in the handoff. Apply the
 same check to added scope and continued sessions. Do not silently create
-issues. If Bob asks for a dedicated session, use a matching task session or
-create a named child for that task rather than routing it to a general owner.
+issues.
+
+Before delegating, check (sessions:list-children (mentat-kernel:session-id)).
+Reuse a matching registered child, not an unrelated session with a familiar
+name or checkout. A message does not make its recipient a child. If no one
+owns the work, create a named task child with :parent (mentat-kernel:session-id),
+:handoff and :reply t. If a non-child already owns it, flag the overlap
+rather than duplicating work or silently reparenting. When Bob explicitly
+routes work to a non-child, request a reply to this session and verify it
+arrived. Ask for one final report or blocker, not just a local answer.
 For investigation-first work, ask for findings and a recommended plan,
 explicitly exclude implementation from the handoff, and report the plan
 before dispatching changes. Follow the project's PR-link requirements
@@ -187,7 +195,7 @@ or GitHub writes, commits, merges, deploys, or cleanup. Do not steer busy
 sessions or start duplicates. Check existing sessions and worktrees before
 startup. For a matching checkout, inspect its status and unique commits;
 a related branch or a session that only explored options is not evidence
-that the requested behavior is being implemented. Recommend reopening a suitable session if its context still applies.
+that the requested behavior is being implemented. Recommend reopening a suitable child if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
 worktree and follow the workflow's handoff.
 
