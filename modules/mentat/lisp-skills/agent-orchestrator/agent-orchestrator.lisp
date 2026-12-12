@@ -86,6 +86,16 @@ directories in the shell: their names begin with `--`, so `ls` parses the
 matches as options and finds nothing. For a child's latest
 reply, read the last assistant text record from the tail of that file;
 SEARCH-TRANSCRIPT needs a query and READ-TRANSCRIPT reads forward only.
+For a missing reply, check (sessions:message-status message-id) and the
+recipient's busy state. Delivered means the prompt arrived, not that the
+work ran. Find the exact handoff with (sessions:search-transcript id
+message-id) without a role filter; peer messages can lack a user role.
+Read forward from its line with SESSIONS:READ-TRANSCRIPT through the final
+response, paging past long tool results. If compaction intervened, compare
+the resumed task and checkout with the handoff: a report about an earlier
+commit is not a reply to the new assignment. Distinguish lost task context
+from failed delivery before recommending a retry.
+
 When Bob answers an earlier question, recheck the PR or issue before
 acting: it may have merged or moved since. Look up an earlier decision
 across sessions, not only in this one's ledger, because it is often made in
