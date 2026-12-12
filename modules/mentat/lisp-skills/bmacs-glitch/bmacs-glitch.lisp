@@ -59,6 +59,20 @@ Locate the glitch
   shape. Unsupported input may be ordinary Markdown, not a GPU glitch.
   If the payload is valid, replay the saved entry; if invalid, use
   (doc 'instruction-audit) to trace what guidance that turn received.
+- Wrong icon color: inspect the actual glyph after fontification in each
+  affected view, not just the helper's return value. For timestamp labels,
+  read (get-text-property POS 'line-prefix), find the icon with string-search
+  past the alignment space, then inspect (text-properties-at INDEX PREFIX).
+  Compare face priority and font-lock-face: a row foreground can win over
+  the icon, or Font Lock can restore the original colorless font spec.
+  Preserve the icon font. Redraw from the cached entry and check again
+  after redisplay; patching only the visible string won't survive a redraw.
+- Missing live marker but correct History: compare the saved request ID
+  with the displayed prompt's :entry-id and :ledger-cursor before debugging
+  faces. For Pi user cursors, locate the first native message after the
+  append cursor in get_entries order, then verify role and active branch.
+  Matching the entire transcript by text can fail on an unrelated earlier
+  prompt. Test a live append as well as replay, which already has IDs.
 - In screen and Metal: Look at faces, display properties, window layout,
   and the Metal renderer.
 - Screen only, matching a :tracked rect: Compare :properties with the image
