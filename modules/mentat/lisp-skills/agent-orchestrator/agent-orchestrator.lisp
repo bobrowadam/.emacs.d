@@ -43,6 +43,12 @@ For isolated Emacs checks that write fixtures, set the temporary home,
 registry and Pi paths before loading Mentat and assert the resolved paths
 before the first write: a registry default computed at load time can still
 point at Bob's real registry after the Emacs directory changes.
+For peer traffic, specify one expandable line per communication, not a raw
+handoff preview plus a redundant send-tool row. Keep mixed tool work and
+errors visible. Require click and RET on each session name to open its
+registered ID in folded and expanded views. Check grouped Session actions
+separately in live Emacs and replay: a working link on a single peer notice
+does not establish navigation in a group.
 For a compact external notification, specify a source and short preview with the
 full message available on expansion. Keep the model-facing untrusted-data
 envelope unchanged; it belongs to delivery, not presentation. Use a
