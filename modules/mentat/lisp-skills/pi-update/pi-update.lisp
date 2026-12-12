@@ -22,14 +22,6 @@ CLI, RPC, models, authentication, extension lifecycle, and persisted formats.
 Audit selected private and bundled extensions. Separate pre-existing failures
 from changes caused by the release.
 
-Update the CLI with its existing installation method. Confirm the semantics
-of pi update before running it. Do not update extension packages, Node,
-Effect, TypeScript, or the compiler without separate authorization. If a
-local or instrumented Pi is selected, establish why before changing it. Do
-not patch Pi core, discard instrumentation, or delete an in-use runtime.
-Changing the fnm default does not update live Emacs or its global packages.
-Preserve installed tools and the Corepack shim.
-
 Update the Pi dependency pins in each affected Mentat extension workspace.
 Regenerate lockfiles and install with the existing package manager. Limit
 release-age exceptions to the target Pi release. Verify dependency diffs and
@@ -47,15 +39,32 @@ Distinguish compilation, registration, fresh no-model startup, and exercised
 provider workflows. Isolate disposable smoke tests from live profiles and
 sessions. Load only required sources.
 
-Before changing live Pi, smoke-test the target release in isolation:
+After installing the aligned workspace dependencies and before changing live
+Pi, smoke-test the target release in isolation:
 
   (pi-update:smoke \"1.8.0\")   ; :checkout DIR, :model ID, :keep T
 
 It installs that Pi under /tmp with its own profile, routes Anthropic to a
 local mock, and runs Mentat's subscription-usage extension through a 429
 retry, resume, directory move, side fork, and the real SideSession. It makes
-no provider calls. Install the checkout's pi-extensions first. A failed run
-keeps its /tmp root for inspection.
+no provider calls. Confirm the result's :EXTENSION-PI matches the target;
+otherwise it exercised the new CLI with stale workspace dependencies. A
+failed run keeps its /tmp root for inspection. Startup and get_state only
+verify registration; they do not exercise provider prompt handling. Include
+a turn through the default provider when authorized, or report it untested.
+
+Update the CLI with its existing installation method unless Bob authorizes a
+migration. Confirm the semantics of pi update before running it. Do not
+update extension packages, Node, Effect, TypeScript, or the compiler without
+separate authorization. If a local or instrumented Pi is selected, establish
+why before changing it. Do not patch Pi core or discard instrumentation.
+For a managed-install migration, inspect the installer's noninteractive
+behavior and check live RPC process commands before choosing the sequence:
+the npm migration can uninstall the old runtime even while Pi is running.
+Preserve in-use runtimes unless Bob explicitly approves that tradeoff. Verify
+the new launcher resolves on live Emacs's PATH and its startup PATH; a shell
+check alone does not prove either. Changing the fnm default does not update
+live Emacs or its global packages. Preserve installed tools and Corepack.
 
 Use synthetic data to test persistence, compaction, reopening, observation,
 reflection, and recall. Obtain approval for provider calls and session
