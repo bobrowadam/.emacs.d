@@ -353,7 +353,17 @@ proposing new interactions. Bob prefers muted inline rows for routine
 communication, without card backgrounds, borders or extra vertical padding.
 Try removing that styling before grouping events: even folded cards can
 dominate the conversation. Keep failures needing attention distinct and
-verify disclosure, timestamps and session links still work.
+verify disclosure, timestamps and session links still work. Replay a
+collapsed row between prose and a tool, too: inspect the visible lines on
+both sides, since neighboring entries can add gaps even without a card.
+
+For a requested live demo, run a harmless owned job with a unique label
+using START-JOB and let it finish independently. WAIT-JOB or JOB-RESULT
+can consume the result before the notification arrives. After delivery,
+use save-excursion to find the label in the conversation and check
+(get-text-property (point) 'mentat-gpu-card-style) for inline and
+(invisible-p (point)) for nil. Do not echo the row in Markdown: a second
+lookalike makes the real disclosure harder to identify.
 
 Use the same rendered RPC fixture, theme, font, and frame size for every
 variant. Take a baseline, then substitute the drawing code with the
