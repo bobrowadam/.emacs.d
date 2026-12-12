@@ -24,10 +24,25 @@ the new default prompt.
    every importer of the default prompt can break.
 6. Commit locally. The history still holds the experiment checkpoint
    with the switch and capture hooks, so squash the branch into clean
-   commits before pushing.
+   commits before pushing: save a backup branch, rebuild the commits
+   on the merge base, check the tree matches the backup, and grep the
+   diff for local-only markers and absolute paths. Then rebase onto
+   `origin/main`. When the default prompt file conflicts, keep the new
+   prompt, and list the rules main added to the old one since the
+   branch was cut (`git log MERGE-BASE..origin/main -- PROMPT-FILE`):
+   they are teammates' recent fixes the new prompt silently undoes.
+   Rerun the full suite after the rebase.
 7. Tell Bob which other surfaces share the default prompt, such as the
    Word and Outlook add-ins: they get the new prompt untested, and the
    rules it dropped for them need eval cases.
+8. Write the eval cases for the dropped rules as an Org note in
+   grove, not in the repo. Inventory every behavior the old prompt on
+   `origin/main` covered that the new one drops, and group the cases
+   by where each rule should live if a test fails: a planned
+   subagent, such as editing, a tool's description, the prompt, or the
+   per-turn reminder. Give each case a message to send and what
+   passing looks like, tag the rules teammates added recently with
+   their ticket so they run first, and note deliberate breaks.
 
 ## Git pitfalls
 
