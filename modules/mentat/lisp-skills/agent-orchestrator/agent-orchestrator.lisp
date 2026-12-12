@@ -69,7 +69,13 @@ If a view would render full tool results, measure the switch through redisplay
 on typical and large retained results, against the bounded baseline. If slow,
 profile buffer construction separately from redisplay before proposing GPU work.
 Keep a ready view shortcut separable from a slower preview change.
-For streaming UI, inspect the affected tool's own preview while that tool
+For streaming UI, specify whether updates arrive during argument generation
+or execution. For Lisp edits, request one standalone native-style diff per
+file change as it lands, not a guess from generated code: paths and edits
+can be computed. Verify with two edits separated by a pause in one call;
+the first diff must appear before the second edit. Keep unrelated output
+and errors visible without a redundant edit-only row.
+Inspect the affected tool's own preview while that tool
 is still running, then again after it completes. A completed preview shown
 while another tool runs does not demonstrate that the preview streams.
 Report mockups, shipped controls, and live behavior separately.
