@@ -301,6 +301,12 @@ folded reply with a visible preview immediately before a new assistant
 response starting with grouped tools. Capture the redisplayed isolated
 frame and verify the outer response outline clears the last preview line:
 adjacent buffer lines alone cannot rule out a border crossing the text.
+Measure the preview row's pixel bottom with pos-visible-in-window-p and
+compare it with the outline rect from gpu--decoration-state. A card's top
+spacer and the response chrome's spacer can share one newline at equal
+priority, so check which overlay's line-height wins there. After loading
+changed card code into an existing fixture, toggle mentat-gpu-cards-mode
+off and on before measuring: existing overlays keep their old spacers.
 
 For a requested live demo, run a harmless owned job with a unique label
 using START-JOB and let it finish independently. WAIT-JOB or JOB-RESULT

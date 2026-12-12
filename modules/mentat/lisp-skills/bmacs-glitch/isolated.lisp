@@ -138,7 +138,8 @@ Pi RPC event objects, one JSON string per line, in wire order (not RPC
 responses or diagnostic records). No Pi process starts. Leave BUFFER-NAME
 visible in the isolated frame; the name must not already be in use.
 Return the absolute pathname of a new diagnostic JSONL file in DIRECTORY.
-Relative replay uses the elapsed timings of this feed, not of its source."
+Relative replay uses the elapsed timings of this feed, not of its source.
+The buffer enables mentat-gpu-cards-mode, as REPLAY-HISTORY does."
   (check-type buffer-name string)
   (unless (and (consp events)
                (every (lambda (event)
@@ -171,6 +172,8 @@ Relative replay uses the elapsed timings of this feed, not of its source."
           (setq view (mentat--buffer-create ~S)
                 buffer (mentat--buffer-buffer view))
           (set-window-buffer (selected-window) buffer)
+          ;; Match replay-history: -Q does not enable card decorations.
+          (with-current-buffer buffer (mentat-gpu-cards-mode 1))
           (setf (mentat--buffer-session view) session
                 (mentat--rpc-connection-event-handler connection)
                 (apply-partially
