@@ -296,7 +296,11 @@ Gaps came from three places, so check each: a hidden usage row can leave
 the blank line before it visible (test INVISIBLE-P per line, not raw
 text); mentat--gpu-card-top-spacer adds an overlay gap above the next
 card that buffer text never shows; and a one-line session or peer preview
-can end with the blank line that separates tool outputs.
+can end with the blank line that separates tool outputs. Also replay a
+folded reply with a visible preview immediately before a new assistant
+response starting with grouped tools. Capture the redisplayed isolated
+frame and verify the outer response outline clears the last preview line:
+adjacent buffer lines alone cannot rule out a border crossing the text.
 
 For a requested live demo, run a harmless owned job with a unique label
 using START-JOB and let it finish independently. WAIT-JOB or JOB-RESULT
