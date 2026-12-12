@@ -16,6 +16,13 @@ Check a report against these before investigating from scratch.
   without reopening or replaying them. Regenerate the labels from the
   existing view model on activation; a fresh replay bypasses cached
   strings, and redisplay alone does not rebuild them.
+- Delayed marker changes: in an isolated test, stub the RPC sender to save
+  its callback. Toggle once and inspect both views before invoking it. If
+  entry IDs need a separate lookup, check the preview before and after that
+  lookup too. Complete the write with success, then repeat with failure and
+  verify rollback to the saved mark. Check the explicit action sent on a
+  second toggle while the first is pending: reading only saved state can
+  send the same action twice.
 - Missing live marker but correct History: compare the saved request ID
   with the displayed prompt's :entry-id and :ledger-cursor before debugging
   faces. For Pi user cursors, locate the first native message after the
