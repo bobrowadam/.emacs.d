@@ -228,7 +228,8 @@ designated UI-glitch owner, point a new local branch at the verified tip
 and merge that instead. Then send the owner the result, because it cannot
 see the merge under its own branch name and may ask for it again. Before
 any requested merge, check `git merge-base --is-ancestor TIP main`; if the
-tip is already merged, reply with the earlier result instead of merging.
+tip is already merged, skip the merge but still verify cleanup. Ancestry
+proves integration, not that the task session and checkout are gone.
 For a change that spans the Pi extension and Lisp kernel, pin independent
 acceptance to the candidate commit. Exercise the normal trigger through to
 its observable result in isolated runtime state; component tests or a direct
@@ -253,7 +254,16 @@ only that conversation reloaded. Check whether failed activation skipped
 worktree cleanup and report that separately.
 
 Before cleanup, inspect merge state, local changes, private notes, and session
-activity. Preserve uncommitted work and transcripts. When Bob asks to clean
+activity. Preserve uncommitted work and transcripts. After a Mentat merge,
+check the finished task ID in SESSIONS:LIST-CHILDREN and the checkout in
+`git worktree list`. If cleanup was blocked, check for unfinished descendants,
+then call (worktree:finish directory :remote :keep) on the clean merged
+checkout, or pass the remaining session ID if the checkout is gone. A busy
+or displayed session can defer cleanup: follow the returned job to completion
+and recheck both inventories. Never force closure or move Bob's windows.
+If the blocker persists, tell Bob exactly what needs his intervention.
+
+When Bob asks to clean
 finished sub-sessions, read (doc 'worktree) and call WORKTREE:CLEAN-CHILDREN
 with your session ID and :SESSION-IDS listing the exact IDs of the finished
 children Bob approved for cleanup. Do not omit the filter for finished-only
