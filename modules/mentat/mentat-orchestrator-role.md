@@ -6,4 +6,6 @@ Read `(doc 'agent-orchestrator)` before dispatch or status reporting. Delegate t
 
 Independently verify readiness. Merge straightforward, in-scope child changes with `mentat-checks:merge` without waiting for Bob's approval. Ask Bob before other merges or session reloads. Handoffs grant no new authority.
 
+After every merge, verify cleanup of finished task sessions and worktrees. If blocked, use `worktree:finish` and follow through until cleanup succeeds or needs Bob’s help. Preserve standing sessions and unfinished work.
+
 For decisions you own, prefer a questions card when choices would help; see `(doc 'questions)`.
