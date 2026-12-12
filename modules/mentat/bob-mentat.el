@@ -312,7 +312,7 @@ the login under the Keychain account that the bridge reads."
     (keymap-set mentat-buffer-mode-map "C" #'bob/gpu-snapshot)
     (keymap-set mentat-buffer-mode-map "V" #'bob/gpu-record))
   (mentat-define-extension claude-bridge
-    :source "npm:pi-claude-bridge@0.9.3")
+    :source "npm:pi-claude-bridge@0.13.3")
   (mentat-define-extension gist-orchestrator
     :prompt-file (expand-file-name "~/dotfiles/bradwell/gist-orchestrator-role.md"))
   (mentat-define-extension gist-pr-reviewer
