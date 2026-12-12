@@ -163,7 +163,13 @@
    format at its source rather than with prompt words, which every
    turn pays for: log the tool's raw provider output temporarily,
    find where the code renders it, fix that with a test, and remove
-   the log. A rule only that tool's turns need, such as copying its
+   the log. Grep every caller of the function you change, since a
+   shared renderer can also rewrite replayed history, and replace only
+   a span that is exactly the provider's markup, not one that merely
+   contains it: a span covering the claim too would delete claim text.
+   Such a fix and the tool description serve every prompt variant, so
+   keep them in their own commit, shippable ahead of the prompt change.
+   A rule only that tool's turns need, such as copying its
    titled links, belongs in its description or result: the model sees
    it only when the tool is offered, so other turns pay nothing. When
    a tool error sends the model off course, make the error result
