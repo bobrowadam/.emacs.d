@@ -2,6 +2,22 @@
 
 Check a report against these before investigating from scratch.
 
+- Wrong icon color: inspect the actual glyph after fontification in each
+  affected view, not just the helper's return value. For timestamp labels,
+  read (get-text-property POS 'line-prefix), find the icon with string-search
+  past the alignment space, then inspect (text-properties-at INDEX PREFIX).
+  Compare face priority and font-lock-face: a row foreground can win over
+  the icon, or Font Lock can restore the original colorless font spec.
+  Preserve the icon font. Redraw from the cached entry and check again
+  after redisplay; patching only the visible string won't survive a redraw.
+- Missing live marker but correct History: compare the saved request ID
+  with the displayed prompt's :entry-id and :ledger-cursor before debugging
+  faces. For Pi user cursors, locate the first native message after the
+  append cursor in get_entries order, then verify role and active branch.
+  Matching the entire transcript by text can fail on an unrelated earlier
+  prompt. Test a live append as well as replay, which already has IDs.
+
+
 - An intermittent thin cream outline near the frame bottom, absent from Metal readbacks, has no identified source.
 - A partly drawn Mentat response card outline matches an interrupted `:stroke-end` trace. Take two snapshots about a second apart before calling it stuck.
 - A response card outline can briefly extend past the card while streaming with tool calls. Changing Bmacs anchor commits did not fix it in isolation, so get a snapshot or RPC capture from a recording session, such as Gist Orchestrator in bradwell-monorepo, before changing anything.
