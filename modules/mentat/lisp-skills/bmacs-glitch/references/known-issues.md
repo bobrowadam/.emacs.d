@@ -8,14 +8,28 @@ Check a report against these before investigating from scratch.
   past the alignment space, then inspect (text-properties-at INDEX PREFIX).
   Compare face priority and font-lock-face: a row foreground can win over
   the icon, or Font Lock can restore the original colorless font spec.
-  Preserve the icon font. Redraw from the cached entry and check again
-  after redisplay; patching only the visible string won't survive a redraw.
+  Preserve the icon font, and avoid leaving a competing colorless
+  font-lock-face on the glyph. If a freshly generated glyph is correct but
+  an open view is not, reproduce a warm activation: render the affected
+  rows with the older code in isolated Bmacs, load the changed modules via
+  mentat-load-changed-modules, and capture the same views after redisplay
+  without reopening or replaying them. Regenerate the labels from the
+  existing view model on activation; a fresh replay bypasses cached
+  strings, and redisplay alone does not rebuild them.
 - Missing live marker but correct History: compare the saved request ID
   with the displayed prompt's :entry-id and :ledger-cursor before debugging
   faces. For Pi user cursors, locate the first native message after the
   append cursor in get_entries order, then verify role and active branch.
   Matching the entire transcript by text can fail on an unrelated earlier
   prompt. Test a live append as well as replay, which already has IDs.
+- Delayed state change after a key: trace command discovery, transport
+  acknowledgment, durable update, and view refresh separately. In the
+  isolated fixture, hold the RPC response callback and redisplay each
+  affected view before releasing it, then deliver confirmation or refusal
+  and check both again. Queue a second intent before settling the first
+  when reversals are possible; a synchronous mock can hide a delayed UI or
+  an older completion overwriting the latest intent. A handled RPC alone
+  does not prove a durable change.
 
 
 - An intermittent thin cream outline near the frame bottom, absent from Metal readbacks, has no identified source.
