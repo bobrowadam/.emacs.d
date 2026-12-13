@@ -173,7 +173,7 @@ the login under the Keychain account that the bridge reads."
   :custom
   (mentat-mode-line-elements '(status project session profile model warnings activity))
   (mentat-agents-auto-show nil)
-  (mentat-show-injected-reminders nil)
+  (mentat-show-routine-notices nil)
   (mentat-streaming-tool-display-state 'live-tail)
   (mentat-voice-transcript 'minimal)
   (mentat-pi-directory (expand-file-name "~/.pi/agent"))
