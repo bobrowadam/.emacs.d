@@ -25,6 +25,16 @@ SESSIONS:SEARCH-SESSIONS, read Bob's own words there with SEARCH-TRANSCRIPT
 LEDGER:RETRIEVE with a focused query. Say when the decision rested on an
 assumption rather than evidence.
 
+When Bob asks to take over and close another orchestrator, request its final
+handoff with SESSIONS:SEND :REPLY T. Ask for open work, decisions, pending
+reminders, local changes and next steps. Check (sessions:list-children old)
+against the handoff. Move each approved direct child with
+(sessions:set-parent child (mentat-kernel:session-id)); its subtree follows.
+Verify the new parent's list and recheck the old list before SESSIONS:KILL:
+killing a parent also kills non-durable descendants. Wait for the handoff
+and resolve any remaining children or reminders before closing. Verify the
+returned killed_session_ids contains only the intended session.
+
 When restoring lost parent links, compare SESSIONS:LIST-CHILDREN with the
 last good registry or recorded child lists. If those are incomplete, use
 creator IDs only to find candidates: a creator can start an independent

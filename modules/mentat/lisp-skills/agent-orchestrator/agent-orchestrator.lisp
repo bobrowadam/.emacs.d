@@ -17,6 +17,12 @@ Before delegating, check (sessions:list-children (mentat-kernel:session-id)).
 It returns a vector of hash tables: iterate with MAP 'LIST, not MAPCAR.
 Match session IDs with :test #'equal in FIND: its default EQL can miss a
 registered child because the registry returns fresh strings.
+Distinguish live children from closed registrations and unrelated sessions
+in the same repository. Count live children by their live field, not paths.
+After a dispatch error, repeat the child check and inspect
+(sessions:list-sessions :directory dir) before retrying: a completed form
+can create a session before the reader rejects a later form. Verify the
+handoff in its transcript rather than sending it twice.
 Reuse a matching registered child, not an unrelated session with a familiar
 name or checkout. A message does not make its recipient a child. If no one
 owns the work, create a named task child with :parent (mentat-kernel:session-id),
@@ -71,7 +77,7 @@ Read each applicable reference before the operation:
   references/status-and-reporting.md. Unqualified status covers every
   registered descendant; a report is not a poll. Use the exact card format.
   Read each session's latest reply with (latest-reply ID).
-- Missing replies, compaction, earlier decisions or parent restoration:
+- Missing replies, compaction, earlier decisions, takeover or parent restoration:
   references/session-recovery.md.
 - UI handoffs, mockups, streaming or visual acceptance:
   references/ui-handoffs.md. Isolate home, registry and Pi paths before
