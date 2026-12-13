@@ -220,6 +220,8 @@ the login under the Keychain account that the bridge reads."
       :default-effort "medium"
       :fallback-model "openai-codex/gpt-6.2-sol"
       :fallback-effort nil
+      :quota-model-pairs (("claude-bridge/claude-opus-5-5"
+                           "openai-codex/gpt-6.3-astra"))
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6.3-astra"
@@ -235,7 +237,9 @@ the login under the Keychain account that the bridge reads."
       :fallback-model "openai-codex/gpt-6.2-sol"
       :fallback-effort nil
       :quota-model-pairs (("openai-codex/gpt-6.1-terra"
-                           "claude-bridge/claude-sonnet-5-5"))
+                           "claude-bridge/claude-sonnet-5-5")
+                          ("claude-bridge/claude-opus-5-5"
+                           "openai-codex/gpt-6.3-astra"))
       :enabled-models ("openai-codex/gpt-6.1-terra"
                        "openai-codex/gpt-6.2-sol"
                        "openai-codex/gpt-6.3-astra"
