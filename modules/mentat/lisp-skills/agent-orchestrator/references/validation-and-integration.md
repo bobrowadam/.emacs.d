@@ -30,7 +30,14 @@ Bob's actual case at the baseline, not just a nearby edge case. For a
 standalone ERT regression, run `make test MENTAT_TESTS=/absolute/path/to/test.el`
 from the baseline checkout with the candidate test file. This compiles the
 old implementation without copying the test onto main. Confirm the expected
-assertion fails, not a missing fixture, helper, or dependency. Check the
+assertion fails, not a missing fixture, helper, or dependency. In sharded
+ERT output, check `All shards:` and the named `FAILED` line, not the last
+`Ran` line: a passing shard can finish after the failure. For a compact
+index, use `cut -c1-160 | grep -E '^[[:space:]]*FAILED|^All shards:'`
+on the captured log; broad matches on `:form` can dump compiled closures.
+Keep the original exit status and read the failing assertion in the log.
+
+Check the
 inputs that determine behavior: for project grouping, a linked worktree
 and an independent clone inside the same project can share a parent path
 but have different Git identities. After activation, verify one affected
