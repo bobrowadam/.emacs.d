@@ -1,5 +1,13 @@
 # Pauses and CPU profiles
 
+For a watchdog alert, read (doc 'emacs-watchdog) and match the supplied
+incident directory in (emacs-watchdog:incidents), not the notification time.
+Compare the main-thread branches in emacs-sample-*.txt with backtrace.txt
+before starting a new profile. Report recovery separately from cause:
+:LISP is the classifier's fallback for an otherwise unclassified main
+thread, not proof of a loop. The backtrace shows where SIGUSR2 landed
+later, not necessarily what blocked the ping.
+
 For an existing profiler report, read the saved data without expanding the
 live buffer: use WITH-CURRENT-BUFFER, then PROFILER-PROFILE-LOG on
 PROFILER-REPORT-PROFILE. Build both caller and leaf views with
