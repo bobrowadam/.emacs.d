@@ -52,4 +52,7 @@ See references/codex-app-server.md for Codex profiles and a turn probe.
 See references/tool-deferral.md for loading tool schemas on demand per
 provider and checking that the prompt cache survives.
 See references/bridge-prompt-capture.md for diagnosing Pi-to-Claude Bridge
-prompt mismatches and verifying and applying a bridge upgrade."))
+prompt mismatches and verifying and applying a bridge upgrade.
+See references/profile-startup-failures.md when a profile's new sessions
+fail in discovery or a provider does not register. A discovery timeout
+can mean Pi exited at startup."))
