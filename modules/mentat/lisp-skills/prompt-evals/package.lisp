@@ -13,7 +13,10 @@ chat or full replay; a supplied result skips the decision to call the tool.
 Use synthetic test chats and documents, never upload customer data. Save
 rendered prompts owner-only.
 
-Commit passing iterations locally without pushing.
+Commit passing iterations locally without pushing. When eval harness
+code goes into a PR, add no *_test.py files for it: Bob does not want eval
+code running in CI, and research-py CI runs every *_test.py. Have the
+harness validate case files when it loads them instead.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
