@@ -1,0 +1,43 @@
+# Observations from earlier experiments
+
+Treat these results as evidence for the tested prompts and settings,
+not universal model behavior. Recheck them against the current baseline.
+
+A bare be-concise
+reminder cuts filler such as tables, recaps and offers, but not
+extra related points on a short question; say the length for a
+single-issue question in the reminder if that is the target.
+An answer-only-what-was-asked reminder also drops the one unasked
+point a careful lawyer would add, and a clause allowing points
+whose omission would cause real harm does not bring it back: the
+model picks extras by how closely they relate to the question,
+not by stakes, so report that trade-off rather than tuning it.
+
+A direct length rule shortened replies where general advice
+about working in small steerable steps did not: the model reads
+advice to give the most important part first as ordering, not length, and a
+stripped prompt with no length or formatting rule still gives
+full reviews with headings, even to a yes/no question. When
+proposing a length rule, Bob wants it worded first without an
+exact word count, such as one short paragraph for a single-issue
+question, and the formatting rule kept; offer a number only if
+that fails. After a variant shortens replies, check it on review
+and drafting requests too, so it does not cut deliverables.
+A variant that drops most of the prompt also drops the research
+and sourcing rules, so it answers from memory with no research
+calls; judge it on length and focus only, and remember research
+results also lengthen the full prompt's answers.
+When adapting another product's prompt, such as SolveIt's, map
+each rule to the mode it comes from before testing: mixing a
+teaching mode's give-a-step-and-stop rule into a concise mode's
+thorough-for-open-ended rule leaves the model to ignore one.
+SolveIt's modes are system-prompt paragraphs only; per turn it
+injects just warnings, such as missing variables, not style
+reminders.
+Keep the concise mode's closing rule, no follow-up question or
+offer after a factual answer, since dropping it brings back
+'I can draft…' endings. Before attributing a length or latency
+difference to the prompt, read the effective model settings, such
+as the reasoning effort default in the service's settings rather
+than a literal in the adapter, and compare the reference
+product's model: a larger model at higher effort writes longer.
