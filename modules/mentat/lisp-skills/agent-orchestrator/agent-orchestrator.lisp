@@ -295,8 +295,11 @@ check the finished task ID in SESSIONS:LIST-CHILDREN and the checkout in
 `git worktree list`. If cleanup was blocked, check for unfinished descendants,
 then call (worktree:finish directory :remote :keep) on the clean merged
 checkout, or pass the remaining session ID if the checkout is gone. A busy
-or displayed session can defer cleanup: follow the returned job to completion
-and recheck both inventories. Never force closure or move Bob's windows.
+or displayed session can defer cleanup. Follow the returned job, then recheck
+both inventories and `git branch --list BRANCH`. If the job ID is unknown
+after a kernel restart, go straight to those checks: a missing job says
+nothing about what was removed. Retry FINISH only for a remaining eligible
+checkout or session. Never force closure or move Bob's windows.
 If the blocker persists, tell Bob exactly what needs his intervention.
 
 When Bob asks to clean
