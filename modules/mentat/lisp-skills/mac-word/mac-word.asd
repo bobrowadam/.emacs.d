@@ -1,3 +1,3 @@
 (asdf:defsystem "mac-word"
-  :description "Use when checking a DOCX in Mac Word. Open, inspect, render."
+  :description "Use when driving Mac Word. Prepare and verify documents."
   :components ((:file "mac-word")))
