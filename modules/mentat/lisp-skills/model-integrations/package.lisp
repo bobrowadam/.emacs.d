@@ -61,6 +61,8 @@ local models through Mentat.
 See references/codex-app-server.md for Codex profiles and a turn probe.
 See references/tool-deferral.md for loading tool schemas on demand per
 provider and checking that the prompt cache survives.
+See references/prompt-cache-and-token-counting.md when a model family
+misses the cache at turn start or its input-token estimate is off.
 See references/bridge-prompt-capture.md for diagnosing Pi-to-Claude Bridge
 prompt mismatches and verifying and applying a bridge upgrade.
 See references/profile-startup-failures.md when a profile's new sessions
