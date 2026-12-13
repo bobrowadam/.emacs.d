@@ -55,7 +55,20 @@
    not from a 200. Write the probe as a Python script in a private temp
    directory, run it with the project's environment and python -I, and
    pass the API key only in that process's environment.
+5. To choose or migrate an agent runtime embedded in a service, read the
+   package's shipped docs before planning: npm pack it into a new temp
+   directory and grep the README headings, the exported subpaths in
+   package.json, and the .d.ts of storage or provider modules. Bob's
+   follow-up questions settle on deployment fit, so answer them in the
+   first plan: storage backends versus the service's own database,
+   writers per store and how several replicas would work, what the
+   runtime gains with ephemeral storage, and the native alternative in
+   the service's own framework. Check the service for other per-pod
+   state, such as in-memory dedup sets and startup pollers, before
+   claiming it can scale out.
 
+See references/agent-runtimes.md for pi-durable and Effect AI facts used
+when choosing a runtime for a service.
 See references/local-inference.md for sizing, connecting, and comparing
 local models through Mentat.
 See references/codex-app-server.md for Codex profiles and a turn probe.
