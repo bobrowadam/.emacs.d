@@ -13,6 +13,12 @@ whose omission would cause real harm does not bring it back: the
 model picks extras by how closely they relate to the question,
 not by stakes, so report that trade-off rather than tuning it.
 
+Bob's length target is shorter than main's prompt, not the shortest
+answer: a variant that runs longer than the previous step but reads
+clearer is fine while it stays reasonable and below main. Report each
+variant's numbers against main as well as against the previous step,
+so a trade-off is not judged on length alone.
+
 A direct length rule shortened replies where general advice
 about working in small steerable steps did not: the model reads
 advice to give the most important part first as ordering, not length, and a
@@ -27,6 +33,10 @@ rules: no examples inside the prompt, and say when to use a format
 hint cannot override a format rule the per-turn reminder repeats,
 such as one short paragraph, which packs parallel items into one
 dense block; change the reminder and the prompt sentence together.
+That concrete size is also the only working length cap: dropping it
+lengthens answers by 30–50%, and a vague "keep single-issue answers
+short" does not bring them back. Bob wants the reminder a short
+pointer back to the prompt's guidance, not a restatement of it.
 The reminder sits on the newest message and wins over the prompt, so
 give it the prompt rule's exceptions: "no follow-up offers", not "no
 follow-ups", when the prompt still asks a clarifying question before
