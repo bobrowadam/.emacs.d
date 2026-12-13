@@ -27,6 +27,15 @@ variance and the judge prefers neither prompt.
 of the last reply. Test changes to tool guidance, which alter what
 the agent searches or calls, with full replays.
 
+Before proposing a chat replay judge run, list the dataset's earlier
+runs under the replay root's `runs/<dataset>/`: read each
+`config.json` for its git SHA and label, and `results.jsonl` for how
+many cases ran. Compare that SHA with `git log SHA..origin/main` on
+the prompt files; if main's prompt changed since, rerun the baseline
+rather than reuse it. Prefer the whole dataset to a `--cases`
+subset: with about six pairs, order flips turn a third of verdicts
+into ties.
+
 Harvey Labs eval (research-py `evals/harvey_labs`, README there):
 - It grades `.docx` deliverables built from attached documents, not
   chat answers, so it catches regressions in document work after a
@@ -36,7 +45,9 @@ Harvey Labs eval (research-py `evals/harvey_labs`, README there):
 - Run `scripts/run_harvey_labs_eval.py --pilot` (3 tasks, 130
   criteria) before `--all` (20 tasks, 1,121 criteria; one Sonnet judge
   call per criterion); score with `score_harvey_labs_eval.py
-  --dry-run` first. Start the run as a kernel job with `:heartbeat`.
+  --dry-run` first. The pilot takes about 12 minutes of agent time,
+  tasks run serially, plus about a minute of parallel scoring; the
+  redline task alone takes about half of it. Start the run as a kernel job with `:heartbeat`.
 - Pass `--runs-root` outside the repo, such as
   ~/bradwell-evals/harvey-labs; files written under the service tree
   make Skaffold redeploy and kill the run.
