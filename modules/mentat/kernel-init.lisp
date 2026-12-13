@@ -42,3 +42,12 @@
            (uiop:symbol-call '#:curator '#:start))
   (error (condition)
     (format *error-output* "~&Skill curator did not start: ~A~%" condition)))
+
+;; Watch only my primary Bmacs server, even before a session attaches.
+(handler-case
+    (progn (load-skill "emacs-watchdog")
+           (uiop:symbol-call '#:emacs-watchdog '#:start
+                             (merge-pathnames (format nil "emacs~D/bmacs" (sb-posix:getuid))
+                                              (uiop:temporary-directory))))
+  (error (condition)
+    (format *error-output* "~&Emacs watchdog did not start: ~A~%" condition)))
