@@ -41,6 +41,27 @@ of question types: customer-derived or S3-hosted data adds approval
 and credential steps to every run. Keep full replays and Harvey as
 occasional pre-merge checks, and do not hold a PR for a new harness.
 
+The final-call harness lives in research-py at
+`research_py/evals/final_call/` (README there): `scripts/final_call_eval.py
+run REF --name N`, then `compare BASE CAND`. Using it:
+- Run it from the research-py directory with `uv run`, CI's dummy
+  pytest environment (`bradwell-dev::pytest-environment` on
+  ci-checks.yml) plus `BEDROCK_API_KEY`,
+  `BEDROCK_RUNTIME_ANTHROPIC_BASE_URL` (answers) and
+  `BEDROCK_RUNTIME_OPENAI_BASE_URL` (judge) copied from
+  `deploy/research-service`; settings validation fails at import
+  without the dummy env.
+- Keep only cases where the model answers: with tools off, a model
+  that wants another tool ends with no text (`no_answer`). A finished
+  document, truncated search, failed edit or capability question does
+  this every time; move such cases to a first-call eval.
+- The pairwise judge counts extras the longer answer added as
+  "essential points lost" for the shorter one. Read the worst cases'
+  answers before reporting losses, and report the judge numbers with
+  that caveat.
+- Run 3 repeats per variant; two variants plus judge take about
+  5 minutes and cost cents for the judge.
+
 For a change aimed at answer length, focus or style, use the
 final-request rerun, never a full replay: a replay re-uploads and
 indexes every case file per repetition, which Bob calls wasteful
