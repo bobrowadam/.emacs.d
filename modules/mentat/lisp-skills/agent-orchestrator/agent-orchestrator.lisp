@@ -14,6 +14,7 @@ same check to added scope and continued sessions. Do not silently create
 issues.
 
 Before delegating, check (sessions:list-children (mentat-kernel:session-id)).
+It returns a vector of hash tables: iterate with MAP 'LIST, not MAPCAR.
 Match session IDs with :test #'equal in FIND: its default EQL can miss a
 registered child because the registry returns fresh strings.
 Reuse a matching registered child, not an unrelated session with a familiar

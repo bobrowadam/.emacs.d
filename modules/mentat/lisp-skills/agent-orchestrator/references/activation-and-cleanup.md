@@ -10,6 +10,12 @@ attached with no reloads pending. A reload notice in one conversation proves
 only that conversation reloaded. Check whether failed activation skipped
 worktree cleanup and report that separately.
 
+Before cleaning up a session whose feature runs as a background service
+(a kernel thread, an Emacs mode or hook), confirm it is actually running:
+its kernel package is loaded with a live thread and the Emacs side is
+armed. Merged code with nothing that starts it is not done; send the task
+session back to add startup and verify it, and keep the session until then.
+
 Before cleanup, inspect merge state, local changes, private notes, and session
 activity. Preserve uncommitted work and transcripts. After a Mentat merge,
 check the finished task ID in SESSIONS:LIST-CHILDREN and the checkout in
