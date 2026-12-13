@@ -20,6 +20,10 @@ If the label is doubled only on screen but the sent, native, and drawn row
 coordinates agree, check text-mask baseline and font metrics rather than
 the row anchor. Reproduce with the exact captured font and size, and
 compare against another font before changing a global baseline offset.
+If alignment varies by font, build the mask from the glyphs, positions, and
+baseline Bmacs actually draws at the text anchor. Keep the compositor's
+animated sweep, but avoid having it lay out the string a second time:
+independent layout can disagree on spacing and fallback as well as baseline.
 
 To test a native mask change, build the patched Bmacs and start that bundle's
 `Contents/MacOS/Emacs` with `-Q` on a private daemon socket; the default
