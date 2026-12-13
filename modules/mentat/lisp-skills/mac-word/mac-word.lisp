@@ -54,6 +54,11 @@ Rules:
      (mac-word:revisions path)   ; (:type \"revision insert\" :author :text)
      (mac-word:comments path)    ; (:author :text :scope)
 
+   For rendered formatting, read the font object of a paragraph's text
+   object in TELL, such as `color of font object of text object of
+   paragraph i of d`; it reports the color after style inheritance, and
+   an `auto` color reads as black (000).
+
    In Word's dictionary, revisions belong to a text range, not the
    document, and COUNT fails on them; iterate (get revisions of
    text object of d) instead.  Call AppleScript's OFFSET outside the Word
