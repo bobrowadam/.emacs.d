@@ -34,7 +34,10 @@ For an unspecified reviewer, use git log -L on changed lines, then recent
 file authors. Confirm the login via gh pr list --search \"author:LOGIN\"
 before --reviewer; never request Bob. Say who and why. In Bradwell,
 \"teamgist\" or \"the auto approval\" means gh pr edit PR --add-reviewer
-tbradwell (auto-approval within a minute). CI deploys a preview with
+tbradwell (auto-approval within a minute). Its workflow approves without
+reading the diff, so report it as an approval, not a review, and put the
+extracted change of a binary-only diff, such as DOCX XML, in the PR body
+so the record shows what changed. CI deploys a preview with
 --label preview on gh pr create or gh pr edit PR --add-label preview.
 
 To find the work behind a referenced issue ID, run gh pr list --search
