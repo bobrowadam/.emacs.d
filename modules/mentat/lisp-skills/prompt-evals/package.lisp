@@ -5,31 +5,26 @@
 Start with small manual iterations in the local web app. Pick one behavior,
 predict the result and test before proposing the smallest justified change.
 Propose slow or paid evaluations only once hand-testing feels good to Bob.
-Compare against the unchanged baseline with the same cases and settings.
-A final-request rerun tests only the last answer's wording; changes to tool
-guidance, search or tool selection require full replays.
+Compare the same cases and settings against main and the previous step.
+For brevity, prefer clearer answers below main's length, not the shortest.
+A final-request rerun tests wording only. Test tool selection in a live
+chat or full replay; a supplied result skips the decision to call the tool.
 
 Use synthetic test chats and documents, never upload customer data. Save
 rendered prompts owner-only.
 
-After an
-iteration passes, commit the experiment state as a local
-checkpoint, without pushing, before starting the next one.
+Commit passing iterations locally without pushing.
 
 Keep captured requests in the owner-only replay directory; they hold
 customer documents and chats. Keep cleanup that should not change
 behavior in a separate commit from edits meant to change it, so each
-can be measured against its own baseline. Bob ships a series of
-behavior changes, such as a new prompt, tool-format fixes, a trimmed
-tool schema and a new subagent, as one PR, because each separate PR
-costs its own review and eval runs; he may still split an
-independent change, such as a tool-schema trim, into its own PR, so
-ask rather than assume. Land them in order, prompt
-first, hand-testing each (upload ~/Documents/bradwell-test-docs/, whose
-SOURCES.md rebuilds it, to the test account's Vault after a local reset,
-and read each chat's tool args from message_parts in the local Postgres
-pod); once quality feels right, run the same eval
-set over the steps, so each effect shows. When trimming tool definitions,
+can be measured against its own baseline. Keep related changes in one PR to avoid repeated
+reviews and evals. Ask before splitting independent changes. Test each
+step, prompt first. After a reset, upload ~/Documents/bradwell-test-docs/
+(rebuild from SOURCES.md) to the test Vault. Read tool args from
+message_parts in local Postgres. Once ready, run the same eval set on
+each step. Give reviewers the hand-test and eval evidence. Treat a
+dropped instruction as a case to check, not proof of a regression. When trimming tool definitions,
 keep only what a frontier model cannot infer from a tool's name,
 parameters and results: behavior it could not guess, routing between
 overlapping tools, and rules from past failures. Drop implementation

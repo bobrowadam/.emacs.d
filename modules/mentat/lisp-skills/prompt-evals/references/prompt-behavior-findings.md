@@ -13,12 +13,6 @@ whose omission would cause real harm does not bring it back: the
 model picks extras by how closely they relate to the question,
 not by stakes, so report that trade-off rather than tuning it.
 
-Bob's length target is shorter than main's prompt, not the shortest
-answer: a variant that runs longer than the previous step but reads
-clearer is fine while it stays reasonable and below main. Report each
-variant's numbers against main as well as against the previous step,
-so a trade-off is not judged on length alone.
-
 A direct length rule shortened replies where general advice
 about working in small steerable steps did not: the model reads
 advice to give the most important part first as ordering, not length, and a
@@ -45,10 +39,10 @@ follow-ups", when the prompt still asks a clarifying question before
 guessing.
 After a variant shortens replies, check it on review
 and drafting requests too, so it does not cut deliverables.
-A variant that drops most of the prompt also drops the research
-and sourcing rules, so it answers from memory with no research
-calls; judge it on length and focus only, and remember research
-results also lengthen the full prompt's answers.
+Check stored `research` calls before attributing shorter answers to
+prompt wording. Removing sourcing rules did not consistently stop
+research. If only one variant retrieved sources, report that difference
+separately: citing results can lengthen an otherwise equally focused reply.
 When adapting another product's prompt, such as SolveIt's, map
 each rule to the mode it comes from before testing: mixing a
 teaching mode's give-a-step-and-stop rule into a concise mode's

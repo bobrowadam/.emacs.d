@@ -18,6 +18,16 @@ absent. For an editing test, ask for a
 change the document cannot already contain, such as a new clause,
 since earlier test chats may have made the obvious edit.
 
+For memory requests, repeat the exact message in a fresh chat first.
+If the agent reports an existing memory, change only the synthetic deal
+name and retry in another fresh chat: account memory survives a new chat.
+For a new fact, check for a brief acknowledgment of saving in progress,
+no claim of completed storage and no same-turn `check_memories` call.
+Test the actual save separately after background processing. If the reply
+explains internal limitations instead, try the background-saving rule in
+`check_memories`' description before expanding the system prompt: the
+model sees the description even when it should not call the tool.
+
 Prioritize behaviors whose break is silent or
 user-visible, such as citation tags the client renders as chips.
 A convention only the client knows, such as a fenced block tag it
