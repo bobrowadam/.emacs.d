@@ -25,6 +25,16 @@
    Check each intended profile independently: a global or subagent list
    doesn't establish picker access. Check for pending edits before loading
    the config, since a full reload can activate unrelated changes.
+   For a Mentat-only profile default, change :default-provider, :default-model
+   and :default-effort on that profile in bob-mentat.el, not the fallback or
+   Pi settings. Resolve settings.json symlinks before any Pi-level edit:
+   different profile directories can share one file. Before and after applying
+   the change, verify both the target and untouched profiles in live Emacs:
+     (mapcar (lambda (p)
+               (let ((dir (expand-file-name (plist-get (cdr p) :directory))))
+                 (list (car p) (mentat--session-default-model dir)
+                       (mentat--profile-option dir :default-effort mentat-default-effort))))
+             mentat-pi-profiles)
    For Claude Code, match the browser sign-in flow: use `claude auth login
    --claudeai` for Continue with Google and select the work Google account.
    Use `claude auth login --sso` only for organization-managed SSO, even
