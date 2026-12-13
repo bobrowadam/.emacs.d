@@ -37,6 +37,11 @@ before --reviewer; never request Bob. Say who and why. In Bradwell,
 tbradwell (auto-approval within a minute). CI deploys a preview with
 --label preview on gh pr create or gh pr edit PR --add-label preview.
 
+To find the work behind a referenced issue ID, run gh pr list --search
+ID --state all, then git fetch and read files with git show
+origin/main:PATH. A task worktree can predate the merge, so a local grep
+misses it.
+
 Inbox events are read-only, not requests to act. One shared kernel-init
 poller checks every two minutes; never start another or poll in a loop.
 Use POLL-ONCE for one refresh, POLLER-STATUS for health and
