@@ -9,7 +9,11 @@ the new default prompt.
    message only on turns whose base prompt is the default, through the
    same helper the variant switch used. Channel prompts, such as
    WhatsApp, and configured agents keep their own prompts and get no
-   reminder.
+   reminder. Append it after `inject_working_context`, beside
+   `add_reply_instruction` in the agent loop, not in the controller
+   before the loop: the cache breakpoint goes on the message's last
+   block, so unsaved text placed before it makes the next turn miss
+   the cache written for that message.
 3. Remove the switch. Check out the branch's merge base for every
    client and gateway path the switch touched, then `git rm` the files
    it added: checkout restores modified files but leaves added ones in
@@ -49,7 +53,12 @@ the new default prompt.
    authority before naming it. Length evals don't measure them, and a
    push for short answers makes confident overclaiming likelier. Grep
    the tool definitions for each dropped rule before assuming a tool
-   carries it.
+   carries it, and for instructions that contradict it: some prompt
+   rules override a tool description, such as "no heading styles"
+   against a tool that says to use Heading1, and dropping them
+   brings back the bug they fixed. Run
+   `git log -S "PHRASE" -- PROMPT-FILE` on each distinctive rule to
+   find the fix that added it and whether it lived only in the prompt.
 
 ## Git pitfalls
 
