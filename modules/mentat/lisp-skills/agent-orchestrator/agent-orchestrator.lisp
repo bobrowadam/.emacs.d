@@ -1,5 +1,6 @@
 (defpackage #:agent-orchestrator
   (:use #:cl)
+  (:export #:latest-reply)
   (:documentation
    "Coordinate Mentat sessions within the focus Bob sets. Ask one focused
 question if the boundary is unclear. Keep the same focus until Bob changes it.
@@ -66,6 +67,7 @@ Read each applicable reference before the operation:
 - Status, reports, tracker reconciliation or explicitly requested polling:
   references/status-and-reporting.md. Unqualified status covers every
   registered descendant; a report is not a poll. Use the exact card format.
+  Read each session's latest reply with (latest-reply ID).
 - Missing replies, compaction, earlier decisions or parent restoration:
   references/session-recovery.md.
 - UI handoffs, mockups, streaming or visual acceptance:
@@ -78,3 +80,45 @@ Read each applicable reference before the operation:
 - Activation verification, recovery, worktree classification or cleanup:
   references/activation-and-cleanup.md. Check this before merging too,
   because merging can close sessions and remove worktrees."))
+
+(in-package #:agent-orchestrator)
+
+(defun assistant-text (record)
+  "Return the joined text parts of RECORD's assistant message, or NIL."
+  (let ((message (and (hash-table-p record) (gethash "message" record))))
+    (when (and (hash-table-p message)
+               (equal (gethash "role" message) "assistant"))
+      (let* ((content (gethash "content" message))
+             (text (if (stringp content)
+                       content
+                       (with-output-to-string (out)
+                         (loop for part across content
+                               when (and (hash-table-p part)
+                                         (equal (gethash "type" part) "text"))
+                                 do (write-string (gethash "text" part) out))))))
+        (when (string/= "" (string-trim '(#\Space #\Tab #\Newline) text))
+          text)))))
+
+(defun latest-reply (source &key (max-chars 1500))
+  "Return the last non-empty assistant text in SOURCE's transcript, cut to
+MAX-CHARS, prefixed with its timestamp, or NIL when there is none.
+SOURCE is a session ID or an absolute JSONL path. When SESSIONS:READ-TRANSCRIPT
+reports an ambiguous transcript, pass one of the paths it lists: a session
+that moved checkouts has one transcript per directory."
+  (let* ((file (if (uiop:absolute-pathname-p source)
+                   source
+                   (gethash "session_file"
+                            (sessions:read-transcript source :max-records 1))))
+         (latest nil))
+    (with-open-file (in file)
+      (loop for line = (read-line in nil)
+            while line
+            when (search "\"assistant\"" line)
+              do (let* ((record (ignore-errors (com.inuoe.jzon:parse line)))
+                        (text (assistant-text record)))
+                   (when text
+                     (setf latest (cons (gethash "timestamp" record) text))))))
+    (when latest
+      (destructuring-bind (time . text) latest
+        (format nil "[~a] ~a" time
+                (subseq text 0 (min max-chars (length text))))))))

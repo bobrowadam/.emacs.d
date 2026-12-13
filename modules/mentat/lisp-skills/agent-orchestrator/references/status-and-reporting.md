@@ -14,8 +14,10 @@ inferring it from one Pi profile's storage directory: Mentat sessions can
 be recorded under different Pi agent directories. Do not glob those
 directories in the shell: their names begin with `--`, so `ls` parses the
 matches as options and finds nothing. For a child's latest
-reply, read the last assistant text record from the tail of that file;
-SEARCH-TRANSCRIPT needs a query and READ-TRANSCRIPT reads forward only.
+reply, call (agent-orchestrator:latest-reply ID); SEARCH-TRANSCRIPT needs a
+query and READ-TRANSCRIPT reads forward only. Cycle issues are often owned
+by sessions that are not registered children; take their IDs from earlier
+session references and read them the same way.
 
 A status also covers scheduled follow-ups: list open, due or overdue
 TODOs in Bob's reminders file (its location is in his global AGENTS.md)
