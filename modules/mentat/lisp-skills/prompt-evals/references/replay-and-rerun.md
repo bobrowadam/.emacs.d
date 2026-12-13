@@ -42,6 +42,21 @@ Harvey Labs eval (research-py `evals/harvey_labs`, README there):
   make Skaffold redeploy and kill the run.
 - The runner drives whatever the stack serves; it has no prompt
   switch. Confirm the pod's prompt file hash matches the branch before
-  starting, and run the baseline with Skaffold pointed at a clean
-  `origin/main` worktree. The two redline tasks fail by design in both
-  arms.
+  starting. For the baseline, check out main's versions of only the
+  changed product files (`git checkout origin/main -- FILES`, saving
+  the list), wait for the research-service rollout, compare pod and
+  file hashes, run, then restore with `git checkout HEAD -- FILES`;
+  restarting `task dev` from another worktree deletes the local
+  namespace and its test chats. The two redline tasks fail by design
+  in both arms.
+- Run both scripts with `PYTHONDONTWRITEBYTECODE=1`. The scorer
+  imports research-py settings and calls the judge through Bedrock,
+  and the worktree has no `.env`: pass only the child the keys from
+  `k8s/overlays/local/.env.local` (OPENAI_API_KEY, ANTHROPIC_API_KEY,
+  BEDROCK_API_KEY, the base URLs, DB_PASS), set
+  `GOOGLE_VERTEX_USE_ADC=true` and a placeholder
+  GOOGLE_VERTEX_PROJECT, and copy BEDROCK_RUNTIME_ANTHROPIC_BASE_URL
+  from `kubectl exec deploy/research-service -- printenv`. Without
+  that URL every criterion is ungraded with "Bedrock configuration is
+  required"; the dry run does not catch it, so check the first
+  verdicts in scores.jsonl before waiting on the job.
