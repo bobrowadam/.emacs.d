@@ -365,6 +365,10 @@
              (in a "test $(git rev-parse HEAD) = $(git rev-parse main)")
              (let ((old (jget (worktree:create a "old" :start-point "origin/main" :setup nil) "directory")))
                (in old "test $(git rev-parse HEAD) = $(git rev-parse origin/main)")
+               ;; A linked caller's HEAD is not the repository's mainline.
+               (let ((new (jget (worktree:create old "new" :setup nil) "directory")))
+                 (in new "test $(git rev-parse HEAD) = $(git rev-parse main)")
+                 (worktree:clean new))
                (worktree:clean old))
              (expect-error "already exists" (lambda () (worktree:create main "feature/a" :setup nil)))
              (expect-error "explicit names" (lambda () (worktree:create main "-x" :setup nil)))
