@@ -54,7 +54,9 @@ a related branch or a session that only explored options is not evidence
 that the requested behavior is being implemented.
 Recommend reopening a suitable child if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
-worktree and follow the workflow's handoff.
+worktree and follow the workflow's handoff. worktree:create returns an object,
+not a path: pass (mentat-http:jget wt \"directory\") to sessions:create, or it
+fails after the worktree exists.
 
 Wait for Bob's choice before implementing an option. Never move his point,
 change his view or force closure. Preserve uncommitted work and transcripts.
