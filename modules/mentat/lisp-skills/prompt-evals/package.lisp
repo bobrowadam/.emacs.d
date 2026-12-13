@@ -37,7 +37,8 @@ Read the applicable references before each stage:
 - Hand tests and acceptance: references/manual-iteration.md. Check the
   stored parts in order, not just the visible answer.
 - Setting up variants, reminders, Regenerate or synthetic chats:
-  references/local-variant-switch.md. For test files and reseeding, read
+  references/local-variant-switch.md. For test files, reseeding, redline
+  or typo fixtures and seeded-memory safety checks, read
   references/test-documents.md.
 - Observing Bob's chats, comparing turns or tracing latency and errors:
   references/follow-along.md.
