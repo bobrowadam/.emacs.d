@@ -64,7 +64,10 @@ Rules:
 6. Close it without saving: (mac-word:close-doc path).
 
 If a command hangs or times out, Word is probably showing a dialog the
-agent cannot see; ask Bob to answer it rather than retrying.  Report what
+agent cannot see, and it opens no further documents until the dialog is
+answered; ask Bob to answer it rather than retrying.  Wrap saves in TELL
+scripts in `with timeout of 20 seconds`, as EXPORT-PDF does, so a dialog
+fails the call instead of blocking it.  Report what
 was checked directly and what was inferred."))
 
 (in-package #:mac-word)
@@ -208,9 +211,11 @@ end run" path text)
 path.  Put PDF in a WORKSPACE directory, or Word may block on a permission
 dialog.  Return PDF."
   (tell "on run argv
+with timeout of 20 seconds
 tell application \"Microsoft Word\"
   set d to first document whose posix full name is (item 1 of argv)
   save as d file name (item 2 of argv) file format format PDF
 end tell
+end timeout
 end run" path pdf)
   pdf)
