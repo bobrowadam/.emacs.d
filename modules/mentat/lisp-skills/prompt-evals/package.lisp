@@ -236,7 +236,10 @@ behavior changes, such as a new prompt, tool-format fixes, a trimmed
 tool schema and a new subagent, as one PR, because each separate PR
 costs its own review and eval runs: do not propose splitting a
 complementary change off to ship first. Land them in order, prompt
-first, hand-testing each; once quality feels right, run the same eval
+first, hand-testing each (upload ~/Documents/bradwell-test-docs/, whose
+SOURCES.md rebuilds it, to the test account's Vault after a local reset,
+and read each chat's tool args from message_parts in the local Postgres
+pod); once quality feels right, run the same eval
 set over the steps, so each effect shows. When trimming tool definitions,
 keep only what a frontier model cannot infer from a tool's name,
 parameters and results: behavior it could not guess, routing between
