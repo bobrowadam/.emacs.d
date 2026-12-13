@@ -72,8 +72,13 @@ Isolation
 Use only trusted worktrees, tests and inputs. A private -Q daemon isolates
 processes, not files or the network. Use MENTAT-INSTANCE's returned evaluator,
 not EMACS-EVAL, and keep frames non-focusing (no-accept-focus, no-focus-on-map,
-z-group below). In custom harnesses redirect the registry before loading
-Mentat, verify it before writes and isolate other persistent state too.
+z-group below). For a replay that must not touch Bob's state, set private
+HOME, user-emacs-directory, registry, XDG and PI_CODING_AGENT_DIR paths
+inside the daemon before loading Mentat. Set mentat-pi-program to
+/usr/bin/false for rendering-only replays and verify the resolved home and
+registry before feeding events. The default MENTAT-INSTANCE only redirects
+the registry; use ISOLATED-BMACS and set up Mentat in its evaluator when
+full file isolation is required.
 Always STOP the daemon. Never install, replace or restart Bob's Bmacs
 without approval.
 

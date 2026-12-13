@@ -35,12 +35,16 @@ otherwise the same reply can appear twice. Do not pre-reset when testing
 mentat--buffer-replace-history; it checks identity and resets when needed.
 Count a distinctive phrase before and after replacement.
 
-For live events, wrap each record's
-message in message_start and message_end between agent_start and
-agent_end. A custom_message record becomes a message with role
-"custom" and its customType, content, display, details and timestamp.
-Saved lines are entries, not events, so they cannot be fed as-is.
-Preserve relevant durable run markers in their original order by wrapping
-custom entries as entry_appended events; don't turn metadata into messages.
+To reconstruct a live-shaped fixture from saved entries, preserve the
+run boundaries and relevant durable run markers as entry_appended events.
+A custom_message entry becomes a message with role "custom" and its
+customType, content, display, details and timestamp. Do not turn metadata
+into messages. Between agent_start and agent_end, wrap assistant messages
+in message_start and message_end. For streamed prose, send text_start,
+text_delta and text_end updates for the same contentIndex before message_end;
+a completion-only fixture can bypass rows created while streaming. Include
+turn_end with the saved assistant message and toolResults so usage rows are
+rendered: a hidden usage tail can make a separator's blank row drawable.
+These events reconstruct the rendering path, not the original timing.
 For a missing reply near a disclosure, see the folded-card procedure in
 references/known-issues.md before narrowing the fixture to the final text.
