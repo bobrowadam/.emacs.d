@@ -29,7 +29,12 @@ owns the work, create a named task child with :parent (mentat-kernel:session-id)
 :handoff and :reply t. If a non-child already owns it, flag the overlap
 rather than duplicating work or silently reparenting. When Bob explicitly
 routes work to a non-child, use SESSIONS:SEND with :reply t and verify the
-correlated reply. Ask for one final report or blocker as the final answer,
+correlated reply. When that recipient is another domain's orchestrator
+and it will start the sub-session, name the profile in the handoff: work
+for Bob's job runs in his Work profile even when the recipient's own work
+does not. Pass any model or thinking level Bob names as :model and
+:thinking for sessions:create, which refuses models the profile does not
+allow. Ask for one final report or blocker as the final answer,
 not a second manual send: the runtime routes it to the requester, not the
 parent. A withheld-answer notice is not a completion report.
 For investigation-first work, ask for findings and a recommended plan,
