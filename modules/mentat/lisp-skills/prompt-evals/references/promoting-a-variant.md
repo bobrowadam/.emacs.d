@@ -71,9 +71,12 @@ the new default prompt.
    rule (add a short sentence only where a case fails) in its
    handoff. Triage review findings against the eval
    evidence before fixing anything, since a reviewer without it reads
-   each dropped rule as a regression. Drop findings whose case already
-   passed. Fix before merge only concrete defects that add no
-   guidance: code placement, such as the reminder and the cache
+   each dropped rule as a regression. Match the finding to the exact
+   behavior the test exercised; a pass on a different step doesn't
+   resolve it. Preserve explicit trust boundaries where untrusted data
+   enters the prompt, such as the memory catalog: one safe answer doesn't
+   make the boundary redundant. Otherwise fix concrete defects before
+   merge: code placement, such as the reminder and the cache
    breakpoint, a tool description that now gives a wrong instruction,
    and a reminder wording that overrides a prompt exception. Record the
    rest in the eval-case note as cases to validate during the

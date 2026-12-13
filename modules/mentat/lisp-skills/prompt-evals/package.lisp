@@ -23,8 +23,13 @@ reviews and evals. Ask before splitting independent changes. Test each
 step, prompt first. After a reset, upload ~/Documents/bradwell-test-docs/
 (rebuild from SOURCES.md) to the test Vault. Read tool args from
 message_parts in local Postgres. Once ready, run the same eval set on
-each step. Give reviewers the hand-test and eval evidence. Treat a
-dropped instruction as a case to check, not proof of a regression. When trimming tool definitions,
+each step. Give reviewers the hand-test and eval evidence. Separate
+checks of behavior the change could affect from general product checks
+by tracing which step each test exercises. A dropped instruction is a
+case to check, not proof of a regression. Report the observed outcome
+separately from whether the prompt change caused it.
+
+When trimming tool definitions,
 keep only what a frontier model cannot infer from a tool's name,
 parameters and results: behavior it could not guess, routing between
 overlapping tools, and rules from past failures. Drop implementation
@@ -42,9 +47,9 @@ Read the applicable references before each stage:
   references/test-documents.md.
 - Observing Bob's chats, comparing turns or tracing latency and errors:
   references/follow-along.md.
-- Automated capture, reruns, full replay, judging or the Harvey Labs
-  document eval: references/replay-and-rerun.md. Verify baseline reproduction and run
-  each variant at least twice per case.
+- Checking existing eval coverage, capture, reruns, full replay, judging
+  or Harvey Labs: references/replay-and-rerun.md. For comparisons, verify
+  baseline reproduction and run each variant at least twice per case.
 - Tool formatting, persistence, forced errors and instrumentation:
   references/tool-output-diagnosis.md.
 - Length, modes, reminders, research or closing offers: consult prior

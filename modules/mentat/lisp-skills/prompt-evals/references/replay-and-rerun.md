@@ -1,3 +1,22 @@
+## Check existing coverage before proposing a new eval
+
+1. Identify the behavior and the observable pass criterion. Inventory the
+   target ref, not just the current checkout. From the repo root, use
+   `git ls-tree -r --name-only origin/main services/research-py | rg 'eval|benchmark|retrieval_quality'`.
+   Report branch-only harnesses separately. Check standalone scripts and
+   integration tests as well as the eval packages.
+2. Read the runner and scorer. Distinguish what the runner exercises from
+   what the scorer verifies: replaying a turn and recording calls does not
+   grade whether the right file was selected. Check which inputs, tools and
+   surfaces the runner supplies. For example, a web search suite may grade
+   search decisions and cited sources, while an Outlook injection check
+   can inspect requested actions without executing them or saving memories.
+3. Match each case to a scored check before claiming coverage. Separate
+   general chat regression tests from specialist suites, hand-tested cases
+   and proposed cases in notes. Report gaps without starting a paid run.
+
+## Capture and rerun
+
 1. Replay real turns once on the local stack, with a local-only patch
 that saves each turn's final model request: system prompt, messages,
 tool results, tools and settings. Hook every provider path the cases
@@ -41,8 +60,8 @@ of question types: customer-derived or S3-hosted data adds approval
 and credential steps to every run. Keep full replays and Harvey as
 occasional pre-merge checks, and do not hold a PR for a new harness.
 
-The final-call harness lives in research-py at
-`research_py/evals/final_call/` (README there): `scripts/final_call_eval.py
+For the final-call harness, use a checkout containing
+`research_py/evals/final_call/` under research-py (README there): `scripts/final_call_eval.py
 run REF --name N`, then `compare BASE CAND`. Using it:
 - Run it from the research-py directory with `uv run`, CI's dummy
   pytest environment (`bradwell-dev::pytest-environment` on
