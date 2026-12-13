@@ -35,7 +35,9 @@ such as one short paragraph, which packs parallel items into one
 dense block; change the reminder and the prompt sentence together.
 That concrete size is also the only working length cap: dropping it
 lengthens answers by 30–50%, and a vague "keep single-issue answers
-short" does not bring them back. Bob wants the reminder a short
+short" does not bring them back. A concrete size that leaves the
+format open, "a few sentences, formatted to fit the content", keeps
+most of the cap and still splits parallel items. Bob wants the reminder a short
 pointer back to the prompt's guidance, not a restatement of it.
 The reminder sits on the newest message and wins over the prompt, so
 give it the prompt rule's exceptions: "no follow-up offers", not "no
