@@ -26,6 +26,13 @@ sweep misses one-off actions, such as reverting a temporary production
 setting, that live only there. Before proposing such an action, read the
 current value read-only; it may already be done or changed.
 
+When Bob answers a reminder question, edit that entry in place, after
+checking its Emacs buffer has no unsaved changes. Mark handled ones DONE
+with a CLOSED stamp and state log. For "remind me", move the existing
+SCHEDULED date to the next working morning rather than adding a duplicate
+entry. When you start a session for a reminder, add its session ID to the
+entry once CREATE returns, so the next status links it.
+
 Compare current tracker items with the session registry by issue ID. Respect
 Bob's project, assignee, and cycle boundaries. A missing live buffer does not
 mean an issue has no session. Before calling an issue untouched, search
