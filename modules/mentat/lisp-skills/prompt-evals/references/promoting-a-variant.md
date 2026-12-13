@@ -66,6 +66,17 @@ the new default prompt.
    attributes. Run
    `git log -S "PHRASE" -- PROMPT-FILE` on each distinctive rule to
    find the fix that added it and whether it lived only in the prompt.
+9. Triage review findings on the trimmed prompt against the eval
+   evidence before fixing anything, since a reviewer without it reads
+   each dropped rule as a regression. Drop findings whose case already
+   passed. Fix before merge only concrete defects that add no
+   guidance: code placement, such as the reminder and the cache
+   breakpoint, a tool description that now gives a wrong instruction,
+   and a reminder wording that overrides a prompt exception. Record the
+   rest in the eval-case note as cases to validate during the
+   tool-spec work, each with its case, its likely home and the rule to
+   add a short sentence only if the case fails; never restore the old
+   prompt's wording.
 
 ## Git pitfalls
 
