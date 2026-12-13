@@ -229,9 +229,9 @@ the login under the Keychain account that the bridge reads."
       :directory "~/.pi/agent-private"
       :environment (("CLAUDE_CONFIG_DIR" . "/Users/bob/.claude-private"))
       ,@bob/mentat-kernel-profile-options
-      :default-provider "claude-bridge"
-      :default-model "claude-opus-5-5"
-      :default-effort "medium"
+      :default-provider "openai-codex"
+      :default-model "gpt-6.3-astra"
+      :default-effort "low"
       :fallback-model "openai-codex/gpt-6.2-sol"
       :fallback-effort nil
       :quota-model-pairs (("openai-codex/gpt-6.1-terra"
