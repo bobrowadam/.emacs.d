@@ -11,6 +11,10 @@
 or ask OpenAI's hosted web search.
 
 Use primary sources, and cite the pages that support each factual claim.
+Before researching a brief, name the one question its deliverable must
+answer and organize the output around it: a brief's list of topics sets
+scope, not equal weight, and a survey that spreads evenly across every
+listed topic buries the question Bob actually asked.
 Before searching for a product, API or library someone names loosely, grep
 the current repository for the name: code that already calls it settles
 which one is meant, and a web search can match a different project with a
@@ -68,6 +72,9 @@ secondhand copies like extractions in red-teaming repositories may be the
 only text.  Name the copy's source and say it is unofficial and possibly
 stale before quoting it.  For a file in a GitHub repository, fetch its
 raw.githubusercontent.com URL to get the file text without page chrome.
+A moved or deleted file still fetches without error as a tiny 404
+body, so check (web:page-size url) before reading it and look up the
+file's current path.
 Before citing a project as implementing a feature, check that the PR
 merged and that no later PR or changelog removed it: closed PRs and
 removed features are contradictions, and their stated reasons often
