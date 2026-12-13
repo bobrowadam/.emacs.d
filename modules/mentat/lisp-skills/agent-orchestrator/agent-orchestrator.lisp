@@ -53,7 +53,8 @@ errors visible. Require click and RET on each session name to open its
 registered ID in folded and expanded views. Replay a real grouped creation
 in live Emacs and from history. Verify one named link per child with its
 handoff under disclosure, not another unnamed send row. Include a separate
-send to the same child: recipient identity alone cannot identify a handoff. When routing and rendering change
+send to the same child: recipient identity alone cannot identify a handoff.
+When routing and rendering change
 together, give the UI owner the runtime's emitted event shapes, including
 sender-side status events. Replay both ends: an incoming reply can render
 correctly while its sender sees a raw receipt or no failure indication.
