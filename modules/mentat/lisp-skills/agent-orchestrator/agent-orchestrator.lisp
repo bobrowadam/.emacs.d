@@ -76,7 +76,10 @@ Read each applicable reference before the operation:
 - Status, reports, tracker reconciliation or explicitly requested polling:
   references/status-and-reporting.md. Unqualified status covers every
   registered descendant; a report is not a poll. Use the exact card format.
-  Read each session's latest reply with (latest-reply ID).
+  Read each in-scope session's latest reply with (latest-reply ID), idle
+  ones included, rather than an ad hoc transcript reader: Bob works in
+  sessions directly, so a state carried over from an earlier report goes
+  stale without a new message to this session.
 - Missing replies, compaction, earlier decisions, takeover or parent restoration:
   references/session-recovery.md.
 - UI handoffs, mockups, streaming or visual acceptance:
