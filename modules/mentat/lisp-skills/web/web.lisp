@@ -14,7 +14,9 @@ Use primary sources, and cite the pages that support each factual claim.
 Before researching a brief, name the one question its deliverable must
 answer and organize the output around it: a brief's list of topics sets
 scope, not equal weight, and a survey that spreads evenly across every
-listed topic buries the question Bob actually asked.
+listed topic buries the question Bob actually asked.  When a relayed brief
+lists topics without saying which question matters most, ask Bob in one
+line before searching.
 Before searching for a product, API or library someone names loosely, grep
 the current repository for the name: code that already calls it settles
 which one is meant, and a web search can match a different project with a
