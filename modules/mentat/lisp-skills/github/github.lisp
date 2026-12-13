@@ -80,7 +80,17 @@ too, so one checkout's setup shows the before and after without a
 second worktree; delete the scratch files and report both results.
 Also check what the old code ignored that the new code now reads, such
 as text inside tracked deletions: widening a reader is a common source
-of regressions the author's tests never cover.  Read a failed check's assertions
+of regressions the author's tests never cover.  When a PR relies on a
+pinned dependency's behavior, such as a vendored editor library
+round-tripping a new attribute, read its source at the pinned release
+tag with git show TAG:PATH in the library's repository rather than
+checking a tag out, which moves another checkout's HEAD; then prove the
+behavior with a scratch .mjs outside the repository that imports the
+package's dist by absolute path from the review worktree's
+node_modules, after checking its package.json version: the primary
+checkout's node_modules may hold an older release.  Absence of a
+property on save is a common loss, as in serializers that write
+VALUE || undefined and so drop an explicit false.  Read a failed check's assertions
 with gh run view --job JOB_ID --log-failed, piped through grep for FAIL
 and AssertionError; gh api .../actions/jobs/ID/logs refuses colored
 output unless you pass --allow-escape-sequences.  When a PR changes a
