@@ -1,0 +1,118 @@
+# Validate a new Mentat command, menu or view
+
+Edit worktree Elisp with :LOAD NIL and start a fresh MENTAT-INSTANCE
+with TITLE. Send all probes to its returned evaluator, not EMACS-EVAL.
+Capture the frame by that title when appearance matters beyond state.
+
+For a missing Mentat footer indicator, check the affected conversation's
+buffer-local status and element visibility before debugging its producer
+or the renderer. For voice, inspect (mentat-extension-status "mentat-voice")
+and mentat--buffer-mode-line-elements without selecting the buffer. A valid
+status can be hidden by its group toggle; keep that toggle setting in the
+isolated reproduction.
+
+For an empty picker, identify the live command before tracing candidate
+code: use (active-minibuffer-window), then WITH-CURRENT-BUFFER on its
+window-buffer to read (minibuffer-prompt), (minibuffer-contents-no-properties),
+and, if bound, vertico--total. Similar pickers can have different candidate
+policies: opening a Mentat session, choosing an Inbox recipient, and attaching
+a session reference in the composer are separate paths. From the origin
+buffer, count eligible entries and entries passing the picker's predicate
+at blank input, without opening or previewing anything. Report those counts
+as a data-path check, not as proof of what was displayed. If the picker has
+closed, ask for its prompt label and query or use the isolated picker
+procedure in this reference; do not infer the command from the originating buffer alone.
+
+- MENTAT-INSTANCE sets and verifies a disposable mentat-registry-file.
+  With a custom harness, set it to a fresh temporary path before loading
+  Mentat and verify it before creating sessions. A private socket and -Q
+  do not isolate the live registry. Redirect other on-disk state the test
+  exercises, such as mentat-learning-pending-directory, to temporary paths.
+- To check that state survives an Emacs restart, run two MENTAT-INSTANCEs
+  in turn against the same temp state files: change state in the first,
+  STOP it, then read the state in the second. Run the same sequence on a
+  detached base worktree first to confirm it reproduces the loss; a
+  single instance cannot show load-order or save-on-exit races.
+- Separate setup and probes. Return observable state from each EVALUATE;
+  wrap forms in (progn ...) since emacsclient reads only the first form.
+  Calls need not preserve the current buffer. Use (with-current-buffer
+  BUFFER ...) for state, or (with-selected-frame bmacs-glitch--frame
+  (switch-to-buffer BUFFER) ... (redisplay t)) for isolated keys and shots.
+- If -Q shows fallback text instead of icons, add the icon package's
+  Elpaca build directory to load-path and require it before rendering.
+- Write each probe as an Elisp string template and insert values with
+  FORMAT ~S. Splicing text by string substitution mangles quoting, and
+  printing a quoted Lisp form with ~S upcases its symbols, so Emacs sees
+  WITH-CURRENT-BUFFER.
+- Finish fixture setup (including byte-compilation) before recording a
+  window baseline. To check that an action did not split a window or
+  replace its buffer, compare the window objects from `window-list' and
+  their `window-buffer' values before and after. Use `window-edges' only
+  when testing geometry: echo-area messages can resize the same window,
+  and compiler warnings during setup can open *Compile-Log*.
+- Record transient state, such as a spinner that starts and stops within
+  one turn, with advice set before the command, then assert after
+  awaiting the reply. A fixture Pi peer can answer before the command
+  returns, and an idle-only prompt only renders on Pi's echo, so checking
+  state right after the command races the turn.
+- For a changed binding, resolve it with (key-binding (kbd KEY)) in the
+  intended buffer, then press it with (execute-kbd-macro (kbd KEY)) in
+  the isolated frame. Calling the command directly skips the command
+  loop and can miss viewport changes from post-command-hook. To check hot
+  activation, open the buffer under the old worktree, load the new
+  worktree's mentat-reload.el, and call mentat-load-changed-modules with
+  the changed module paths before checking the same buffer again. Do not
+  set the key by hand: reloading a defvar-keymap can leave the old map in
+  use, and a manual override hides that failure.
+- In a disposable transcript, try (insert ?x) inside ordinary prose without
+  inhibiting hooks or read-only checks. Expect text-read-only even when
+  buffer-read-only and the read-only property are nil: widget-before-change
+  rejects edits outside fields. Use a fresh view for each insertion probe,
+  including inside a Markdown link. Catching the first error removes the
+  guard until widget-add-change runs after the command, so a second insert
+  in the same probe can succeed. Test link activation separately: intercept
+  browse-url, press RET on the button and check the exact target.
+- For transcript buttons, redisplay before locating the label. Following
+  the tail can move point during redisplay. Check (button-at (point))
+  before resolving RET. To exercise the mouse binding in the isolated
+  frame, use a visible button and dispatch a synthetic click:
+    (let* ((event (list 'mouse-2 (posn-at-point)))
+           (last-input-event event))
+      (command-execute (key-binding [mouse-2]) nil (vector event)))
+  For a minibuffer answer, bind unread-command-events to the answer's
+  character list followed by 13. Intercept the outbound prompt, replay
+  its wire text with the original reply through get_entries, and check
+  the restored controls. A direct callback skips input and replay.
+- For changed tabulated-list columns, keep a populated buffer open across
+  that same reload and refresh it through the real command. Compare its
+  buffer-local tabulated-list-format with the entry vector lengths: the
+  new row producer can run while the existing buffer keeps its old schema.
+  Opening a fresh buffer only verifies initialization.
+- For missing picker candidates, seed eligible entries and match the
+  live completion styles, frontend, and active scope. Run the actual
+  command in the isolated frame: install a minibuffer-setup-hook that
+  schedules a one-shot timer to record the initial state and enqueue
+  input through unread-command-events. Use a buffer-local post-command-hook
+  to recognize a no-match query and then cleared input; record each state
+  after the frontend updates and exit with abort-recursive-edit. With
+  Vertico, compare vertico--total and its candidate overlay to distinguish
+  an empty result from an empty display. Clear search text and filter
+  rules separately: a blank input can still have an active scope.
+- If the key reflows the transcript, redisplay and check the reader's
+  logical rows at window-start and point, not their numeric positions.
+  Also cycle at the live tail and feed another streamed update: a redraw
+  can look anchored yet disable following if a command hook mistakes it
+  for manual scrolling.
+- Open a transient by calling its key's binding interactively, capture
+  the frame, then press a suffix with execute-kbd-macro.
+  transient-get-suffix returns a layout list, not an object, so read
+  its command with (plist-get (cdr SUFFIX) :command), not oref.
+
+For a view that correlates a Pi result with a pending command, use an
+ERT fixture that invokes the command with an intercepted send. Build the
+reply from the emitted request ID and feed its JSONL through the normal
+RPC event handler with the originating session. Check that a reply from
+another session leaves the request pending before sending the matching
+reply. Inspect the resulting view and activate its action with the next
+outbound call stubbed. Run that test in isolated Bmacs; replaying a result
+alone cannot establish the pending request or verify its routing.

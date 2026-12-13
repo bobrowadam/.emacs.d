@@ -1,0 +1,67 @@
+# Compare visual prototypes
+
+After redisplay, get rect, opacity, and active track flags with
+(gpu--decoration-state (gpu--decoration-id HANDLE) FRAME) when the ID is
+non-nil. Pass the native ID, not the Lisp handle. This samples drawn state
+rather than the properties last sent. It does not report keyframe progress such as
+:stroke-end tracing. One snapshot cannot distinguish an animation caught
+mid-flight from a stuck one. Ask for two snapshots about a second apart;
+an unchanged partial decoration is stuck. Running Mentat cards trace for
+0.5 s; scrolling a card back into view recreates it.
+
+For transcript clutter, first replay one peer reply and a run of adjacent
+job and peer events. Check what already folds and which links work before
+proposing new interactions. Bob prefers muted inline rows for routine
+communication, without card backgrounds, borders or extra vertical padding.
+Try removing that styling before grouping events: even folded cards can
+dominate the conversation. Keep failures needing attention distinct and
+verify disclosure, timestamps and session links still work. Replay a
+collapsed row between prose and a tool, too: inspect the visible lines on
+both sides, since neighboring entries can add gaps even without a card.
+Gaps came from three places, so check each: a hidden usage row can leave
+the blank line before it visible (test INVISIBLE-P per line, not raw
+text); mentat--gpu-card-top-spacer adds an overlay gap above the next
+card that buffer text never shows; and a one-line session or peer preview
+can end with the blank line that separates tool outputs. Also replay a
+folded reply with a visible preview immediately before a new assistant
+response starting with grouped tools. Capture the redisplayed isolated
+frame and verify the outer response outline clears the last preview line:
+adjacent buffer lines alone cannot rule out a border crossing the text.
+Measure the preview row's pixel bottom with pos-visible-in-window-p and
+compare it with the outline rect from gpu--decoration-state. A card's top
+spacer and the response chrome's spacer can share one newline at equal
+priority, so check which overlay's line-height wins there. After loading
+changed card code into an existing fixture, toggle mentat-gpu-cards-mode
+off and on before measuring: existing overlays keep their old spacers.
+
+For a requested live demo, run a harmless owned job with a unique label
+using START-JOB and let it finish independently. WAIT-JOB or JOB-RESULT
+can consume the result before the notification arrives. After delivery,
+use save-excursion to find the label in the conversation and check
+(get-text-property (point) 'mentat-gpu-card-style) for inline and
+(invisible-p (point)) for nil. Do not echo the row in Markdown: a second
+lookalike makes the real disclosure harder to identify.
+
+Use the same rendered RPC fixture, theme, font, and frame size for every
+variant. Take a baseline, then substitute the drawing code with the
+isolated evaluator only; no live reload or product edit is needed. For
+views used while an agent works, capture each variant both at the same
+in-progress prefix of the fixture and at completion. A finished view can
+show details that the running status displaced. If a
+variant changes native decorations, clear the old handles and redisplay
+before capturing. For animation, capture several phases with the same
+crop so a single screenshot does not hide the effect. Check both PNGs with
+sips -g pixelWidth -g pixelHeight: the same logical frame can produce
+images at different backing scales. Normalize them for visual comparison;
+use the native rect in logical pixels to measure size and alignment. For a
+mark sized relative to its slot, compare both diameter and center offset,
+and try a non-default value through Customize on the same fixture.
+
+When responsiveness matters, compare a typical fixture and a realistically
+large batch with the same rows visible in each variant. Measure the actual
+command inside the evaluator: take `float-time' before it and after
+`(redisplay t)', since rendering can happen after the command returns. Time
+opening a capture separately from operating on the replayed view, and check
+the collapsed state for work done before disclosure. If the large case
+stalls, report the timings and a practical fallback before changing display
+policy.
