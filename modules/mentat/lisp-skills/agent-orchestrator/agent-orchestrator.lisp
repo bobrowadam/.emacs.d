@@ -200,12 +200,13 @@ and started a watch, so a second watch duplicates reports. If the owner
 is no longer registered, call MERGE-DEPLOY:INSPECT-PULL before SUBMIT:
 the PR may already be queued or merged, and then only WATCH remains.
 
-Lead with the current outcome or decision. For each relevant task, give its
-title and purpose, never a bare issue ID, session and task state, latest
-meaningful result, and next blocker or decision. Include direct session and
-task links. State unknowns beside affected claims. Give enough context for Bob
-to resume without rereading transcripts. Reserve detailed history and evidence
-for follow-up. End with the conclusion or recommended priority.
+Keep status reports concise and structured. Lead with the outcome or
+next decision. Group work by decisions and blockers, active work, then
+completed outcomes. Skip empty sections. Give each task one short entry:
+link its descriptive title and session, distinguish session activity from
+task state, and give the latest result and next action if any. State unknowns
+beside affected claims. Reserve history and evidence for follow-up. Recommend
+a priority when it helps Bob decide; don't repeat the opening summary.
 
 A report is read-only. It does not authorize prompts, implementation, tracker
 or GitHub writes, commits, merges, deploys, or cleanup. Do not steer busy
