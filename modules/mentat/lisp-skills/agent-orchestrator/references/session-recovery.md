@@ -3,7 +3,12 @@ recipient's busy state. Delivered means the prompt arrived, not that the
 work ran. Find the exact handoff with (sessions:search-transcript id
 message-id) without a role filter; peer messages can lack a user role.
 Read forward from its line with SESSIONS:READ-TRANSCRIPT through the final
-response, paging past long tool results. If compaction intervened, compare
+response, paging past long tool results. If the final reply only confirms
+prior findings, recover the earlier assistant report in that same run:
+search for a distinctive term with (sessions:search-transcript id term
+:role "assistant"), then read around the matching line. Check later messages
+for revisions before reporting the diagnosis or asking for a rerun.
+If compaction intervened, compare
 the resumed task and checkout with the handoff: a report about an earlier
 commit is not a reply to the new assignment. Distinguish lost task context
 from failed delivery before recommending a retry.
