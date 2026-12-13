@@ -14,6 +14,8 @@ configuration, and Git status, package versions and active sessions.
 Follow the checklist in references/baseline.md in this skill's directory,
 ~/.emacs.d/modules/mentat/lisp-skills/pi-update/. For a missing update
 notice, use its read-only diagnostic before considering an update.
+When one profile's npm extension or provider is missing at startup, follow
+references/extension-packages.md to locate and repair its install.
 
 Read the official Pi changelog across all intervening releases:
 https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md
