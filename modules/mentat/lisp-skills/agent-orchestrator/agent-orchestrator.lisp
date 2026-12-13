@@ -13,6 +13,12 @@ its ID and link, scope, evidence, and constraints in the handoff. Apply the
 same check to added scope and continued sessions. Do not silently create
 issues.
 
+For UI work, name Bob's entry point in the handoff and verify the action
+through that exact path. For saved prompt navigation, test Embark on saved
+prompts in mentat-quick-action: visiting must open the effective definition
+without sending. A standalone command or a resolved file target does not
+prove the picker works. Leave composer completion and TAB alone unless asked.
+
 Before delegating, check (sessions:list-children (mentat-kernel:session-id)).
 It returns a vector of hash tables: iterate with MAP 'LIST, not MAPCAR.
 Match session IDs with :test #'equal in FIND: its default EQL can miss a
