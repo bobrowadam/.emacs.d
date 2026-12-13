@@ -1,3 +1,10 @@
+For an approved Mentat merge, defer the operation itself:
+`(start-job "Merge task" (lambda () (mentat-checks:merge branch)))`.
+Passing the merge result instead runs the merge before START-JOB checks
+its arguments. If the outer call fails, check `git merge-base --is-ancestor
+TIP main`, the activation result and cleanup before retrying: the branch
+may already be merged and deleted.
+
 After a failed activation, recheck live state before retrying or recommending
 a restart, especially after a pause. Probe the changed API with a safe read:
 a shared kernel may already have recovered. Verify the Pi command separately;
