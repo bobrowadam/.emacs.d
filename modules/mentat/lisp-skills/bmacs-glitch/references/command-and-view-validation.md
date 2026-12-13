@@ -108,6 +108,34 @@ procedure in this reference; do not infer the command from the originating buffe
   transient-get-suffix returns a layout list, not an object, so read
   its command with (plist-get (cdr SUFFIX) :command), not oref.
 
+## Nested composer pickers
+
+1. In the isolated frame, bind a spare key in the fixture buffer to a
+   wrapper that calls the real composer reader. Stub discovery or transport,
+   not the picker. For Markdown composer bugs, check that `treesit-ready-p`
+   succeeds for both `markdown` and `markdown-inline` and that the composer
+   actually enters `mentat-prompt-mode`; the fallback can miss refontification.
+2. Schedule the probe with `run-at-time` so the evaluator returns before
+   entering the recursive minibuffers. In the probe, drive both levels with
+   one `execute-kbd-macro`, for example
+   `(vconcat (kbd "<f8> C-c C-s") candidate (kbd "RET C-c C-m"))` for the
+   skill picker. Mark the outer buffer with a buffer-local flag in `:after`
+   advice on the picker, then sample from a late local `post-command-hook`.
+   Do not key the sample on `this-command`: the recursive picker can replace
+   it. Let normal layout run before measuring or capturing; calling layout
+   in the probe can hide a missing redraw. For a screenshot, redisplay,
+   signal readiness through a disposable file, and wait with a bounded
+   `accept-process-output` loop so `capture-frame` can request redisplay.
+3. Sample at input start with point on the first visible character, and
+   inline with surrounding text. Compare `get-char-property` with
+   `get-text-property` to distinguish overlay display from properties
+   copied into submitted strings. Keep composer-only replacements in
+   overlays when the same prompt text renders live and after reopening;
+   buffer text properties can leak into only the live transcript. Intercept
+   `mentat--buffer-submit-wire` after the normal submission path has built
+   the wire text and compare it against the baseline, including any attached
+   instructions; the visible label alone says nothing about what Pi receives.
+
 For a view that correlates a Pi result with a pending command, use an
 ERT fixture that invokes the command with an intercepted send. Build the
 reply from the emitted request ID and feed its JSONL through the normal
