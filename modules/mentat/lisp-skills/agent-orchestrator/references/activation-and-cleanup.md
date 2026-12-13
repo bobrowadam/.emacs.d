@@ -30,10 +30,12 @@ checkout or session. Never force closure or move Bob's windows.
 If the blocker persists, tell Bob exactly what needs his intervention.
 
 When proposing worktree cleanup, classify every leftover worktree before
-reporting it; never list one as unclear. For each, run `git cherry
-origin/main BRANCH` for unlanded commits, `git ls-remote --heads origin
-BRANCH` for a backup, and `git grep` a distinctive symbol from its
-uncommitted diff against origin/main. Report it as stale (everything is
+reporting it; never list one as unclear. Compare against the local main
+line (`main`, or the repo's trunk such as `bob`), not origin/main: Bob often
+leaves origin far behind, so origin/main misreports landed work as unmerged.
+For each, run `git cherry main BRANCH` for unlanded commits, `git ls-remote
+--heads origin BRANCH` for a backup, and `git grep` a distinctive symbol
+from its uncommitted diff against main. Report it as stale (everything is
 on main), parked (pushed but unmerged), or local-only (lost on removal),
 with one line on what the work does. WORKTREE:FINISH :REMOTE :DELETE
 removes a merged branch's GitHub copy once Bob approves deleting merged

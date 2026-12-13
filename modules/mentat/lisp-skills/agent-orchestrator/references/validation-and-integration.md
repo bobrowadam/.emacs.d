@@ -64,7 +64,9 @@ Use its validation, activation, and cleanup report instead of doing those
 steps by hand. MERGE removes the branch's worktree and closes its sessions,
 so for a standing session that should keep its worktree, such as a
 designated UI-glitch owner, point a new local branch at the verified tip
-and merge that instead. Then send the owner the result, because it cannot
+and merge that instead. Do not move the owner out with
+SESSIONS:CHANGE-DIRECTORY to dodge cleanup: the move can save its transcript
+under a different profile's session directory. Then send the owner the result, because it cannot
 see the merge under its own branch name and may ask for it again. Before
 any requested merge, check `git merge-base --is-ancestor TIP main`; if the
 tip is already merged, skip the merge but still verify cleanup. Ancestry
