@@ -21,7 +21,13 @@ full reviews with headings, even to a yes/no question. When
 proposing a length rule, Bob wants it worded first without an
 exact word count, such as one short paragraph for a single-issue
 question, and the formatting rule kept; offer a number only if
-that fails. After a variant shortens replies, check it on review
+that fails. Bob wants formatting worded as guidance, not hard
+rules: no examples inside the prompt, and say when to use a format
+("use headings when...") rather than "don't". A soft formatting
+hint cannot override a format rule the per-turn reminder repeats,
+such as one short paragraph, which packs parallel items into one
+dense block; change the reminder and the prompt sentence together.
+After a variant shortens replies, check it on review
 and drafting requests too, so it does not cut deliverables.
 A variant that drops most of the prompt also drops the research
 and sourcing rules, so it answers from memory with no research

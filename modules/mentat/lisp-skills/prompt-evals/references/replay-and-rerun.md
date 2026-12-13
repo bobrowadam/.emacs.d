@@ -58,7 +58,10 @@ run REF --name N`, then `compare BASE CAND`. Using it:
 - The pairwise judge counts extras the longer answer added as
   "essential points lost" for the shorter one. Read the worst cases'
   answers before reporting losses, and report the judge numbers with
-  that caveat.
+  that caveat. It sees no tool results, so it cannot tell required
+  points from additions. Bob weighs your own reading of the answers
+  over the judge's: read the cases a change targets, and the cases it
+  could hurt, and lead the report with that reading.
 - Run 3 repeats per variant; two variants plus judge take about
   5 minutes and cost cents for the judge.
 
