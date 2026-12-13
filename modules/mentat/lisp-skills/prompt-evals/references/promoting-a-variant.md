@@ -56,7 +56,14 @@ the new default prompt.
    carries it, and for instructions that contradict it: some prompt
    rules override a tool description, such as "no heading styles"
    against a tool that says to use Heading1, and dropping them
-   brings back the bug they fixed. Run
+   brings back the bug they fixed. List for Bob, before merge, the
+   dropped rules no tool already carries, since an eval only finds
+   their loss after it ships: what to say about work another service does after the
+   reply, such as background memory saving; routing a request type
+   to a tool, such as "suggest changes" to document proposals; when
+   a tool is required, such as research for legal figures; and
+   escaping in markup the client parses, such as quotes in citation
+   attributes. Run
    `git log -S "PHRASE" -- PROMPT-FILE` on each distinctive rule to
    find the fix that added it and whether it lived only in the prompt.
 

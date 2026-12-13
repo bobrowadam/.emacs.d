@@ -64,6 +64,16 @@ run REF --name N`, then `compare BASE CAND`. Using it:
   could hurt, and lead the report with that reading.
 - Run 3 repeats per variant; two variants plus judge take about
   5 minutes and cost cents for the judge.
+- Test each wording variant as a scratch commit: commit it on top of
+  the branch, save its SHA, `git reset --hard` the branch back, then
+  `run SHA --name rem-x`. The harness reads the prompt from the ref,
+  so the worktree stays clean, several variants run in parallel jobs,
+  and the winner is cherry-picked onto the branch.
+- Beside the judge, compute style numbers from each run's
+  `results.jsonl`: median words, answers with lists, answers ending
+  in `?`, word counts of the single-issue cases, and paragraph counts
+  of the case the change targets. Report them for main and the
+  previous step as well as the variant.
 
 For a change aimed at answer length, focus or style, use the
 final-request rerun, never a full replay: a replay re-uploads and
