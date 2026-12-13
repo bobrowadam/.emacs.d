@@ -13,7 +13,7 @@
    "Create Git worktrees under the main checkout's .worktrees directory and
 clean them up without losing commits.
 
-  (worktree:create repo \"BRA-1-fix-login\")           new branch from origin/main
+  (worktree:create repo \"BRA-1-fix-login\")           from the main checkout's local branch
   (worktree:create-review repo 2191)                  detached PR head in pr-review-2191
   (worktree:finish session-id-or-dir)                clean up one approved item
   (worktree:finish dir :remote :delete)              also delete origin's branch after approval
@@ -165,12 +165,13 @@ them; WORKTREE::SETUP-JOBS lists the jobs with their status.")
 
 ;;; Creation
 
-(defun create (repository branch &key (start-point "origin/main") (setup *setup-functions*))
+(defun create (repository branch &key start-point (setup *setup-functions*))
   "Create BRANCH from START-POINT in a new worktree of REPOSITORY.
+START-POINT defaults to the main checkout's branch, or local main if detached.
 Place it under the main checkout's .worktrees directory, replacing slashes
 in BRANCH with dashes for the directory only.  Call SETUP functions with the
 new directory.  Return its directory, branch and setup jobs."
-  (dolist (value (list branch start-point))
+  (dolist (value (if start-point (list branch start-point) (list branch)))
     (unless (and (str:non-blank-string-p value) (not (str:starts-with-p "-" value)))
       (error "Branch and starting revision must be explicit names, not ~S." value)))
   (unless (uiop:directory-exists-p repository)
@@ -183,7 +184,8 @@ new directory.  Return its directory, branch and setup jobs."
     (let ((target (format nil "~A/.worktrees/~A/" root (substitute #\- #\/ branch))))
       (when (path-exists-p target)
         (error "Worktree destination already exists: ~A" target))
-      (git repository (list "worktree" "add" "-b" branch "--" (string-right-trim "/" target) start-point)
+      (git repository (list "worktree" "add" "-b" branch "--" (string-right-trim "/" target)
+                            (or start-point (record-value main "branch ") "refs/heads/main"))
            :environment '("LEFTHOOK=0"))
       (handler-case
           (progn
