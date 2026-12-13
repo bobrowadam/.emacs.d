@@ -26,3 +26,22 @@ variance and the judge prefers neither prompt.
 5. Remember the limit: a final-request rerun only changes the wording
 of the last reply. Test changes to tool guidance, which alter what
 the agent searches or calls, with full replays.
+
+Harvey Labs eval (research-py `evals/harvey_labs`, README there):
+- It grades `.docx` deliverables built from attached documents, not
+  chat answers, so it catches regressions in document work after a
+  prompt cut but cannot show shorter or more focused answers; pair it
+  with the chat replay pairwise judge for that. It never uses library
+  search, so it does not test knowledge-tool changes.
+- Run `scripts/run_harvey_labs_eval.py --pilot` (3 tasks, 130
+  criteria) before `--all` (20 tasks, 1,121 criteria; one Sonnet judge
+  call per criterion); score with `score_harvey_labs_eval.py
+  --dry-run` first. Start the run as a kernel job with `:heartbeat`.
+- Pass `--runs-root` outside the repo, such as
+  ~/bradwell-evals/harvey-labs; files written under the service tree
+  make Skaffold redeploy and kill the run.
+- The runner drives whatever the stack serves; it has no prompt
+  switch. Confirm the pod's prompt file hash matches the branch before
+  starting, and run the baseline with Skaffold pointed at a clean
+  `origin/main` worktree. The two redline tasks fail by design in both
+  arms.
