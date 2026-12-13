@@ -72,7 +72,15 @@ skewed clock, and a check placed in a shared read path also runs on every
 background poll, not just on load.  When the change calls an external
 API, check its assumptions with read-only live requests, such as field
 names, sort order and whether a limit truncates the results: mocked tests
-only confirm what the author expected.  Read a failed check's assertions
+only confirm what the author expected.  Before reporting a suspected
+regression, prove it: write a scratch test for the input, run it on
+the PR's file, then copy the base version beside it with git show
+BASE:PATH > zzold.ts, point a copy of the test at ./zzold and run that
+too, so one checkout's setup shows the before and after without a
+second worktree; delete the scratch files and report both results.
+Also check what the old code ignored that the new code now reads, such
+as text inside tracked deletions: widening a reader is a common source
+of regressions the author's tests never cover.  Read a failed check's assertions
 with gh run view --job JOB_ID --log-failed, piped through grep for FAIL
 and AssertionError; gh api .../actions/jobs/ID/logs refuses colored
 output unless you pass --allow-escape-sequences.  When a PR changes a
