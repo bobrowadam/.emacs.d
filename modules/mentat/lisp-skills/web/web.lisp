@@ -57,6 +57,14 @@ its own call.  In a multi-URL fetch a failed URL becomes a FETCH-FAILURE,
 and reading it by number signals an error that aborts the rest of the
 call: read the pages by URL, each in HANDLER-CASE.
 
+For recipe recommendations, compare credible candidates for testing and
+fit with Bob's ingredients and equipment. Explain why you chose one;
+a source for safe preparation need not be the best recipe. Check the
+original ingredient list and directions with PAGE-FIND before attributing
+an ingredient or technique. If only an ASK summary is available, say so.
+Link the base recipe and distinguish your substitutions, quantities and
+timing changes from the published method so a hybrid isn't passed off as tested.
+
 For product research, map the field with ASK, then verify each claim you
 keep with PAGE-FIND on the vendor's own help, academy, docs or
 engineering pages; search them with :DOMAINS.  Marketing pages rarely
