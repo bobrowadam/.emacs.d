@@ -36,6 +36,34 @@ rather than reuse it. Prefer the whole dataset to a `--cases`
 subset: with about six pairs, order flips turn a third of verdicts
 into ties.
 
+Running a chat replay (`scripts/run_chat_replay_eval.py --root R
+DATASET RUN_ID --deployment-label LABEL --private-stack-confirmed`,
+with `PYTHONPATH=.` and `PYTHONDONTWRITEBYTECODE=1`):
+- Before a customer dataset, set `BACKGROUND_MEMORY_ENABLED=false`
+  and `LANGFUSE_TRACING_ENABLED=false` on deployment/research-service
+  and wait for the rollout; check them with `printenv` in the pod.
+  The change restarts research-service, so never make it while
+  another eval, such as Harvey, is streaming: queue the replay as a
+  job that waits for that job to finish. Restore both after the last
+  replay.
+- After a local stack reset, the runner stops with "File cache
+  belongs to a different local stack": its upload cache under
+  `R/local/DATASET` names the old user. Move that directory and the
+  failed run's directory aside into a dated `stale-local-*` folder
+  and rerun; the first run then re-uploads every file, so expect the
+  slow end of the time estimate. Do not run the purge script for
+  this: it also deletes the frozen dataset.
+- Estimate cost from earlier runs' `estimated_cost_usd` in
+  `results.jsonl`; a length-v1 case costs about $0.45 per replay.
+
+Reading a one-run pilot: report which criteria flipped between arms
+per task, not just pass rates. When one task carries the whole gap,
+call it no regression rather than an improvement, since a different
+scope choice in a single run swings dozens of criteria; claiming a
+gain needs the full set, ideally twice. Read a sample of failing
+verdicts' reasoning too, since the judge sometimes fails a criterion
+its own reasoning satisfies.
+
 Harvey Labs eval (research-py `evals/harvey_labs`, README there):
 - It grades `.docx` deliverables built from attached documents, not
   chat answers, so it catches regressions in document work after a
