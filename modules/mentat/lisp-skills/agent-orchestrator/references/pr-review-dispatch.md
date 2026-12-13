@@ -41,6 +41,12 @@ rebuilding the handoff from the ledger each time.
      or merged PRs in the same area, migration safety, authorization on
      write paths, and stale product copy that it should flag without
      editing. Base these on the PR body, not on guesses.
+   - For a PR that deliberately trims a prompt or tool descriptions, give
+     it the eval evidence: the eval-case note, which dropped rules were
+     already tested and passed, and the rule to flag a dropped rule only
+     with a concrete consequence the model can't infer. Without that
+     history it treats every removed rule as a regression and pushes
+     back toward the verbose guidance the PR removed.
    - Tell it to follow the repo's review skill for the format and for what
      counts as a finding. For large PRs, add "split with review-workers if
      the slices are meaningfully separable".
