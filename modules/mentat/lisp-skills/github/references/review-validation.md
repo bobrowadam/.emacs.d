@@ -1,0 +1,67 @@
+Review validation: read (doc 'bradwell-dev) before validating, and run
+a review checkout's tests through the repository's dev skill when one
+exists, such as bradwell-dev:TEST with SERVICE "client" for client-only
+Vitest changes, rather than hand-rolled npm ci, vitest, pytest or jest
+jobs: a fresh review worktree lacks node_modules, the built @bradwell/*
+packages and CI's dummy settings, and the dev skill also gives the
+type-check step that follows.  Run that type-check as a kernel job too;
+START-JOB takes a job name before the function, so a one-argument call
+fails:
+
+  (mentat-kernel:start-job "tsc"
+    (lambda () (uiop:run-program "cd client && npx tsc --noEmit -p .; echo EXIT=$?"
+                 :output :string :error-output :output :ignore-error-status t
+                 :directory wt))
+    :directory wt)
+
+then (mentat-kernel:wait-job ID :timeout 580), since the lisp tool caps a
+call at 600 seconds.  When a PR moves a server-side rule to the client,
+such as a time threshold, check whose clock and data the client compares:
+a client using Date.now() against a server timestamp acts early on a
+skewed clock, and a check placed in a shared read path also runs on every
+background poll, not just on load.  When the change calls an external
+API, check its assumptions with read-only live requests, such as field
+names, sort order and whether a limit truncates the results: mocked tests
+only confirm what the author expected.  Before reporting a suspected
+regression, prove it: write a scratch test for the input, run it on
+the PR's file, then copy the base version beside it with git show
+BASE:PATH > zzold.ts, point a copy of the test at ./zzold and run that
+too, so one checkout's setup shows the before and after without a
+second worktree; delete the scratch files and report both results.
+Also check what the old code ignored that the new code now reads, such
+as text inside tracked deletions: widening a reader is a common source
+of regressions the author's tests never cover.  When a PR relies on a
+pinned dependency's behavior, such as a vendored editor library
+round-tripping a new attribute, read its source at the pinned release
+tag with git show TAG:PATH in the library's repository rather than
+checking a tag out, which moves another checkout's HEAD; then prove the
+behavior with a scratch .mjs outside the repository that imports the
+package's dist by absolute path from the review worktree's
+node_modules, after checking its package.json version: the primary
+checkout's node_modules may hold an older release.  Absence of a
+property on save is a common loss, as in serializers that write
+VALUE || undefined and so drop an explicit false.  Read a failed check's assertions
+with gh run view --job JOB_ID --log-failed, piped through grep for FAIL
+and AssertionError; gh api .../actions/jobs/ID/logs refuses colored
+output unless you pass --allow-escape-sequences.  When a PR changes a
+function's arguments, grep the whole test tree for exact-argument
+assertions on it, such as toHaveBeenCalledWith: tests in other suites
+that the author didn't run fail only on a CI shard.  After rebasing a
+branch onto main, rerun its new tests before pushing: main may have
+changed a call's arguments, such as adding an AbortSignal, which breaks
+the branch's exact-argument assertions without a conflict.  When a review
+names sibling PRs, list each one's files with gh pr view N --json files,
+fetch its head SHA and diff the files it shares with the reviewed PR:
+siblings often fix the same bug differently, with different reason codes
+or messages on the same lines, so the second merge conflicts and Bob must
+choose one approach.  Compare the two fixes and recommend which parts of
+each to keep.  Also check Bob's own open PRs, from gh pr list --author
+@me --json number,files, for shared files, and report what the reviewed
+PR duplicates of his and what each covers alone: a teammate may fix half
+of a bug Bob is already fixing.  When Bob's PR has an approval whose
+commit_id equals its current head and every reviewer comment is
+answered, recommend merging it first and asking the teammate to rebase and
+drop the duplicated part, rather than folding his change into theirs,
+which discards a finished review.  Check both with gh api
+.../pulls/N/reviews and .../comments before calling it ready: an
+approval on an older head with unanswered threads is not ready.
