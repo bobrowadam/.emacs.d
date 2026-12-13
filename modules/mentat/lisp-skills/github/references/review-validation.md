@@ -40,7 +40,28 @@ package's dist by absolute path from the review worktree's
 node_modules, after checking its package.json version: the primary
 checkout's node_modules may hold an older release.  Absence of a
 property on save is a common loss, as in serializers that write
-VALUE || undefined and so drop an explicit false.  Read a failed check's assertions
+VALUE || undefined and so drop an explicit false.
+
+Before reporting a watch failure, compare the watched SHA with
+`gh pr view N --json headRefOid,statusCheckRollup`. If the head moved,
+check `gh run list --commit NEW_SHA --json name,status,conclusion,url`.
+Report the current checks first and label the old result separately:
+a cancelled run can fail its summary job without a test failing on the
+new head.
+
+To check whether merging main into a PR changed the author's patch,
+verify the merge's parents with `git show -s --format=%P M` (PR first,
+main second). Compare the first field of each result:
+
+    git diff M^2...M^1 | git patch-id --stable
+    git diff M^2 M | git patch-id --stable
+
+These isolate the PR before and after the merge. A first-parent diff
+alone includes all incoming work from main. Check `git show --remerge-diff M`
+for manual resolutions and inspect overlapping files directly when
+whitespace matters: stable patch IDs ignore it.
+
+Read a failed check's assertions
 with gh run view --job JOB_ID --log-failed, piped through grep for FAIL
 and AssertionError; gh api .../actions/jobs/ID/logs refuses colored
 output unless you pass --allow-escape-sequences.  When a PR changes a
