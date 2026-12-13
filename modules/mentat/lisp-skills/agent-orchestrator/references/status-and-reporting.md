@@ -1,0 +1,65 @@
+Unqualified status, report, and start report mean a read-only report on every
+registered sub-session's task, not just the last topic. Walk
+SESSIONS:LIST-CHILDREN recursively from the orchestrator, including idle and
+closed descendants. Do not substitute LIST-SESSIONS :DIRECTORY for the main
+checkout: it matches that exact directory and misses sessions in worktrees.
+Check bounded transcript reads and verify task state
+against the backlog, branch, or tracker when applicable. Report completed
+tasks briefly and highlight open work and blockers. A named subject or
+check again limits the report to that subject. Omit unrelated history and
+the orchestrator. Do not display buffers or
+move Bob's point. When you need a known session's transcript path, take
+SESSION_FILE from (sessions:read-transcript id :max-records 1), rather than
+inferring it from one Pi profile's storage directory: Mentat sessions can
+be recorded under different Pi agent directories. Do not glob those
+directories in the shell: their names begin with `--`, so `ls` parses the
+matches as options and finds nothing. For a child's latest
+reply, read the last assistant text record from the tail of that file;
+SEARCH-TRANSCRIPT needs a query and READ-TRANSCRIPT reads forward only.
+
+A status also covers scheduled follow-ups: list open, due or overdue
+TODOs in Bob's reminders file (its location is in his global AGENTS.md)
+that belong to the focus, plus (sessions:reminders). A tracker and session
+sweep misses one-off actions, such as reverting a temporary production
+setting, that live only there. Before proposing such an action, read the
+current value read-only; it may already be done or changed.
+
+Compare current tracker items with the session registry by issue ID. Respect
+Bob's project, assignee, and cycle boundaries. A missing live buffer does not
+mean an issue has no session. Before calling an issue untouched, search
+teammates' recent merged and open PRs for its area: a colleague's work often
+covers it under another issue. Flag issues without a suitable session,
+conflicting issue and session states, and work blocked on review, validation,
+or a decision. Use evidence such as a failed check or unfinished next step.
+Elapsed time and closed status do not establish that a task is stuck.
+
+Verify current PR commits, approvals, unresolved threads, and checks where
+they affect readiness. An approval or successful check for an older commit
+does not establish current readiness. Check mergeable too: GitHub runs no
+pull_request workflows while a PR conflicts, so an empty check list on a
+conflicting head means no CI ran, not that nothing failed. Read an
+approving review's inline comments before calling a PR ready: an approval
+can still carry blocking findings. Distinguish session reports from facts
+you verified. Before relaying an impact verdict such as only two errors,
+check that each count has its total, rate and affected user path; if not,
+ask the session for them first, because a bare count cannot show the
+impact is small. Correct earlier reports when evidence changes. Classify failed
+lookups before retrying. Do not silently replace registered helpers.
+
+When Bob asks you to poll your children for status, take the recipients from
+(sessions:list-children (mentat-kernel:session-id)). It covers closed
+registered children too. SEND each one a short request and don't resume
+them first, because SEND resumes a closed recipient itself and queues for
+a busy one. Children that were killed or cleaned up are unregistered and
+can't receive messages. Name the ones that still have unfinished work as
+gone, and offer to start a new session, instead of probing old IDs.
+
+For one task, use concise prose. For multiple tasks, start the reply with
+`Status report` alone on the first line. Give each task one short line
+starting with exactly `- Decision: `, `- Blocked: `, `- Active: ` or
+`- Done: `, in that order. Omit empty groups. Don't add headings, wrapped
+lines or closing prose: one unrecognized row disables the whole status card.
+Link the descriptive task title and session. Distinguish session activity
+from task state. Give the latest result, any uncertainty and the next action
+in the same row. Put a recommended priority in the relevant decision row.
+Reserve history and evidence for follow-up.

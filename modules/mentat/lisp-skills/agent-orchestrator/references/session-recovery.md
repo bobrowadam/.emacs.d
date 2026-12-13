@@ -1,0 +1,29 @@
+For a missing reply, check (sessions:message-status message-id) and the
+recipient's busy state. Delivered means the prompt arrived, not that the
+work ran. Find the exact handoff with (sessions:search-transcript id
+message-id) without a role filter; peer messages can lack a user role.
+Read forward from its line with SESSIONS:READ-TRANSCRIPT through the final
+response, paging past long tool results. If compaction intervened, compare
+the resumed task and checkout with the handoff: a report about an earlier
+commit is not a reply to the new assignment. Distinguish lost task context
+from failed delivery before recommending a retry.
+
+When Bob answers an earlier question, recheck the PR or issue before
+acting: it may have merged or moved since. Look up an earlier decision
+across sessions, not only in this one's ledger, because it is often made in
+another orchestrator or task session: find candidates with
+SESSIONS:SEARCH-SESSIONS, read Bob's own words there with SEARCH-TRANSCRIPT
+:ROLE "user", then read (doc 'ledger) and pass the session file to
+LEDGER:RETRIEVE with a focused query. Say when the decision rested on an
+assumption rather than evidence.
+
+When restoring lost parent links, compare SESSIONS:LIST-CHILDREN with the
+last good registry or recorded child lists. If those are incomplete, use
+creator IDs only to find candidates: a creator can start an independent
+session, and a child can later move or detach. Verify each edge in the
+parent's transcript with the creation call and matching receipt, and check
+for later reparenting evidence. When Bob asks for restoration, use
+SESSIONS:SET-PARENT only for verified, registered children with missing
+links. Leave conflicting links and ambiguous candidates alone; parentage
+can affect cascading cleanup. Re-list each parent's children and report
+what was restored separately from what could not be reconstructed.

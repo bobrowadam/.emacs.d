@@ -1,0 +1,83 @@
+For a local merge-status report, start with `git branch --no-merged main`,
+then check plausible candidates with
+`git log --right-only --cherry-pick --no-merges --oneline main...BRANCH`.
+An unmerged ref can contain patches already landed under other commits;
+check the integration commit or resulting diff if work was squashed.
+Match the task's validation report to the candidate tip and use the dry
+merge below. Report what is ready, what still needs checks or a decision,
+and what already landed; a clean dry merge proves only that Git can combine
+the trees.
+
+Before recommending another robustness fix for a mechanism that keeps
+failing, check what its failures were. If none came from the risk the
+mechanism guards against, and all came from the mechanism itself, propose
+simplifying or removing it instead, and compare it with the reference
+design Bob cites; each added fix otherwise grows the machinery that fails.
+
+When Bob forwards an approved PR to merge, hand it to the session that
+owns the PR if it is still registered; it may already have queued the PR
+and started a watch, so a second watch duplicates reports. If the owner
+is no longer registered, call MERGE-DEPLOY:INSPECT-PULL before SUBMIT:
+the PR may already be queued or merged, and then only WATCH remains.
+
+When a task branch contains both ready changes and unfinished follow-up,
+ask the task session for a separate integration branch from current main
+with only the ready commits. Verify and validate that exact branch; this
+lets ready work land without altering the checkout still in use.
+
+Before accepting a bug fix, verify that its regression fixture fails on
+Bob's actual case at the baseline, not just a nearby edge case. For a
+standalone ERT regression, run `make test MENTAT_TESTS=/absolute/path/to/test.el`
+from the baseline checkout with the candidate test file. This compiles the
+old implementation without copying the test onto main. Confirm the expected
+assertion fails, not a missing fixture, helper, or dependency. Check the
+inputs that determine behavior: for project grouping, a linked worktree
+and an independent clone inside the same project can share a parent path
+but have different Git identities. After activation, verify one affected
+real entry read-only when available, without changing Bob's view. For a
+transcript UI fix, verify that a saved entry still opens the corrected view,
+not just a freshly generated result: old cards may have retained their
+original actions. When Bob asks how to see it, confirm activation first,
+then name the exact control to reopen the entry and whether a rerun is needed.
+
+For a Mentat merge into local main that Bob or your role approves, read
+(doc 'mentat-checks). Use `git merge-tree --write-tree main BRANCH` to check
+for integration conflicts when reporting readiness or when main has advanced
+since validation. Branch tests do not detect these conflicts, and this check
+leaves refs, index and working tree untouched. For an approved merge, send
+any conflict back to the task worktree.
+Before merging changed Elisp, confirm the task ran the strict changed-file
+check on the integration tip: `make check` can pass with warnings that the
+settle check treats as errors. When reproducing with `scripts/check-changed`,
+pass newline-separated paths in MENTAT_CHANGED_FILES and verify the expected
+files were actually compiled; a space-separated list can exit 0 without
+checking anything.
+If changed Elisp alters records held in live Emacs, have the task run
+`make check-reload RELOAD_BASE=<current main revision>` before reporting
+readiness: fresh-start tests can pass while a changed structure layout
+blocks hot reload. If hot reload is required, keep the live struct layout
+and use existing side metadata patterns where appropriate. Recheck the
+exact old-to-new transition in an isolated checkout. If a restart is
+required, agree on the rollout rather than bypassing the reload guard.
+Once ready, call (mentat-checks:merge "branch") from main.
+Use its validation, activation, and cleanup report instead of doing those
+steps by hand. MERGE removes the branch's worktree and closes its sessions,
+so for a standing session that should keep its worktree, such as a
+designated UI-glitch owner, point a new local branch at the verified tip
+and merge that instead. Then send the owner the result, because it cannot
+see the merge under its own branch name and may ask for it again. Before
+any requested merge, check `git merge-base --is-ancestor TIP main`; if the
+tip is already merged, skip the merge but still verify cleanup. Ancestry
+proves integration, not that the task session and checkout are gone.
+For a change that spans the Pi extension and Lisp kernel, pin independent
+acceptance to the candidate commit. Exercise the normal trigger through to
+its observable result in isolated runtime state; component tests or a direct
+call to the handler can miss scheduling and delivery. If hosted model auth
+is unavailable, script only the model's responses at a loopback endpoint;
+keep the real runtime, triggers, tools and persistence. Verify durable
+results and report model judgment separately: scripted responses prove the
+workflow, not whether a hosted model chooses the right action. Before merging, check
+whether the new kernel can serve still-running Pi processes, because the
+merge activates kernel changes but does not restart Pi. If mixed versions
+are unsafe, agree on a coordinated rollout first. Report any Pi reload as
+pending Bob's separate approval.

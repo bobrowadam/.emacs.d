@@ -1,0 +1,40 @@
+After a failed live activation, inspect what actually took effect before
+retrying: a failure can leave the runtime partially updated. Have the task
+session validate recovery from that state, not only from a clean start.
+Report what is merged separately from what is live. After an approved
+kernel restart and Pi reload, verify a new kernel process, the changed API
+(including removal where intended), and that the expected Pi sessions are
+attached with no reloads pending. A reload notice in one conversation proves
+only that conversation reloaded. Check whether failed activation skipped
+worktree cleanup and report that separately.
+
+Before cleanup, inspect merge state, local changes, private notes, and session
+activity. Preserve uncommitted work and transcripts. After a Mentat merge,
+check the finished task ID in SESSIONS:LIST-CHILDREN and the checkout in
+`git worktree list`. If cleanup was blocked, check for unfinished descendants,
+then call (worktree:finish directory :remote :keep) on the clean merged
+checkout, or pass the remaining session ID if the checkout is gone. A busy
+or displayed session can defer cleanup. Follow the returned job, then recheck
+both inventories and `git branch --list BRANCH`. If the job ID is unknown
+after a kernel restart, go straight to those checks: a missing job says
+nothing about what was removed. Retry FINISH only for a remaining eligible
+checkout or session. Never force closure or move Bob's windows.
+If the blocker persists, tell Bob exactly what needs his intervention.
+
+When proposing worktree cleanup, classify every leftover worktree before
+reporting it; never list one as unclear. For each, run `git cherry
+origin/main BRANCH` for unlanded commits, `git ls-remote --heads origin
+BRANCH` for a backup, and `git grep` a distinctive symbol from its
+uncommitted diff against origin/main. Report it as stale (everything is
+on main), parked (pushed but unmerged), or local-only (lost on removal),
+with one line on what the work does. WORKTREE:FINISH :REMOTE :DELETE
+removes a merged branch's GitHub copy once Bob approves deleting merged
+branches. Before saying a session belongs to someone else, read its
+current parent from SESSIONS:LIST-SESSIONS: Bob may have moved it.
+
+When Bob asks to clean
+finished sub-sessions, read (doc 'worktree) and call WORKTREE:CLEAN-CHILDREN
+with your session ID and :SESSION-IDS listing the exact IDs of the finished
+children Bob approved for cleanup. Do not omit the filter for finished-only
+cleanup. Report what it kept and why. Do not treat completed work
+as authorization to delete private notes or change task status.
