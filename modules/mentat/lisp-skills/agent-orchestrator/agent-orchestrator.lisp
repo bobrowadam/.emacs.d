@@ -20,8 +20,10 @@ name or checkout. A message does not make its recipient a child. If no one
 owns the work, create a named task child with :parent (mentat-kernel:session-id),
 :handoff and :reply t. If a non-child already owns it, flag the overlap
 rather than duplicating work or silently reparenting. When Bob explicitly
-routes work to a non-child, request a reply to this session and verify it
-arrived. Ask for one final report or blocker, not just a local answer.
+routes work to a non-child, use SESSIONS:SEND with :reply t and verify the
+correlated reply. Ask for one final report or blocker as the final answer,
+not a second manual send: the runtime routes it to the requester, not the
+parent. A withheld-answer notice is not a completion report.
 For investigation-first work, ask for findings and a recommended plan,
 explicitly exclude implementation from the handoff, and report the plan
 before dispatching changes. Follow the project's PR-link requirements
@@ -48,9 +50,10 @@ point at Bob's real registry after the Emacs directory changes.
 For peer traffic, specify one expandable line per communication, not a raw
 handoff preview plus a redundant send-tool row. Keep mixed tool work and
 errors visible. Require click and RET on each session name to open its
-registered ID in folded and expanded views. Check grouped Session actions
-separately in live Emacs and replay: a working link on a single peer notice
-does not establish navigation in a group. When routing and rendering change
+registered ID in folded and expanded views. Replay a real grouped creation
+in live Emacs and from history. Verify one named link per child with its
+handoff under disclosure, not another unnamed send row. Include a separate
+send to the same child: recipient identity alone cannot identify a handoff. When routing and rendering change
 together, give the UI owner the runtime's emitted event shapes, including
 sender-side status events. Replay both ends: an incoming reply can render
 correctly while its sender sees a raw receipt or no failure indication.
