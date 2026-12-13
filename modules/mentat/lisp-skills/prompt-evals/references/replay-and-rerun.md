@@ -27,6 +27,20 @@ variance and the judge prefers neither prompt.
 of the last reply. Test changes to tool guidance, which alter what
 the agent searches or calls, with full replays.
 
+Bob optimizes eval work for delivery speed across a series of
+iterations (prompt, tool schema, thinking-mode toggle). Prefer one
+repo-committed single-call harness: a case is a frozen request at a
+decision point, and each variant is one model call. Final call (after
+the last tool result) tests answer style, with `tool_choice: none`
+so every call answers, logging how often `auto` would call a tool;
+first call (after the user message) tests tool-schema changes by
+checking the chosen tool and args against the case's expected call,
+with no judge. Build cases as synthetic JSON committed next to the
+code from the open test library, using real turns only for the mix
+of question types: customer-derived or S3-hosted data adds approval
+and credential steps to every run. Keep full replays and Harvey as
+occasional pre-merge checks, and do not hold a PR for a new harness.
+
 For a change aimed at answer length, focus or style, use the
 final-request rerun, never a full replay: a replay re-uploads and
 indexes every case file per repetition, which Bob calls wasteful
