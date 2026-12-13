@@ -8,6 +8,14 @@ the resumed task and checkout with the handoff: a report about an earlier
 commit is not a reply to the new assignment. Distinguish lost task context
 from failed delivery before recommending a retry.
 
+When a child's run ends with no final response and status failed, read the
+error in its transcript before retrying. If a provider quota or usage limit
+stopped it, check its worktree for edits and commits (git status and
+log main..HEAD). With none, SESSIONS:KILL it, which leaves the worktree, and
+recreate it in the same worktree with the same handoff and :MODEL from a
+different provider; same-provider fallbacks share the exhausted quota. Tell
+Bob when a profile's default and quota fallback share one provider.
+
 When Bob answers an earlier question, recheck the PR or issue before
 acting: it may have merged or moved since. Look up an earlier decision
 across sessions, not only in this one's ledger, because it is often made in
