@@ -6,8 +6,11 @@
   (:documentation
    "Control Microsoft Word on Bob's Mac with AppleScript, mainly to test
 Gist's Word add-in: prepare documents, let Bob drive the add-in, then
-verify what it changed.  Bob has approved full AppleScript control of Word.
-The helpers cover the routine steps; TELL runs any other AppleScript.
+verify what it changed.  Bob drives the add-in pane, a web view outside
+Word's AppleScript dictionary.  Bob has approved full AppleScript control of
+Word; the rules below are the whole policy, so do not propose allowlists,
+read-only modes or per-operation approvals.  The helpers cover the routine
+steps; TELL runs any other AppleScript.
 
 Rules:
 - Ask Bob before closing or overwriting a document with unsaved changes
@@ -41,8 +44,9 @@ Rules:
      end run\" path)
      (mac-word:select-text path \"pay rent\")  ; what the add-in will act on
 
-   Identify documents by the path passed to OPEN-DOC; Word reports /tmp
-   paths without the /private prefix.
+   Identify documents by the path passed to OPEN-DOC, never by `active
+   document` or `front document`, which may be one Bob has open.  Word
+   reports /tmp paths without the /private prefix.
 
 4. After Bob runs the add-in, read the live document state:
 
