@@ -1,5 +1,7 @@
-After a failed live activation, inspect what actually took effect before
-retrying: a failure can leave the runtime partially updated. Have the task
+After a failed activation, recheck live state before retrying or recommending
+a restart, especially after a pause. Probe the changed API with a safe read:
+a shared kernel may already have recovered. Verify the Pi command separately;
+a working kernel function does not prove an existing Pi loaded its caller. Have the task
 session validate recovery from that state, not only from a clean start.
 Report what is merged separately from what is live. After an approved
 kernel restart and Pi reload, verify a new kernel process, the changed API
