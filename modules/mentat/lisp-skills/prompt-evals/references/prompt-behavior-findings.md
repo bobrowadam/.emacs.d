@@ -27,6 +27,10 @@ rules: no examples inside the prompt, and say when to use a format
 hint cannot override a format rule the per-turn reminder repeats,
 such as one short paragraph, which packs parallel items into one
 dense block; change the reminder and the prompt sentence together.
+The reminder sits on the newest message and wins over the prompt, so
+give it the prompt rule's exceptions: "no follow-up offers", not "no
+follow-ups", when the prompt still asks a clarifying question before
+guessing.
 After a variant shortens replies, check it on review
 and drafting requests too, so it does not cut deliverables.
 A variant that drops most of the prompt also drops the research

@@ -43,6 +43,13 @@ the new default prompt.
    per-turn reminder. Give each case a message to send and what
    passing looks like, tag the rules teammates added recently with
    their ticket so they run first, and note deliberate breaks.
+   Run honesty rules before style rules: not claiming to have reviewed
+   material it didn't read, naming the document an answer used,
+   keeping uncertain conclusions hedged, and retrieving an external
+   authority before naming it. Length evals don't measure them, and a
+   push for short answers makes confident overclaiming likelier. Grep
+   the tool definitions for each dropped rule before assuming a tool
+   carries it.
 
 ## Git pitfalls
 
