@@ -27,6 +27,23 @@ variance and the judge prefers neither prompt.
 of the last reply. Test changes to tool guidance, which alter what
 the agent searches or calls, with full replays.
 
+For a change aimed at answer length, focus or style, use the
+final-request rerun, never a full replay: a replay re-uploads and
+indexes every case file per repetition, which Bob calls wasteful
+when only the final call's wording is under test. Adapting the
+private rerun script (`R/tools/rerun_final.py`) for a new comparison:
+- The captures hold the prompt as of capture time. Swap in main's
+  current prompt for the baseline arm, not the captured one.
+- A per-turn reminder belongs on the user's own newest message, as
+  the product's `append_to_last_user` does; in a final request the
+  trailing user-role messages are tool results, so check the
+  function before placing it.
+- Write `runs/DATASET/RUN_ID/results.jsonl` with `case`, `repeat`,
+  `status: "ok"` and `answer`, so the repo's judge script and style
+  metrics read it unchanged. Report cases where the final call asks
+  for a tool instead of answering separately rather than judging
+  them.
+
 Before proposing a chat replay judge run, list the dataset's earlier
 runs under the replay root's `runs/<dataset>/`: read each
 `config.json` for its git SHA and label, and `results.jsonl` for how
@@ -55,6 +72,8 @@ with `PYTHONPATH=.` and `PYTHONDONTWRITEBYTECODE=1`):
   this: it also deletes the frozen dataset.
 - Estimate cost from earlier runs' `estimated_cost_usd` in
   `results.jsonl`; a length-v1 case costs about $0.45 per replay.
+  The runner defaults to `--repetitions 3`: pass the count
+  explicitly and multiply the estimate by it.
 
 Reading a one-run pilot: report which criteria flipped between arms
 per task, not just pass rates. When one task carries the whole gap,
@@ -76,6 +95,13 @@ Harvey Labs eval (research-py `evals/harvey_labs`, README there):
   --dry-run` first. The pilot takes about 12 minutes of agent time,
   tasks run serially, plus about a minute of parallel scoring; the
   redline task alone takes about half of it. Start the run as a kernel job with `:heartbeat`.
+- Beyond the pilot, pick tasks with `--task` for the question asked:
+  `non-disclosure-agreement-term-negotiation` is the only task graded
+  on the chat answer, and a second plain draft such as
+  `offer-letter-to-employment-agreement` checks whether a draft-task
+  gap repeats. The analyze and review memos largely repeat each
+  other, and `draft-term-sheet-to-lpa-edit` is a redline whose 113
+  criteria fail in both arms.
 - Pass `--runs-root` outside the repo, such as
   ~/bradwell-evals/harvey-labs; files written under the service tree
   make Skaffold redeploy and kill the run.
