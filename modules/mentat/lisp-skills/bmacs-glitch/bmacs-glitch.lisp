@@ -227,6 +227,17 @@ Capture the frame by that title when appearance matters beyond state.
   the changed module paths before checking the same buffer again. Do not
   set the key by hand: reloading a defvar-keymap can leave the old map in
   use, and a manual override hides that failure.
+- For transcript buttons, redisplay before locating the label. Following
+  the tail can move point during redisplay. Check (button-at (point))
+  before resolving RET. To exercise the mouse binding in the isolated
+  frame, use a visible button and dispatch a synthetic click:
+    (let* ((event (list 'mouse-2 (posn-at-point)))
+           (last-input-event event))
+      (command-execute (key-binding [mouse-2]) nil (vector event)))
+  For a minibuffer answer, bind unread-command-events to the answer's
+  character list followed by 13. Intercept the outbound prompt, replay
+  its wire text with the original reply through get_entries, and check
+  the restored controls. A direct callback skips input and replay.
 - For changed tabulated-list columns, keep a populated buffer open across
   that same reload and refresh it through the real command. Compare its
   buffer-local tabulated-list-format with the entry vector lengths: the
@@ -353,6 +364,9 @@ session ID and a distinctive phrase to get session_file and the match's
 line. Replay just that line when it stands alone: using the actual
 record catches old payload shapes a synthetic fixture may miss, without
 opening the rest of the conversation in the isolated editor.
+When replacing transcript text with VUI controls, mount the fragment
+inside a component row. Replay computes response bounds from component
+markers or text content and treats a bare fragment as a text node.
 For a compact row with details on demand, probe both states: assert the
 status is present and raw diagnostics are absent, then activate the
 rendered button and compare the revealed text, including any log path,
