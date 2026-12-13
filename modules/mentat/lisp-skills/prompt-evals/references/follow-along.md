@@ -8,7 +8,13 @@ latency question, read the service's per-turn usage log: time to
 first token, time to first visible text, and output tokens
 against the visible words; the gap is hidden reasoning, usually
 the largest share, while the system prompt's size barely matters
-once the prefix is cached. When a turn reports a tool error, trace
+once the prefix is cached. To check that per-turn text sits after
+the cache breakpoint, run a two-turn chat that opens no document
+and read the research service's `webapp_agent_model_stream_timing`
+log events for that session ID: turn 2's first call should read
+more cached tokens than turn 1's, covering the previous user
+message. A turn that opens a document changes the tool set and
+rebuilds the whole cache, so it cannot show placement. When a turn reports a tool error, trace
 it before judging the prompt: follow the agent service's HTTP
 error log to the called service's log by request ID, since a local
 setup fault, such as expired cloud credentials, surfaces as a

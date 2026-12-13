@@ -66,7 +66,10 @@ the new default prompt.
    attributes. Run
    `git log -S "PHRASE" -- PROMPT-FILE` on each distinctive rule to
    find the fix that added it and whether it lived only in the prompt.
-9. Triage review findings on the trimmed prompt against the eval
+9. When dispatching a reviewer for the trimmed prompt, put the
+   eval-case note's path, the cases already passed and the trimming
+   rule (add a short sentence only where a case fails) in its
+   handoff. Triage review findings against the eval
    evidence before fixing anything, since a reviewer without it reads
    each dropped rule as a regression. Drop findings whose case already
    passed. Fix before merge only concrete defects that add no
@@ -76,7 +79,9 @@ the new default prompt.
    rest in the eval-case note as cases to validate during the
    tool-spec work, each with its case, its likely home and the rule to
    add a short sentence only if the case fails; never restore the old
-   prompt's wording.
+   prompt's wording. After the fixes, smoke-test each fix and the
+   highest-risk open findings with one short local chat apiece, read
+   from the stored parts, before full evals.
 
 ## Git pitfalls
 
