@@ -20,8 +20,19 @@ through a service, Bob wants this order: first show the new path gives
 the old one's results on real local data, then make the change, then run
 a short sanity test of the feature on the local stack, then reply on the
 thread with that evidence; passing unit tests alone don't show the swap
-preserved behavior.  Ask before replying on the comment threads.  When a
-reviewer's fix adds handling for a failure path, such as a fallback,
+preserved behavior.
+
+Ask before replying on the comment threads. Once authorized, recheck the
+head and post each reply under the original top-level comment:
+
+    gh api --method POST repos/OWNER/REPO/pulls/N/comments/ID/replies -f body="$reply" --jq '[.in_reply_to_id,.html_url]'
+
+Re-read the paginated comments and match each `in_reply_to_id` to the
+intended root ID. Check for new feedback and missing replies before
+submitting. A batch can succeed only in part, and replying does not mark
+a thread resolved.
+
+When a reviewer's fix adds handling for a failure path, such as a fallback,
 deploy ordering or a longer timeout, measure how often that path runs in
 prod (logs or read-only queries) before proposing it, and report the
 count: Bob adds complexity only for paths that occur, and frequencies

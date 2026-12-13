@@ -4,7 +4,10 @@ exists, such as bradwell-dev:TEST with SERVICE "client" for client-only
 Vitest changes, rather than hand-rolled npm ci, vitest, pytest or jest
 jobs: a fresh review worktree lacks node_modules, the built @bradwell/*
 packages and CI's dummy settings, and the dev skill also gives the
-type-check step that follows.  Run that type-check as a kernel job too;
+type-check step that follows.  Pass the checkout's absolute path as the
+first argument to `bradwell-dev:test`. `uiop:getcwd` returns the kernel
+process directory, which can differ from the session worktree.
+Run that type-check as a kernel job too;
 START-JOB takes a job name before the function, so a one-argument call
 fails:
 
@@ -49,6 +52,11 @@ Report the current checks first and label the old result separately:
 a cancelled run can fail its summary job without a test failing on the
 new head.
 
+If GitHub reports a conflict, fetch main and preview the merge in the PR
+checkout with `git merge-tree --write-tree --name-only HEAD origin/main`.
+Exit 1 means conflicts. Inspect `git show TREE:PATH` using the tree ID on
+the first output line to see the markers without changing the checkout.
+
 To check whether merging main into a PR changed the author's patch,
 verify the merge's parents with `git show -s --format=%P M` (PR first,
 main second). Compare the first field of each result:
@@ -57,9 +65,12 @@ main second). Compare the first field of each result:
     git diff M^2 M | git patch-id --stable
 
 These isolate the PR before and after the merge. A first-parent diff
-alone includes all incoming work from main. Check `git show --remerge-diff M`
-for manual resolutions and inspect overlapping files directly when
-whitespace matters: stable patch IDs ignore it.
+alone includes all incoming work from main. If the IDs differ, repeat
+both diffs with `-U0` before concluding the edits changed. An adjacent
+change on main can alter the context lines included in the patch ID.
+Inspect `git show --remerge-diff M` and the overlapping hunks even when
+the zero-context IDs match: they cannot confirm placement, and stable
+patch IDs ignore whitespace.
 
 Read a failed check's assertions
 with gh run view --job JOB_ID --log-failed, piped through grep for FAIL
