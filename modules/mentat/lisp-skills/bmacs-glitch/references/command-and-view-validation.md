@@ -108,6 +108,30 @@ procedure in this reference; do not infer the command from the originating buffe
   transient-get-suffix returns a layout list, not an object, so read
   its command with (plist-get (cdr SUFFIX) :command), not oref.
 
+## Embark actions in a picker
+
+1. Check the live launch key, `embark-act` binding, `embark-prompter`,
+   `embark-quit-after-action`, completion styles and loaded integrations
+   read-only. In isolated graphical Bmacs, reproduce those settings including
+   Vertico and `embark-consult` when active. Seed a disposable conversation
+   with a draft. Intercept submission, not the picker or file visit.
+2. Queue keys in the isolated command loop from a timer, for example
+   `(setq unread-command-events (listify-key-sequence
+   (vconcat (kbd ";") name (kbd "C-. v"))))` for Quick Actions. Test both
+   filtered input and moving to a candidate with `C-n`. For delayed help,
+   omit the final `v`; before `embark-keymap-prompter` reads a key, schedule
+   a timer beyond `embark-mixed-indicator-delay` to inspect the text in
+   `embark--verbose-indicator-buffer` and enqueue `(list ?v)`. Compare the
+   advertised key with `keymap-lookup` on the map passed to the prompter.
+3. Trace `embark--act` in the fixture to compare the original candidate,
+   transformed target and chosen action. Check the actual `buffer-file-name`
+   and minibuffer depth on a later timer: Embark can quit the minibuffer
+   before dispatching, so observing a quit alone does not establish failure.
+   Verify the expected file for each scope, unchanged draft, no submission,
+   and ordinary `RET` dispatch on a built-in. If only the isolated case
+   works, ask for the selected candidate, menu after the action key and
+   resulting message rather than guessing at a fix.
+
 ## Nested composer pickers
 
 1. In the isolated frame, bind a spare key in the fixture buffer to a

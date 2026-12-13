@@ -90,8 +90,10 @@ Read the applicable procedures before each operation:
 - Start or recover a daemon, set startup switches or capture an isolated
   frame: references/isolated-bmacs.md. Verify recovery on the exact socket.
 - Run graphical tests: references/graphical-ert.md.
-- Investigate a footer, picker, key, button, menu or read-only view, or
-  verify restart, reload or request routing: references/command-and-view-validation.md.
+- Investigate a footer, picker, Embark action, key, button, menu or read-only
+  view, or verify restart, reload or request routing: references/command-and-view-validation.md.
+  Test the named picker through its actual binding. A related composer
+  command or a successful target lookup does not verify that interaction.
 - Reconstruct timing, stream events or replay a diagnostic recording:
   references/rpc-capture.md. A synthetic feed cannot establish original timing.
 - Reopen durable history or compare live, replay and history paths:
