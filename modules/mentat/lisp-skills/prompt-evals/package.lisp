@@ -36,7 +36,7 @@ overlapping tools, and rules from past failures. Drop implementation
 detail and how-to the model would work out itself.
 When Bob settles on a variant as the new default, follow
 references/promoting-a-variant.md to replace the prompt and remove the
-local-only switch.
+local-only switch, and after deploy to check production answers.
 
 Read the applicable references before each stage:
 - Hand tests and acceptance: references/manual-iteration.md. Check the

@@ -56,7 +56,10 @@ the new default prompt.
    carries it, and for instructions that contradict it: some prompt
    rules override a tool description, such as "no heading styles"
    against a tool that says to use Heading1, and dropping them
-   brings back the bug they fixed. List for Bob, before merge, the
+   brings back the bug they fixed. When the real fix lies elsewhere,
+   such as a template's heading color, merge it with or before the
+   prompt change: shipping the prompt first puts the old bug back in
+   production until the follow-up lands. List for Bob, before merge, the
    dropped rules no tool already carries, since an eval only finds
    their loss after it ships: what to say about work another service does after the
    reply, such as background memory saving; routing a request type
@@ -85,6 +88,20 @@ the new default prompt.
    prompt's wording. After the fixes, smoke-test each fix and the
    highest-risk open findings with one short local chat apiece, read
    from the stored parts, before full evals.
+
+10. After production deploys, check real answers. Confirm the turns
+    ran the new prompt: the service's pods report `service.version`
+    in Elasticsearch, and `git ls-remote --tags origin VERSION` must
+    point at the merge commit. Read turns with
+    `(langfuse:list-named-traces :prod "webapp_agent_send_message"
+    FROM TO :limit 100 :include-content t)`; each trace has
+    `version`, `input` and `output`. Outputs are cut at 4,000
+    characters, so count capped answers as lower bounds. Compare
+    word count, headings and capped share with the same measures
+    before the deploy, and separate single-question turns from large
+    tasks, where length is expected. A few hours of traffic mostly
+    reflects which requests arrived; propose a week on each side
+    before judging. Describe customer requests only in general terms.
 
 ## Git pitfalls
 
