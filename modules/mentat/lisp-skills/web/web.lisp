@@ -45,6 +45,17 @@ to read a page from an earlier result set.  Outline entries show each
 heading's character offset for PAGE-TEXT.  GitHub PR and issue pages
 open with several KB of site navigation: start with PAGE-FIND on body
 headings such as \"## Summary|## Why\" rather than PAGE-TEXT from 0.
+SEARCH and RESEARCH show results as the call's value, and a kernel call
+shows only its last form's value: run each search as the last form of
+its own call.  In a multi-URL fetch a failed URL becomes a FETCH-FAILURE,
+and reading it by number signals an error that aborts the rest of the
+call: read the pages by URL, each in HANDLER-CASE.
+
+For product research, map the field with ASK, then verify each claim you
+keep with PAGE-FIND on the vendor's own help, academy, docs or
+engineering pages; search them with :DOMAINS.  Marketing pages rarely
+say how a feature behaves.  Label each claim as verified, a vendor's
+claim, or your inference.  If ASK fails, continue with SEARCH and FETCH.
 
 For empirical claims, verify the sample, comparison and limits in the
 paper's methods and results before citing the headline number. If an
