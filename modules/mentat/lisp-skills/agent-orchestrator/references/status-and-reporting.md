@@ -1,3 +1,19 @@
+Status sweep, in order; batch independent reads into one Lisp call:
+
+1. Unread inbox items, when the role asks for them.
+2. Descendants via SESSIONS:LIST-CHILDREN, then
+   (agent-orchestrator:latest-reply ID) for each. Don't filter
+   LIST-SESSIONS by busy or recent activity instead: that pulls in other
+   orchestrators' children and misses idle ones. Don't hand-roll a
+   transcript reader; LATEST-REPLY already handles path lookup.
+3. Tracker items in the current cycle, filtered by the tracker's
+   active-cycle predicate rather than a remembered cycle number. Check the
+   tracker skill's exported functions before calling a helper you
+   recall; it may not exist.
+4. Bob's open and recently merged PRs, with checks and reviews.
+5. The reminders file and (sessions:reminders).
+6. Write the report in the row format at the end of this file.
+
 Unqualified status, report, and start report mean a read-only report on every
 registered sub-session's task, not just the last topic. Walk
 SESSIONS:LIST-CHILDREN recursively from the orchestrator, including idle and
@@ -68,6 +84,8 @@ For one task, use concise prose. For multiple tasks, start the reply with
 starting with exactly `- Decision: `, `- Blocked: `, `- Active: ` or
 `- Done: `, in that order. Omit empty groups. Don't add headings, wrapped
 lines or closing prose: one unrecognized row disables the whole status card.
+This holds for repeat statuses too: express "waiting on Bob" as Decision
+rows and lesser items as Active rows, never as sections.
 Link the descriptive task title and session. Distinguish session activity
 from task state. Give the latest result, any uncertainty and the next action
 in the same row. Put a recommended priority in the relevant decision row.
