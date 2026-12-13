@@ -37,6 +37,15 @@ such as BMACS_CA_DECORATIONS=0 without restarting Bob's Emacs, set it with
 sb-posix:setenv before the call and unset it after STOP.
 Never install, replace, or restart Bob's Bmacs without approval.
 
+For a fully private Mentat replay, use the third value from ISOLATED-BMACS
+(the private socket directory) as the root for the disposable paths described
+in the skill's Isolation section. Before loading Mentat, set up its dependency
+load paths from the local Elpaca builds, including markdown-mode if the
+fixture renders Markdown. Set `bmacs-glitch--worktree` to the selected
+checkout and `bmacs-glitch--frame` to the new frame so the replay helpers
+can find them. For a revision comparison, load from a clean export when
+byte-compiled products may be stale; an old `.elc` can mask the source change.
+
 For freeze-recovery tests, get (emacs-pid) and (expand-file-name
 server-name server-socket-dir) from the returned evaluator before
 triggering the freeze. Direct the watcher and any follow-up probes to
