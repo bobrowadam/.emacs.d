@@ -66,6 +66,12 @@ blocks hot reload. If hot reload is required, keep the live struct layout
 and use existing side metadata patterns where appropriate. Recheck the
 exact old-to-new transition in an isolated checkout. If a restart is
 required, agree on the rollout rather than bypassing the reload guard.
+If `check-reload` passes ERT but fails at `rmdir`, inspect the temporary
+`--init-directory` named in the error. Have the task isolate the leftover
+writes in the fixture, not weaken the cleanup trap. For `mentat/session-index`,
+bind `mentat-open-session-index-directory` to a fresh temporary directory
+and delete it in `unwind-protect`: even reading a transcript can cache its
+index. Rerun against the same base and verify the exit status.
 Once ready, call (mentat-checks:merge "branch") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. MERGE removes the branch's worktree and closes its sessions,
