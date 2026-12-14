@@ -47,6 +47,26 @@ for a product's agent turns, such as choosing models for response modes.
 - For tool turns, sum time and tokens over every model call until the
   model stops calling tools, and take first text across calls.
 
+## Breaking down a sub-agent tool's time in production
+
+Before proposing a cheaper variant of a slow sub-agent tool, such as a
+quick search depth, split its prod time rather than guessing:
+
+- Take the per-tool distribution from the tool-execution log events,
+  then sample traces: the OTel trace ID is the Langfuse trace ID, and the
+  tool's span holds one generation per sub-agent model call with latency,
+  first-token time and token usage.
+- Report setup before the first model call, model calls per tool call,
+  model time per loop, non-model time (duration minus model time) and the
+  final call's input and output tokens. Wrapper overhead is usually
+  near zero; extra loops and long final answers are the cost.
+- Regress the final call's duration on output and input tokens to
+  separate writing time from hosted-search time, since traces do not
+  record hosted web-search calls; say that split is inferred.
+- Count parallel calls per turn: the user waits for the slowest one.
+- Compare with one direct hosted-search call at low effort and one
+  search, to bound what a quick variant could reach.
+
 ## Pitfalls
 
 - Answer every `tool_use` block in a response with its own `tool_result`:
