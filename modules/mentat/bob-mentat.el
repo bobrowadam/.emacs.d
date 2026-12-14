@@ -76,23 +76,6 @@
   "Open Corfu in Mentat prompts only on request."
   (setq-local corfu-auto nil))
 
-(defvar jinx--dicts)
-(declare-function jinx--load-module "jinx" ())
-(declare-function jinx--load-dicts "jinx" ())
-(declare-function jinx--mod-suggest "jinx" (dict word))
-(declare-function jinx--word-valid-p "jinx" (word))
-
-(defun bob/mentat-word-corrections (word _context)
-  "Return Jinx corrections for misspelled WORD in suggestion order."
-  (require 'jinx)
-  (jinx--load-module)
-  (jinx--load-dicts)
-  (unless (jinx--word-valid-p word)
-    (seq-take
-     (apply #'append
-            (mapcar (lambda (dict) (jinx--mod-suggest dict word)) jinx--dicts))
-     10)))
-
 (defun bob/mentat-initialize-fnm ()
   "Load FNM and select the Node environment used by Mentat."
   (unless (featurep 'fnm)
@@ -277,6 +260,11 @@ the login under the Keychain account that the bridge reads."
 
   :config
   (require 'mentat-footer)
+  (require 'bob-mentat-prose
+           (expand-file-name "modules/mentat/mentat-tools/bob-mentat-prose"
+                             user-emacs-directory))
+  (advice-add 'mentat-prompt-show-completions :before-until
+              #'bob/prose-correct-marked-word)
   ;; Learning receipts carry commit IDs, not the worker's repository paths.
   (add-to-list 'mentat-learning-skill-roots
                (expand-file-name "~/dotfiles/bradwell/lisp-skills/"))

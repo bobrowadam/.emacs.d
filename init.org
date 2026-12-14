@@ -781,9 +781,17 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
     :ensure nil
     :load-path "modules"
     :demand t
+    :bind (:map text-mode-map
+                ("C-M-i" . bob/prose-complete-or-correct)
+                :map prog-mode-map
+                ("C-M-i" . bob/prose-complete-or-correct)
+                :map emacs-lisp-mode-map
+                ("C-M-i" . bob/prose-complete-or-correct))
     :hook ((text-mode . bob/prose-word-completion-setup)
            (prog-mode . bob/prose-word-completion-prog-setup))
     :config
+    (with-eval-after-load 'org
+      (keymap-set org-mode-map "C-M-i" #'bob/prose-complete-or-correct))
     ;; Break server ranking ties by usage in the file, in the inline preview only.
     (advice-add 'eglot-completion-at-point :filter-return
                 #'bob/prose-word-completion-add-eglot-context-sort))
@@ -2327,10 +2335,10 @@ A Magit extension that primes the magit cache in parallel before refresh, reduci
     (setq orderless-component-separator " +")
     (setq orderless-matching-styles
           '(orderless-literal orderless-prefixes orderless-flex))
-    (setq completion-category-defaults nil
-          completion-category-overrides '((file (styles basic partial-completion))
-                                          ;; Filter Mentat's ranked words without reordering them.
-                                          (mentat-word (styles orderless basic))))
+    (setq completion-category-defaults nil)
+    (add-to-list 'completion-category-overrides '(file (styles basic partial-completion)))
+    ;; Filter Mentat's ranked words without reordering them.
+    (add-to-list 'completion-category-overrides '(mentat-word (styles orderless basic)))
     (setq completion-styles '(hotfuzz orderless basic)))
 #+end_src
 ** Embark

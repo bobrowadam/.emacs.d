@@ -2,8 +2,7 @@
 
 ;;; Commentary:
 
-;; Ranked prose word completion shared by ordinary buffers and the
-;; private Mentat adapter.
+;; Ranked prose completion and on-demand spelling corrections.
 
 ;;; Code:
 
@@ -20,8 +19,75 @@
 (defvar bob/prose-word-completion-prefix-index-length 2)
 (defvar bob/prose-word-completion-min-prefix 2)
 (defvar bob/prose-word-completion-candidate-limit 200)
-(defvar bob/mentat-prose-word-project-score 80)
-(defvar bob/mentat-prose-word-known-project-bonus 5)
+(defvar jinx--dicts)
+(declare-function jinx--load-module "jinx" ())
+(declare-function jinx--load-dicts "jinx" ())
+(declare-function jinx--mod-suggest "jinx" (dict word))
+(declare-function jinx--word-valid-p "jinx" (word))
+
+(defun bob/prose-word-corrections (word)
+  "Return Jinx corrections for misspelled WORD in suggestion order."
+  (require 'jinx)
+  (jinx--load-module)
+  (jinx--load-dicts)
+  (unless (jinx--word-valid-p word)
+    (seq-take
+     (apply #'append
+            (mapcar (lambda (dict) (jinx--mod-suggest dict word)) jinx--dicts))
+     10)))
+
+(defun bob/prose--correction-matches (string table pred _point)
+  (when (equal string (completion-metadata-get
+                       (completion-metadata string table pred) 'original-word))
+    (nconc (all-completions "" table pred) 0)))
+
+(defun bob/prose--try-correction (string table pred point)
+  (when (bob/prose--correction-matches string table pred point)
+    (cons string point)))
+
+(add-to-list 'completion-styles-alist
+             '(bob-prose-correction bob/prose--try-correction
+               bob/prose--correction-matches "Offer spelling replacements."))
+
+(add-to-list 'completion-category-overrides
+             '(bob-prose-correction (styles bob-prose-correction basic)))
+
+(defun bob/prose--correction-capf (start end)
+  (let* ((word (buffer-substring-no-properties start end))
+         (fixes (bob/prose-word-corrections word)))
+    (when fixes
+      (list start end
+            (lambda (string pred action)
+              (if (eq action 'metadata)
+                  `(metadata (category . bob-prose-correction)
+                             (original-word . ,word)
+                             (display-sort-function . identity)
+                             (cycle-sort-function . identity))
+                (complete-with-action action fixes string pred)))
+            :annotation-function (lambda (_) " correction")))))
+
+(defun bob/prose-correct-marked-word ()
+  "Offer corrections for a Jinx overlay at or ending at point."
+  (when-let* ((ov (seq-find (lambda (o) (eq (overlay-get o 'category) 'jinx-overlay))
+                            (overlays-in (max (point-min) (1- (point)))
+                                         (min (point-max) (1+ (point))))))
+              (capf (bob/prose--correction-capf (overlay-start ov) (overlay-end ov))))
+    (let ((completion-at-point-functions (list (lambda () capf))))
+      (completion-at-point))))
+
+(defun bob/prose--fallback-correction ()
+  (when-let* ((bounds (bob/prose-word-completion--bounds)))
+    (bob/prose--correction-capf (car bounds) (cdr bounds))))
+
+(defun bob/prose-complete-or-correct ()
+  "Prefer marked corrections in prose, otherwise try normal completion first."
+  (interactive)
+  (if (and (derived-mode-p 'prog-mode) (not (nth 8 (syntax-ppss))))
+      (completion-at-point)
+    (or (bob/prose-correct-marked-word)
+        (let ((completion-at-point-functions
+               (append completion-at-point-functions '(bob/prose--fallback-correction))))
+          (completion-at-point)))))
 
 (defvar bob/prose-word-completion--cache nil)
 (defvar bob/prose-word-completion--cache-file nil)
@@ -280,67 +346,6 @@ popup keeps Eglot's `display-sort-function'."
     (bob/prose-word-completion--add-buffer
      table buffer prefix score
      bob/prose-word-completion-project-buffer-max-chars)))
-
-(defun bob/mentat-prose-word-candidates (prefix context)
-  "Add frequency and project candidates for Mentat PREFIX and CONTEXT."
-  (let* ((project-words (make-hash-table :test #'equal))
-         (data (bob/prose-word-completion--frequency-data))
-         (frequencies (and data (plist-get data :frequencies)))
-         candidates)
-    (dolist (buffer
-             (bob/prose-word-completion--project-file-buffers
-              (plist-get context :project-root)))
-      (with-current-buffer buffer
-        (dolist (word
-                 (bob/prose-word-completion--bucket-words-in-buffer
-                  prefix bob/prose-word-completion-project-buffer-max-chars))
-          (let* ((normalized (downcase word))
-                 (existing (gethash normalized project-words)))
-            (when (or (null existing)
-                      (bob/prose-word-completion--ordinary-titlecase-p word)
-                      (not (bob/prose-word-completion--ordinary-titlecase-p
-                            existing)))
-              (puthash normalized word project-words))))))
-    (maphash
-     (lambda (normalized word)
-       (push (list :word word
-                   :score (if (and frequencies
-                                   (gethash normalized frequencies))
-                              bob/mentat-prose-word-known-project-bonus
-                            bob/mentat-prose-word-project-score)
-                   :source 'project
-                   :annotation " project")
-             candidates))
-     project-words)
-    (when data
-      (let ((added 0))
-        (catch 'done
-          (dolist (word
-                   (bob/prose-word-completion--bucket-words
-                    (plist-get data :buckets) prefix))
-            (when (string-prefix-p prefix word t)
-              (push (list :word word
-                          :score (+ 60
-                                    (bob/prose-word-completion--frequency-score
-                                     word))
-                          :source 'frequency
-                          :annotation " word")
-                    candidates)
-              (setq added (1+ added))
-              (when (>= added 200)
-                (throw 'done nil))))))
-      (when (and (not (string-suffix-p "s" prefix t))
-                 (gethash (downcase prefix) frequencies))
-        (push (list :word (concat prefix "s") :score 40 :source 'plural
-                    :annotation " plural")
-              candidates)))
-    candidates))
-
-(defun bob/mentat-prose-word-candidate-score (candidate prefix)
-  "Score merged Mentat CANDIDATE for PREFIX with a mild length cost."
-  (- (plist-get candidate :score)
-     (max 0 (- (length (plist-get candidate :word))
-               (length prefix)))))
 
 (defun bob/prose-word-completion-at-point ()
   "Ranked prose word CAPF for natural-language buffers."
