@@ -32,8 +32,13 @@ the replay buffer; a plain call returns the view and displays nothing.
 
 Compare the displayed buffers by name before and after interactive replay.
 Selecting the frame alone can leave the evaluator in an unrelated buffer.
-Run this probe in the isolated evaluator, replacing `buffer-size` with the
-rendered property or count under test:
+For matched screenshots, keep only the selected replay window with
+`delete-other-windows` in the isolated frame: interactive replay can split
+it, which changes wrapping and cuts off rows. If the live fixture used GPU
+cards, run `(mentat-gpu-cards-mode 1)` in the replay buffer and redisplay;
+the new buffer need not inherit that opt-in mode. Run this probe in the
+isolated evaluator, replacing `buffer-size` with the rendered property or
+count under test:
 
 ```elisp
 (mapcar (lambda (window)

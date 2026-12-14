@@ -99,6 +99,8 @@ Read the applicable procedures before each operation:
 - Reopen durable history or compare live, replay and history paths:
   references/history-replay.md. Use the actual saved entry for reported
   transcript defects, not a synthetic substitute.
-- Compare prototypes, spacing, animation, peer rows or responsiveness:
-  references/visual-comparison.md. Measure drawn decoration state after
-  redisplay, not just submitted properties."))
+- Compare prototypes, typography, spacing, animation, peer rows or
+  responsiveness: references/visual-comparison.md. Measure drawn decoration
+  state after redisplay, not just submitted properties. Match routine
+  thinking headers to reminder notices; keep expanded body text readable
+  and cancellation visually distinct."))

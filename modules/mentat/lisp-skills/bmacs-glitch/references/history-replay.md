@@ -7,7 +7,9 @@
 Renders lines of a Pi session JSONL file as a get_entries response, the
 path Mentat takes when reopening a session. Use it for glitches in durable
 history; use CAPTURE-RPC-FIXTURE for live streaming. A slice renders on
-its own: its first entry becomes the root. If Bob points to an existing
+its own: its first entry becomes the root. Private-profile sessions live
+under ~/.pi/agent-private/sessions/, so take the path from the registry's
+:session-file rather than guessing a directory. If Bob points to an existing
 transcript entry, use SESSIONS:SEARCH-TRANSCRIPT (DOC 'SESSIONS) with the
 session ID and a distinctive phrase to get session_file and the match's
 line. Replay just that line when it stands alone: using the actual
@@ -21,6 +23,15 @@ status is present and raw diagnostics are absent, then activate the
 rendered button and compare the revealed text, including any log path,
 with the original record. Capture the frame before STOP when appearance
 matters beyond state.
+
+To find turns from a screenshot or a report that names clock times,
+convert those local times to UTC first: transcript timestamps are UTC.
+Scan that window for user prompts, mentat-peer-message entries and
+assistant entries with stopReason stop, printing line numbers, then
+replay from the prompt before the first reported turn so neighboring card
+boundaries and timestamps show. Compare what the replay shows with the
+report before fixing anything: a relayed description can misname which
+box, header or timestamp is wrong.
 
 For missing Learning patches, see Learning receipt patches in
 references/known-issues.md.

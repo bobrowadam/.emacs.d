@@ -42,6 +42,15 @@ use save-excursion to find the label in the conversation and check
 (invisible-p (point)) for nil. Do not echo the row in Markdown: a second
 lookalike makes the real disclosure harder to identify.
 
+When Bob asks to compare several design approaches before choosing,
+offer an HTML prototype as well as Bmacs captures. Put it in its own /tmp
+directory, never in the repo. Make each design fill the whole browser
+width and add tabs plus number and arrow keys to switch designs. Show one
+realistic conversation in every design, with clickable disclosures and
+a short rule plus pros and cons for each design. Check each design with
+agent-browser screenshots at a wide viewport. Changing only the URL hash
+does not rerender the page, so reload or use the switcher instead.
+
 Use the same rendered RPC fixture, theme, font, and frame size for every
 variant. Take a baseline, then substitute the drawing code with the
 isolated evaluator only; no live reload or product edit is needed. For
@@ -56,6 +65,15 @@ images at different backing scales. Normalize them for visual comparison;
 use the native rect in logical pixels to measure size and alignment. For a
 mark sized relative to its slot, compare both diameter and center offset,
 and try a non-default value through Customize on the same fixture.
+
+For typography changes, compare the affected row with its peer row and
+ordinary reply text in the same viewport. Inspect the applied `face`, then
+verify glyph size with `(font-get (font-at POS WINDOW) :size)` after
+redisplay at a visible character. Check inherited weight and foreground
+as well as the buffer's face property; a bundled theme can override a
+package default. Use a fresh instance for changed `defface` defaults, and
+report warm activation separately: reloading a module can leave an
+already-declared face intact, and a loaded theme can retain its old spec.
 
 When responsiveness matters, compare a typical fixture and a realistically
 large batch with the same rows visible in each variant. Measure the actual
