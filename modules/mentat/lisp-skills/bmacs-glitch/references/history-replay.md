@@ -35,6 +35,43 @@ otherwise the same reply can appear twice. Do not pre-reset when testing
 mentat--buffer-replace-history; it checks identity and resets when needed.
 Count a distinctive phrase before and after replacement.
 
+## Compare a real Pi send with forced replay
+
+1. Follow the skill's full isolation procedure, but use the installed Pi
+   executable instead of `/usr/bin/false`. Before sending, verify that
+   `(mentat--profile-default-directory)` and `mentat-registry-file` resolve
+   inside the fixture and `symbol-file` points at the intended worktree.
+   If Pi cannot resolve extension imports in a fresh worktree, set `NODE_PATH`
+   only in the daemon to a matching checkout's `pi-extensions/node_modules`.
+2. For transport and rendering checks without a model call, configure a
+   fixture-only `openai-completions` provider in the private Pi `models.json`
+   with a loopback `/v1` URL and dummy key. Select it explicitly with
+   `mentat-pi-arguments` (`--model provider/model`). Have the loopback server
+   verify the unique prompt and stream a content delta, stop and `[DONE]`.
+   This exercises real Pi RPC and persistence, not a live model or composer.
+3. Create `view` with `(mentat--buffer-create)` in the fixture directory.
+   Call `mentat--buffer-attach-session` with that root, `:role :none` and a
+   `:ready-handler` that calls `(mentat--buffer-submit view prompt)`. Wait for
+   settlement. Check daemon messages for RPC handler errors even if the final
+   text looks right: completion can mask a broken streaming update.
+4. Save rendered text and relevant properties in `(mentat--buffer-buffer view)`.
+   Inspect `line-prefix` strings and their `display` properties too; right-aligned
+   labels can be absent from plain buffer text. Verify the session JSONL path
+   is private. Force reconstruction rather than the unchanged-history fast path:
+
+   ```elisp
+   (setq replay-result nil)
+   (mentat--buffer-invalidate-history-identity view)
+   (mentat--buffer-reload-history
+    view (mentat--buffer-session view) nil
+    (lambda (_) (setq replay-result :done))
+    (lambda (_ err) (setq replay-result err)))
+   ```
+
+   Wait for `:done` before comparing the same text and properties. Report any
+   error separately from the final-state comparison. Stop the listener and
+   daemon on all exits.
+
 To reconstruct a live-shaped fixture from saved entries, preserve the
 run boundaries and relevant durable run markers as entry_appended events.
 A custom_message entry becomes a message with role "custom" and its
