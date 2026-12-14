@@ -45,7 +45,12 @@ and it will start the sub-session, name the profile in the handoff: work
 for Bob's job runs in his Work profile even when the recipient's own work
 does not. Pass any model or thinking level Bob names as :model and
 :thinking for sessions:create, which refuses models the profile does not
-allow. Ask for one final report or blocker as the final answer,
+allow. A family name such as Astra maps to a versioned ID; read the
+profile's allowlist first instead of guessing versions: through
+EMACS-EVAL, take the :enabled-models plist value of the profile's entry
+in mentat-pi-profiles, found with ASSOC on its name. Its :directory is
+the Pi directory, not the project, so a lookup by project path finds
+nothing. Ask for one final report or blocker as the final answer,
 not a second manual send: the runtime routes it to the requester, not the
 parent. A withheld-answer notice is not a completion report.
 When another session asks to hear once work is merged and live, have the
