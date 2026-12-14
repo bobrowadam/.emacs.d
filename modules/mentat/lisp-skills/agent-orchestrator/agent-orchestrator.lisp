@@ -83,8 +83,10 @@ not a path, and sessions:create takes the directory first with the parent
 as a keyword:
   (sessions:create (mentat-http:jget wt \"directory\")
                    :parent (mentat-kernel:session-id) :name n :prompt p)
-Any other shape fails after the worktree exists; then retry with the
-existing worktree path instead of creating another.
+The key is \"directory\"; any other key, such as \"path\", yields NIL and
+fails as an invalid pathname. Any other shape fails after the worktree
+exists; then retry with the existing worktree path instead of creating
+another.
 
 Wait for Bob's choice before implementing an option. Never move his point,
 change his view or force closure. Preserve uncommitted work and transcripts.
