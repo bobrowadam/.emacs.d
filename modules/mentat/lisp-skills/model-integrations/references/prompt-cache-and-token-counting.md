@@ -38,6 +38,17 @@ changes. A project key bound to a data region answers 401
 `incorrect_hostname`; use the regional base URL the error names, such as
 `https://us.api.openai.com/v1`.
 
+## Changing reasoning effort between turns
+
+Before letting a user switch effort mid-conversation (such as response
+modes), probe it: turn A at one effort, turn B extending A at another,
+and a control B at the same effort. On Bedrock, Claude Opus 5.5 and
+Sonnet 5.5 with adaptive thinking read A's whole prefix on B after any
+effort change. OpenAI gpt-6.x on Bedrock read nothing on B once effort
+changed, while the same-effort control hit, so an effort switch costs one
+fully uncached turn there. Pin effort per conversation on OpenAI models,
+or accept that cost in the design.
+
 ## Weighing fixes for turn-start misses
 
 Under whole-request reuse, any per-turn text near the end of the prompt,
