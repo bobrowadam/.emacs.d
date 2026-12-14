@@ -72,6 +72,11 @@ writes in the fixture, not weaken the cleanup trap. For `mentat/session-index`,
 bind `mentat-open-session-index-directory` to a fresh temporary directory
 and delete it in `unwind-protect`: even reading a transcript can cache its
 index. Rerun against the same base and verify the exit status.
+`check-reload` also loads test/mentat-registry-test.el and
+test/mentat-inbox-test.el, so have a task that changes those tests run it
+before reporting readiness: `make check` misses leftover writes there.
+Run `scripts/check-changed` as `sh scripts/check-changed elisp`, as
+.mentat/checks does; the file is not executable.
 Once ready, call (mentat-checks:merge "branch") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. MERGE removes the branch's worktree and closes its sessions,

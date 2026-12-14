@@ -29,6 +29,9 @@ After a dispatch error, repeat the child check and inspect
 (sessions:list-sessions :directory dir) before retrying: a completed form
 can create a session before the reader rejects a later form. Verify the
 handoff in its transcript rather than sending it twice.
+Before linking or routing to a standing session by name, confirm its current
+ID with SESSIONS:LIST-SESSIONS: standing sessions get recreated under the
+same name, so a remembered ID can be stale.
 Reuse a matching registered child, not an unrelated session with a familiar
 name or checkout. A message does not make its recipient a child. If no one
 owns the work, create a named task child with :parent (mentat-kernel:session-id),
