@@ -78,7 +78,11 @@ findings. Do not review from the orchestrator. For the dispatch form and
 handoff prompt, read references/pr-review-dispatch.md.
 
 A report is read-only. It does not authorize prompts, implementation, tracker
-or GitHub writes, commits, merges, deploys, or cleanup. Do not steer busy
+or GitHub writes, commits, merges, deploys, or cleanup. Before relaying a
+child's report as a question to Bob, such as whether to merge, call
+(agent-orchestrator:latest-reply ID) and check its state: Bob often answers
+in the session directly, and a queued report can arrive after he decided,
+so the question would already be stale. Do not steer busy
 sessions or start duplicates. Check existing sessions and worktrees before
 startup. For a matching checkout, inspect its status and unique commits;
 a related branch or a session that only explored options is not evidence
