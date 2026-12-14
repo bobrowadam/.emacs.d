@@ -10,7 +10,11 @@ a restart, especially after a pause. Probe the changed API with a safe read:
 a shared kernel may already have recovered. Verify the Pi command separately;
 a working kernel function does not prove an existing Pi loaded its caller. Have the task
 session validate recovery from that state, not only from a clean start.
-Report what is merged separately from what is live. After an approved
+Report what is merged separately from what is live. When Bob reports a
+symptom again after a merged Pi extension fix, first check whether the
+affected session's Pi restarted since the merge: an unreloaded Pi still
+runs the old extension, so renew the pending reload request instead of
+reopening the fix. After an approved
 kernel restart and Pi reload, verify a new kernel process, the changed API
 (including removal where intended), and that the expected Pi sessions are
 attached with no reloads pending. A reload notice in one conversation proves
