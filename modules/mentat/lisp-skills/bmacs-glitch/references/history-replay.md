@@ -44,7 +44,11 @@ feeding get_entries directly with mentat--buffer-handle-entries into a
 populated fixture, call (mentat--buffer-reset-transcript VIEW) first:
 otherwise the same reply can appear twice. Do not pre-reset when testing
 mentat--buffer-replace-history; it checks identity and resets when needed.
-Count a distinctive phrase before and after replacement.
+Count a distinctive phrase before and after replacement. In batch ERT
+that feeds get_entries directly, call
+`(mentat--buffer-sync-open-response-card)` before asserting invisibility
+of the final reply: the last open fold may not have synchronized yet.
+For graphical checks, redisplay the displayed replay buffer first.
 
 ## Compare a real Pi send with forced replay
 

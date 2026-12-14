@@ -18,6 +18,17 @@ dominate the conversation. Keep failures needing attention distinct and
 verify disclosure, timestamps and session links still work. Replay a
 collapsed row between prose and a tool, too: inspect the visible lines on
 both sides, since neighboring entries can add gaps even without a card.
+
+For rows that run together or nest, replay consecutive incoming messages
+with folded replies, tools, and usage tails. Reopened history can omit
+`agent_settled`, so check that each incoming message closes the preceding
+display turn and tool group. Inspect invisibility on the separator
+newlines: hiding usage may remove the only visible break, pulling the next
+row and its `line-prefix` timestamp onto the prior line. After redisplay,
+compare each header's visual row and expand one reply at a time. Check
+Metal separately for rails or spacers from tools whose entire card is
+invisible, including its header.
+
 Gaps came from three places, so check each: a hidden usage row can leave
 the blank line before it visible (test INVISIBLE-P per line, not raw
 text); mentat--gpu-card-top-spacer adds an overlay gap above the next

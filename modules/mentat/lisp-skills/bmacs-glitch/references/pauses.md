@@ -55,6 +55,15 @@ buffers. A fixture several times smaller can show a large speedup that
 Bob does not feel. Then reproduce at that size and event cadence, and time
 event handling and redisplay separately before attributing the pauses or
 changing the renderer.
+
+When a stream stalls in `mentat--gpu-card-response-chrome`, keep the
+recorded edit diffs expanded and match the reader's follow state. Bob
+wants Lisp-published diffs to stay expanded; folding them would hide the
+workload rather than fix the cost. Look for repeated suffix scans across
+sparse property runs: keep an independent next-transition cursor per
+property and advance only the cursors reached. Bounding each lookup by
+the card end alone still lets a sparse property rescan the same suffix.
+
 For before-and-after numbers, add a detached worktree at the base revision
 and run it and the patched tree back to back, each in a fresh MENTAT-INSTANCE
 with the same seed and workload. Timings drift between separate runs.
