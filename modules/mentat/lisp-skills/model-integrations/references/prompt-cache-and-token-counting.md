@@ -100,6 +100,32 @@ turn starts uncached. Present both costs when proposing a fix:
 When the trade-off is unsettled, ship any independent fix in the same
 issue separately and leave the cache fix open with the measured cause.
 
+## Wiring explicit breakpoints into a product adapter
+
+1. Before adding placement logic, grep the message builder for cache
+   marks it already sets on provider-neutral blocks, such as Anthropic
+   `cache_control` on canonical messages. A second provider's adapter
+   often just drops them; the fix is translating each mark into that
+   provider's field, gated to the surface that accepts it (Bedrock only,
+   not the direct API).
+2. Compare the adapters side by side for what each caches: system
+   prompt, tools, messages. A gap where one provider caches the system
+   prompt and the other sends it in an uncacheable field is a parity bug,
+   not an optional extra, so present it as part of the fix.
+3. Count breakpoints per request against the provider limit, including
+   any other callers that set marks.
+4. Keep the token estimate on the same request builder so it still
+   counts text moved out of `instructions`.
+5. Unit-test the request shape on both surfaces, then verify live by
+   calling the adapter itself on dev, not a raw-SDK probe: turn 1, the
+   next turn's start with the previous message re-marked, and a
+   compacted history with the same system prompt, all with a nonce in
+   the system prompt. Read the adapter's normalized usage: expect cache
+   writes on turn 1, nearly the whole prefix read on turn 2, and about
+   the system prompt read after compaction.
+6. Leave untested placements, such as a breakpoint on tools, out of the
+   change and name the gap in the PR.
+
 ## Checking a token counter or estimate
 
 - Call the provider's count endpoint with raw HTTP once and read the body.
@@ -124,4 +150,6 @@ Importing a service package to reuse its adapters can run settings
 validation. Pass the probe's key under a name the settings don't read
 (not `BEDROCK_API_KEY`), so a half-configured provider pair doesn't fail
 validation, and set the service's other required variables to dummy
-values in the script.
+values in the script. For Bradwell's research-py, export the dummy
+environment from (bradwell-dev::pytest-environment WORKFLOW-TEXT) to the
+child rather than hand-parsing ci-checks.yml.
