@@ -67,6 +67,10 @@
    state, such as in-memory dedup sets and startup pollers, before
    claiming it can scale out.
 
+Keep design recaps brief: lead with the cause and chosen fix, then give
+one measured result and the remaining limitation. Label dev probes versus
+production samples and give the numerator and denominator for rates.
+
 See references/agent-runtimes.md for pi-durable and Effect AI facts used
 when choosing a runtime for a service.
 See references/local-inference.md for sizing, connecting, and comparing

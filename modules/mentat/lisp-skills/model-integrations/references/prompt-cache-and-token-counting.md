@@ -126,6 +126,25 @@ issue separately and leave the cache fix open with the measured cause.
 6. Leave untested placements, such as a breakpoint on tools, out of the
    change and name the gap in the PR.
 
+## Measuring turn-start reuse in production
+
+1. Filter to the first model call of each turn with recorded usage. Later
+   calls extend the request and can hide a complete turn-start regression.
+2. Split by model and compare like cohorts before and after deployment.
+   Count a start as warm only with a known previous turn inside the cache
+   TTL and no intervening compaction. For cross-model comparisons use a
+   common window no longer than the shortest TTL. Keep unknown gaps, idle
+   starts and post-compaction starts separate.
+3. If the query engine cannot look back by session, log the gap and
+   compaction flag at turn start. Measure from the previous reply's finish
+   to the current call's start, not from an assistant placeholder created
+   before generation. Flag a newly rewritten history, not the continued
+   presence of a saved checkpoint.
+4. Report both positive cache reads / eligible calls and summed read tokens
+   / summed total input tokens. A system-only hit can mask lost history
+   reuse. Check first-content latency alongside both. Backtest alert
+   thresholds over a representative week with a minimum sample per model.
+
 ## Checking a token counter or estimate
 
 - Call the provider's count endpoint with raw HTTP once and read the body.
