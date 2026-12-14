@@ -17,7 +17,13 @@ Use it only for confirmed customer impact: an outage, sustained 5xx
 errors, or a failed prod deploy that leaves something broken.  Never for a
 single blip, a warning, or a failure that has already recovered.  Repeat
 calls for the same session within *QUIET-PERIOD* seconds do nothing and
-return :QUIET.  Each call is logged to the kernel's error output."))
+return :QUIET.  Each call is logged to the kernel's error output.
+
+Pass the calling session's own ID.  The kernel is shared by every
+session, so (uiop:getenv \"PI_SESSION_ID\") in it returns NIL; read the ID
+with echo $PI_SESSION_ID through the session's bash tool instead.  Give
+rates in MESSAGE as failures out of all requests in the window, such as
+\"9 of 23 failed\", not failures against successes."))
 
 (in-package #:attention)
 
