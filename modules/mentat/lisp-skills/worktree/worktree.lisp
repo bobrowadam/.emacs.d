@@ -25,6 +25,21 @@ to Emacs's projects and starts *SETUP-FUNCTIONS* in the background; report
 their log files, not that setup finished.  A failure after the worktree
 exists says so: inspect it, never recreate it.
 
+Before working in a handed-off topic worktree, check the intended merge
+base with git rev-list --left-right --count main...HEAD (substitute the
+actual target).  The first count is target-only commits.  If unexpectedly
+large, inspect the base before cherry-picking: origin/main can lag local
+main even when git status shows a current upstream.  After an approved
+rebase, use git diff --name-only main...HEAD to distinguish topic changes
+from files brought in by the rebase when triaging changed-file checks.
+
+To explain deployed behavior from a topic worktree, fetch and read the
+code with git show origin/main:PATH, not the worktree's files: the
+worktree is a snapshot from its creation, and fixes may have landed
+since.  Check that a recent fix is present with git merge-base
+--is-ancestor SHA HEAD, and confirm a commit message's claim, such as a
+raised timeout, against the constant on origin/main before citing it.
+
 A Mentat worktree created from another project's session merges only from
 a session in the Mentat checkout, because MENTAT-CHECKS:MERGE uses the
 calling session's directory.  Once Bob approves the merge, start a
