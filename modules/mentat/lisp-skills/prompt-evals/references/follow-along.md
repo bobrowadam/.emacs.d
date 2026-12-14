@@ -19,6 +19,11 @@ it before judging the prompt: follow the agent service's HTTP
 error log to the called service's log by request ID, since a local
 setup fault, such as expired cloud credentials, surfaces as a
 generic 500.
+When an answer breaks a rule Bob expects, such as a closing offer
+despite a no-follow-up reminder, `git grep` the rule in `HEAD` and in
+`origin/main` before blaming the model: a feature branch behind main
+runs the old base prompt and per-turn reminders, so mode prompts are
+being tested on a base that will not ship. Offer to rebase first.
 Keep a numbered list of the exact messages Bob sends and each
 turn's word count under each variant. Once the variant or
 reminder changed mid-chat, the turns no longer compare, so
