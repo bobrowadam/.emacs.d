@@ -78,9 +78,9 @@ local models through Mentat.
 See references/codex-app-server.md for Codex profiles and a turn probe.
 See references/tool-deferral.md for loading tool schemas on demand per
 provider and checking that the prompt cache survives.
-See references/prompt-cache-and-token-counting.md when a model family
-misses the cache at turn start, its input-token estimate is off, or a
-subscription profile burns tokens fast.
+See references/prompt-cache-and-token-counting.md for turn-start cache
+misses, input-token estimates, subscription token burn and sizing Bedrock
+TPM headroom before a model switch.
 For interactive latency evals, Bob wants three timings beside the answer,
 all from send or rerun: first streamed answer text received by the client,
 first visible answer text and total time. Keep provider timings separate.

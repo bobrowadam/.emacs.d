@@ -150,6 +150,35 @@ issue separately and leave the cache fix open with the measured cause.
    reuse. Check first-content latency alongside both. Backtest alert
    thresholds over a representative week with a minimum sample per model.
 
+## Sizing Bedrock throughput for a model switch
+
+1. Match the actual route, account and source Region. Run `aws service-quotas
+   list-service-quotas --service-code bedrock --profile PROFILE --region REGION
+   --page-size 100 --query 'Quotas[].[QuotaName,Value]' --output text` and
+   filter for the destination model. For `us.` use cross-region TPM, not
+   global or Mantle. Don't sum unrelated models against a model-specific
+   quota. Check the model card's output burndown and the [quota rules](https://docs.aws.amazon.com/bedrock/latest/userguide/quotas-token-burndown.html):
+   final Runtime usage counts uncached input + cache writes + weighted
+   output, not cache reads. Admission reserves input plus the output cap,
+   so concurrent starts can throttle even below the final minute estimate.
+2. Discover `AWS/Bedrock` dimensions with `aws cloudwatch list-metrics
+   --namespace AWS/Bedrock --metric-name EstimatedTPMQuotaUsage` in that
+   account and Region. Use the exact `ModelId` alone for the aggregate;
+   adding ProjectId or ContextWindow breakdowns again double-counts traffic.
+   Query `EstimatedTPMQuotaUsage`, `Invocations` and `InvocationThrottles`
+   with `aws cloudwatch get-metric-data`, `Period=60`, `Stat=Sum`, for
+   the last 14 complete days or a rolling 14 days ending five minutes ago.
+   Use four series per batch (80,640 possible points); merge pages by ID
+   and timestamp and requery smaller windows for unresolved `PartialData`.
+   Confirm usage coverage against invocations before treating gaps as idle.
+3. Align source and destination by minute before taking peaks. For each
+   adoption fraction estimate `destination[t] + fraction * source[t]`;
+   adding independent peaks assumes the busiest minutes coincide. Label
+   equal quota use per migrated workload as an assumption. Adjust for
+   measured differences in cache hits, tokenization, output weights and
+   calls per turn when available. Report active-minute p95/p99, peak as a
+   share of the applied limit, throttles and projected peak headroom.
+
 ## Checking a token counter or estimate
 
 - Call the provider's count endpoint with raw HTTP once and read the body.
