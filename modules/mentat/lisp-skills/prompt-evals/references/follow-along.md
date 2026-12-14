@@ -16,6 +16,23 @@ gives `response_mode`, first-text and end times and output tokens.
 Divide output tokens by call time for the model's token rate, and
 compare first-text with end: text arriving within a fraction of a
 second of the end was buffered, so a slower mode feels no slower.
+A local first-byte stall of 20–30 s says little about production:
+the dev Bedrock account stalls far more often, so check the same
+model's stall share in production logs before chasing it, and
+rerun stalled local cases rather than average them in.
+For where production turns spend their time, query the trace spans
+in `traces-*` for research-service, not the log events:
+`webapp_agent_send_message` is the turn, `webapp_agent_model_call`
+each model call, and `tool:NAME` each tool execution, with
+`duration` in nanoseconds; group by name for call counts and total
+minutes, and by `trace_id` for per-turn counts. Tool spans' parent
+is the turn, not the round. Do not count tools per round from
+`webapp_agent_tools`' `tool_names` with MV_COUNT or MV_FIRST: ES
+stores keyword multi-values sorted and deduplicated, so ten calls
+to one tool read as one and the "first" tool is alphabetical.
+Before starting a latency investigation, check this session's
+ledger and its sub-sessions' reports: an earlier child may already
+have traced the cause.
 The dev-only rerun menu overwrites the stored answer, so compare
 modes' timings from the logs and ask Bob for the answers' text.
 For a quick script inside the pod, run the service's
