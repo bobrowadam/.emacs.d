@@ -23,11 +23,28 @@ again with A's last message replayed verbatim. Also test the same
 instructions with a different first message, and a fixed
 `prompt_cache_key`, so routing is ruled out.
 
-Bedrock's OpenAI Responses surface behaved this way for gpt-6.x models:
-only strict extensions read the cache, and `prompt_cache_key` changed
-nothing. Anthropic models with explicit `cache_control` breakpoints do
-not have this problem, so compare model families before blaming the
-prompt.
+Bedrock's OpenAI Responses surface behaves this way for GPT-5.6 and
+later in its default implicit mode: only strict extensions read the
+cache, and `prompt_cache_key` changes nothing. Its explicit breakpoints
+fix it, like Anthropic's `cache_control`: add
+`"prompt_cache_breakpoint": {"mode": "explicit"}` to an `input_text`
+block (Responses API only; Converse has no explicit caching for these
+models). See the AWS prompt-caching guide's GPT-5.6 section. Measured
+on gpt-6.1-terra:
+
+- A breakpoint on the newest user message's persisted text, before the
+  appended per-turn block, lets the next turn read up to it (8,433 of
+  8,471 cached).
+- A request finds an earlier breakpoint only within a short lookback
+  (hit with 5 message pairs between, miss with 10), so also mark the
+  previous turn's user message on each request; that hit after 30 pairs.
+- The top-level `instructions` string takes no breakpoint. To cache the
+  instructions alone across different first messages, send them as a
+  `developer` message with a breakpoint (6,028 of 6,038 cached).
+- Content after the previous turn's per-turn block, such as that turn's
+  tool calls and reply, can't be reused once the block is dropped.
+
+At most four cache writes per request; writes bill at 1.25x input.
 
 To tell a proxy limit from a vendor limit, run the same script against
 the vendor's direct API with the product's own direct key. OpenAI's API
@@ -51,6 +68,7 @@ or accept that cost in the design.
 
 ## Weighing fixes for turn-start misses
 
+Try explicit breakpoints first where the provider has them (above).
 Under whole-request reuse, any per-turn text near the end of the prompt,
 such as a working-context block or a turn reminder, has only two
 outcomes: it stays in history verbatim for every later turn, or the next
