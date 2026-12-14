@@ -31,7 +31,12 @@ for a product's agent turns, such as choosing models for response modes.
    sequentially, so load drift spreads evenly. Two repetitions per cell is
    enough to see differences above the 1–3 s run-to-run spread.
 7. Report medians per configuration, then a per-prompt breakdown and a
-   short quality read of the saved answers.
+   short quality read of the saved answers. When comparing costs, price
+   uncached input, cache reads, writes by TTL and billed output separately
+   using observed usage. Equal base prices can hide a large difference on
+   long cached prompts. Verify the serving platform's regional rates; if
+   using the application's rate card, label it an estimate rather than
+   applying the direct vendor's geography multiplier to a cloud proxy.
 
 ## What to measure
 
@@ -100,6 +105,26 @@ for a product's agent turns, such as choosing models for response modes.
    a terminal SSE error; report failures separately from retried timings.
    Check what a streaming option controls before testing it: Claude's
    `eager_input_streaming` streams tool arguments, not the final answer.
+
+## Does buffering matter for short answers?
+
+1. Replay the same post-tool fixture at a sentence, a short paragraph and
+   a full explanation (roughly 20, 60 and 180 words). Repeat each three
+   times, interleaving models. Record actual character counts: length
+   instructions alone don't make answers comparable.
+2. Add an answer well beyond the suspected buffer size. Count characters
+   delivered in the first 250 ms **after first text** and time the rest.
+   A similar initial character count followed by gradual delivery suggests
+   a held prefix, not a wait for completion. For Claude 5.5, independent
+   reports suggest testing around 2,100 characters; measure it on the
+   target route rather than assuming a fixed threshold. A documented pause
+   before a progress update doesn't explain a delayed final answer by itself.
+3. Report median first text → completion by length, plus the median of
+   per-run first-to-last text spans. For a sentence, emphasize when the
+   complete answer is available; for longer replies, also show how soon
+   reading can begin. A tiny span is normal for a few tokens. Don't assign
+   the whole difference in first-text latency between models to buffering:
+   a slower completion also costs time even without a typing animation.
 
 ## Breaking down a sub-agent tool's time in production
 
