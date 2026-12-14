@@ -25,6 +25,8 @@
    load through `use-package' as features, so an already-loaded feature is
    not reread. Evaluate the changed top-level forms with EMACS-EVAL, then
    verify the effect, such as SESSIONS:CHECK-ROLE for a new Mentat role.
+   To add a role or change a session's tool set, read
+   references/mentat-roles.md first.
    If the reload fails with void `org-check-running-clock', `(require
    'org-clock)' first and retry: the reload kills the init.org buffer,
    whose buffer-local `kill-buffer-hook' calls that function.
