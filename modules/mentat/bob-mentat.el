@@ -303,7 +303,8 @@ the login under the Keychain account that the bridge reads."
     (autoload 'bob/gpu-snapshot "bob-gpu-snapshot" nil t)
     (autoload 'bob/gpu-record "bob-gpu-snapshot" nil t)
     (keymap-set mentat-buffer-mode-map "C" #'bob/gpu-snapshot)
-    (keymap-set mentat-buffer-mode-map "V" #'bob/gpu-record))
+    (keymap-set mentat-buffer-mode-map "V" #'bob/gpu-record)
+    (keymap-set mentat-buffer-mode-map "M-S" #'mentat-toggle-sessions-sidebar))
   (mentat-define-extension claude-bridge
     :source "npm:pi-claude-bridge@0.13.3")
   (mentat-define-extension gist-orchestrator
