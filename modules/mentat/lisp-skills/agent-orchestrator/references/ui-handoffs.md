@@ -13,6 +13,16 @@ For isolated Emacs checks that write fixtures, set the temporary home,
 registry and Pi paths before loading Mentat and assert the resolved paths
 before the first write: a registry default computed at load time can still
 point at Bob's real registry after the Emacs directory changes.
+
+For a missing session in a picker, trace the target ID from the registry
+through the caller's eligibility checks, then the picker's filters and
+preferred row. Check the label separately: evaluate (mentat--open-filter-name
+nil nil nil :any) in live Emacs to see which saved name matches empty rules.
+The picker ignores grouping, so a name alone does not prove a filter was
+loaded. For Inbox → Send to session, test with only closed recipients and
+verify that browsing or canceling starts nothing, while confirmation resumes
+only the selected session and delivers the edited prompt once.
+
 For peer traffic, specify one expandable line per communication, not a raw
 handoff preview plus a redundant send-tool row. Keep mixed tool work and
 errors visible. Require click and RET on each session name to open its
