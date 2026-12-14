@@ -98,7 +98,11 @@ as a keyword:
 The key is \"directory\"; any other key, such as \"path\", yields NIL and
 fails as an invalid pathname. Any other shape fails after the worktree
 exists; then retry with the existing worktree path instead of creating
-another.
+another. Before retrying any failed dispatch, check
+(sessions:list-children (mentat-kernel:session-id)) for the name: the
+kernel evaluates forms as it reads them, so an error such as a stray
+closing parenthesis can follow a sessions:create that already ran, and a
+retry starts a duplicate in the same worktree.
 
 Wait for Bob's choice before implementing an option. Never move his point,
 change his view or force closure. Preserve uncommitted work and transcripts.
