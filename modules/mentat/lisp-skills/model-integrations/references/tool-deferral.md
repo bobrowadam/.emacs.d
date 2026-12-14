@@ -18,7 +18,16 @@ not exist.
   `{"type": "tool_search", "execution": "client", "parameters": ...}`.
   Echo the `tool_search_call` item back, then add
   `{"type": "tool_search_output", "execution": "client", "call_id": ...,
-  "status": "completed", "tools": [function schemas with defer_loading]}`.
+  "status": "completed", "tools": [...]}`. Wrap the loaded function
+  schemas (with `defer_loading: true`) in one
+  `{"type": "namespace", "name": NS, "description": ..., "tools": [...]}`,
+  and replay each later `function_call` to a loaded tool with
+  `"namespace": NS`: the API rejects a replayed call to a tool missing
+  from the top-level tools ("Missing namespace for function_call"), even
+  though the model's own output item has `namespace: None`. The model
+  then calls loaded tools with that namespace, and the cache still hits.
+  Build loaded schemas with a converter that does not skip deferred
+  tools, or the request tool list comes back empty.
   Before relying on hosted `tool_search`, check that input tokens drop: a
   proxy can accept it and still bill every deferred schema.
 - **Gemini:** tool retrieval needs the Interactions API (`v1beta`), not
@@ -43,8 +52,13 @@ not exist.
   `getattr(adapter, "supports_tool_deferral", False)`: test doubles
   duck-type the adapter and fail on a new attribute.
 - After unit tests pass, smoke-test each provider through the product's
-  real adapter, not only the raw probe: replaying the canonical history
-  is where the translation breaks.
+  real adapter, not only the raw probe, with the full tool registry.
+  Run the loop to the final text reply, past the step that replays the
+  loaded tool's call and result: replaying the canonical history is
+  where the translation breaks, and stopping right after the loaded
+  call hides it. Print `usage` per step to check the cache at the same
+  time. When the adapter wraps the error, print `repr(e.__cause__)` to
+  see the provider's 400 message.
 
 ## Checking cost and the cache
 
