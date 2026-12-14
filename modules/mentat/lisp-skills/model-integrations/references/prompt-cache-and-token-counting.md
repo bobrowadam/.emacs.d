@@ -112,17 +112,22 @@ issue separately and leave the cache fix open with the measured cause.
    prompt, tools, messages. A gap where one provider caches the system
    prompt and the other sends it in an uncacheable field is a parity bug,
    not an optional extra, so present it as part of the fix.
-3. Count breakpoints per request against the provider limit, including
-   any other callers that set marks.
+3. Trace where the host renders the compaction summary. If it appends a
+   checkpoint to the system prompt, put the breakpoint on the stable
+   `developer` prefix and the checkpoint in a second unmarked `input_text`
+   block of that message. Verify that concatenation preserves the original
+   text and that the marked block is identical before and after compaction.
+   Count all marks against the provider limit, including other callers'.
 4. Keep the token estimate on the same request builder so it still
    counts text moved out of `instructions`.
 5. Unit-test the request shape on both surfaces, then verify live by
    calling the adapter itself on dev, not a raw-SDK probe: turn 1, the
-   next turn's start with the previous message re-marked, and a
-   compacted history with the same system prompt, all with a nonce in
-   the system prompt. Read the adapter's normalized usage: expect cache
-   writes on turn 1, nearly the whole prefix read on turn 2, and about
-   the system prompt read after compaction.
+   next turn's start with the previous message re-marked, then rewritten
+   history with the checkpoint in its actual location. Keep one nonce at
+   the start of the stable prefix across all three calls. Changing only
+   history gives false confidence if compaction also changes instructions.
+   Expect cache writes on turn 1, nearly the whole shared prefix read on
+   turn 2, and the stable system prefix read after compaction.
 6. Leave untested placements, such as a breakpoint on tools, out of the
    change and name the gap in the PR.
 
