@@ -9,7 +9,9 @@ Status sweep, in order; batch independent reads into one Lisp call:
 3. Tracker items in the current cycle, filtered by the tracker's
    active-cycle predicate rather than a remembered cycle number. Check the
    tracker skill's exported functions before calling a helper you
-   recall; it may not exist.
+   recall; it may not exist. For Linear, (linear:assigned-issues :cycle t)
+   returns Bob's active-cycle issues in every state; don't hand-write a
+   GraphQL query for it.
 4. Bob's open and recently merged PRs, with checks and reviews.
 5. The reminders file and (sessions:reminders).
 6. Write the report in the row format at the end of this file.
