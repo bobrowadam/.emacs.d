@@ -87,9 +87,13 @@ first visible answer text and total time. Keep provider timings separate.
 Run the obvious next measurement without asking, but propose a change to
 a product's model, effort or route, such as a response mode's settings,
 and wait for Bob's go-ahead: it sets direction, even in local dev.
+When evals already settled a mode's model and effort, keep them and look
+for speed elsewhere, such as fewer tool rounds, prefetching and perceived
+latency, rather than re-proposing a cheaper effort.
 See references/model-latency-comparison.md to compare models or effort
-levels, trace bursty streaming from raw HTTP through the UI, and tell
-provider stalls apart from thinking time.
+levels, find where production turns spend their time, trace bursty
+streaming from raw HTTP through the UI, and tell provider stalls apart
+from thinking time.
 See references/bridge-prompt-capture.md for diagnosing Pi-to-Claude Bridge
 prompt mismatches and verifying and applying a bridge upgrade.
 See references/profile-startup-failures.md when a profile's new sessions

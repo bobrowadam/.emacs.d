@@ -161,6 +161,42 @@ Measure in the users' language too. For the same answer, Hebrew cost
 Claude about 1.6 times the output tokens and about 3 times fewer
 characters a second than English.
 
+## Finding where agent turns spend their time in production
+
+Before ranking speed levers for a mode, measure where its turns spend
+their time in production, over about a week of the mode's model:
+
+1. From the per-call timing log (`webapp_agent_model_stream_timing`),
+   sum `first_content_ms`, `duration_ms - first_content_ms` and
+   `inter_call_gap_ms`, grouped by iteration (it starts at 1). These give
+   the waiting, generating and tool-execution shares. A steady
+   first-content time on every call means each extra round costs a full
+   wait, and the first call's input tokens set the floor for that wait.
+2. From the turn log (`webapp_agent_turn_usage`), bucket turns by
+   `iterations` and compare the p50 and p90 of first text and of stream
+   end. The step between buckets is the cost of one more model call.
+   First text close to stream end means users see nothing until the end.
+3. From the tool-round log (`webapp_agent_tools`, multivalued
+   `tool_names`), count rounds and single-tool rounds by
+   `MV_FIRST(tool_names)`. A tool that is almost always called alone,
+   round after round, such as one edit proposal per paragraph, shows that
+   batching is the opportunity. That log has no session ID, and the
+   query is slow, so keep it to about three days and allow 150 s.
+4. Rank levers by the measured cost, loop changes first because they
+   leave the model's reasoning alone. Examples are batching independent
+   tool calls, prefetching the lookup that turns usually start with, and
+   running read-only tools concurrently. Then consider per-turn effort,
+   perceived latency (thinking summaries or progress updates), fewer
+   input tokens with a pre-warmed cache, and hedging stalls, which only
+   moves the tail. Anthropic's latency cookbook
+   (platform.claude.com/cookbook/latency-optimization-latency-optimization)
+   measures each lever's p50, p90 and accuracy effect. Probe any vendor
+   lever, such as fast mode or a display or effort beta, on the proxy
+   first (step 4 of the skill): a proxy can reject it as an extra input.
+5. Give each lever its likely saving, its quality risk and the smallest
+   experiment, such as a tool-description change replayed on captured
+   turns, and recommend one to start.
+
 ## Breaking down a sub-agent tool's time in production
 
 Before proposing a cheaper variant of a slow sub-agent tool, such as a
