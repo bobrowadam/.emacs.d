@@ -4,6 +4,28 @@
 2. Check `claude-bridge-diag.log` and `claude-bridge.log` in the session's effective Pi agent directory (`PI_CODING_AGENT_DIR`, not necessarily `~/.pi/agent`). The always-on diagnostic identifies the failed request but may not include the changed text. If the excerpt is missing, in Emacs evaluate `(setenv "CLAUDE_BRIDGE_DEBUG" "1")` with `M-:`, then reload the affected session **so Pi actually restarts** (or start a fresh session in the same profile). Retry with a harmless short prompt on `claude-bridge`. Look for `prompt-capture: no match` in the debug log; honor `CLAUDE_BRIDGE_DEBUG_PATH` if set. Use the logged offset to locate the first changed section. Don't paste full logs: they can contain instructions and tool results. Afterward unset with `(setenv "CLAUDE_BRIDGE_DEBUG")` and restart the debug-enabled session again.
 3. Before blaming a prompt-writing extension, compare the installed Pi prompt builder's section order with the bridge's transcript-to-prompt conversion (look for `toBridgeContext` and `SECTION_RANK`). Check newly introduced built-ins such as `model`: a missing rank can move a section past `cwd` without changing any of its text, so an exact capture lookup fails. When needed, replay system message patches from the affected Pi JSONL up to the failed turn, applying entries by section name and deleting nulls. Render in both orders and compare prompt lengths and the first divergent offset against the log. Print only section names, lengths, and offsets. An exact offline reproduction identifies the mismatch; it is not a live smoke test of a corrected bridge.
 
+## Reproduce a missing-history cache warning offline
+
+1. Check the installed bridge's `src/index.ts` for `__test.noticeDroppedTurn` and the warning threshold. The detector compares the previous request's trailing user messages with the same positions in the next request. A `context` hook alone isn't proof: a block reconstructed at its original position can stay stable, while one moved to the newest prompt loses the cached prefix.
+2. In an isolated Pi session with a fake `agent.streamFunction`, capture the actual provider `context.messages` for four successive synthetic prompts (three transitions). Keep assistant replies, omit system messages and use one session ID. Exercise each suspected injection separately. Don't substitute saved JSONL for the provider input: missing messages are precisely what it omits.
+3. From Mentat's `pi-extensions/`, use Node ESM with `NODE_PATH=$PWD/node_modules`. Resolve Pi's ESM-only peer exports explicitly when loading the installed TypeScript bridge. Point `JITI` at the installed `node_modules/.pnpm/jiti@*/node_modules/jiti/lib/jiti.mjs` and `BRIDGE` at the affected package's absolute `src/index.ts`.
+
+   ```js
+   const { createJiti } = await import(process.env.JITI);
+   const peers = ['pi-ai/compat', 'pi-ai', 'pi-coding-agent'].map(n => '@earendil-works/' + n);
+   const loader = createJiti(import.meta.url, {
+     alias: Object.fromEntries(peers.map(p => [p, new URL(import.meta.resolve(p)).pathname])),
+   });
+   const { __test: bridge } = await loader.import(process.env.BRIDGE);
+   let warnings = 0;
+   bridge.setPiUI({ notify: () => warnings++ });
+   for (const messages of requests) bridge.noticeDroppedTurn('probe', messages);
+   console.log({ warnings });
+   ```
+
+4. For per-prompt content, return a hidden `message` (`display: false`) from `before_agent_start` so Pi saves it once. If the content needs the new request's entry ID, finalize the following custom message in `message_end`: the request is then saved but the custom message isn't yet. Stop reinserting saved blocks from `context`. Exclude them from any scorer that already receives their content separately.
+5. Repeat with a fresh detector process. Verify zero warnings **and** that the old prefix survives, each eligible prompt has one saved block, and replay and compaction don't surface or duplicate it. Report detector evidence separately from live cache usage; no Claude request is needed for this check.
+
 ## Check and upgrade the bridge
 
 1. Read the effective Pi executable and just the package source arguments from the affected Emacs process's `process-command`. Check `--extension` even if the settings pin looks right: Mentat can launch with `--no-extensions` and pass its own pinned source from `bob-mentat.el`. Resolve profile settings symlinks so shared settings are changed only once.
