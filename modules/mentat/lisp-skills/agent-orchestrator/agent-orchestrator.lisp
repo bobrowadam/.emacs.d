@@ -46,6 +46,9 @@ does not. Pass any model or thinking level Bob names as :model and
 allow. Ask for one final report or blocker as the final answer,
 not a second manual send: the runtime routes it to the requester, not the
 parent. A withheld-answer notice is not a completion report.
+When another session asks to hear once work is merged and live, have the
+task end its final report with that notification line so the obligation
+survives compaction, then send it yourself after verifying activation.
 For investigation-first work, ask for findings and a recommended plan,
 explicitly exclude implementation from the handoff, and report the plan
 before dispatching changes. Follow the project's PR-link requirements

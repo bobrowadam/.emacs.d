@@ -77,6 +77,9 @@ test/mentat-inbox-test.el, so have a task that changes those tests run it
 before reporting readiness: `make check` misses leftover writes there.
 Run `scripts/check-changed` as `sh scripts/check-changed elisp`, as
 .mentat/checks does; the file is not executable.
+After merging a kernel skill's documentation change, read the live
+(doc 'NAME): a lone backslash in a Lisp string escapes the next
+character, so `\n` in the source renders as `n`; write `\\n` instead.
 Once ready, call (mentat-checks:merge "branch") from main.
 Use its validation, activation, and cleanup report instead of doing those
 steps by hand. MERGE removes the branch's worktree and closes its sessions,
