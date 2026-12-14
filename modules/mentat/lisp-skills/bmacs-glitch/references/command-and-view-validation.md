@@ -11,6 +11,16 @@ and mentat--buffer-mode-line-elements without selecting the buffer. A valid
 status can be hidden by its group toggle; keep that toggle setting in the
 isolated reproduction.
 
+To test immediate footer updates, display the isolated conversation, enable
+`(mentat-footer-mode 1)` and run `(mentat--footer-reconcile)` once. Save
+`(nth 2 (assq (selected-window) mentat--footer-pairs))` as the footer buffer.
+In one evaluator call, deliver each event and read `(with-current-buffer
+footer (buffer-string))` immediately afterward. Don't wait for a timer or
+recompute `mentat--footer-lines`: either can hide a missed refresh. For
+optimistic counts, check the preview, confirmation without double counting,
+and removal of the last item. With a nonzero count, use `c d v` and the
+item's suffix twice to verify that hiding and restoring it changes the row.
+
 For an empty picker, identify the live command before tracing candidate
 code: use (active-minibuffer-window), then WITH-CURRENT-BUFFER on its
 window-buffer to read (minibuffer-prompt), (minibuffer-contents-no-properties),
