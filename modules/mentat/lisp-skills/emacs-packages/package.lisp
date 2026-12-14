@@ -20,6 +20,11 @@
    output. Apply the equivalent value in live Emacs when safe, then exercise
    the exact failing package operation and verify its result. Clear only
    the relevant cache if it would otherwise hide the effect of the fix.
+   When sharing behavior with Mentat, trace both callers first. Extract
+   the common operation once, with ordinary Emacs inputs. Keep prompt
+   context, scoring policy and callback signatures in the adapter; verify
+   the generic operation works without loading Mentat and the adapter
+   delegates to it rather than reimplementing it.
 4. To apply a config edit to live Emacs, don't rely on
    `(bob/compile-and-load-init-file)' alone: modules such as bob-mentat.el
    load through `use-package' as features, so an already-loaded feature is
@@ -30,10 +35,25 @@
    If the reload fails with void `org-check-running-clock', `(require
    'org-clock)' first and retry: the reload kills the init.org buffer,
    whose buffer-local `kill-buffer-hook' calls that function.
-   Reloading a file or feature leaves `defvar' and `defvar-keymap' values
-   unchanged, so new key bindings stay undefined. Re-evaluate the keymap
-   form with `setq' on its expansion's value, then `use-local-map' it in
-   open buffers of that mode, and check `key-binding' in a temp buffer.
+   For emacsclient, read `server-name' with EMACS-EVAL and pass it
+   with -s to target the same running editor.
+
+Key bindings across modes
+
+1. Bind the parent map first, then probe each requested mode with
+   `(with-temp-buffer (delay-mode-hooks (funcall mode)) (key-binding key))'.
+   Check the effective binding, not just `derived-mode-p': a child can
+   shadow the key or omit the parent map. Bind only the exceptions,
+   using `with-eval-after-load' for maps defined by deferred packages.
+2. Apply individual changes with `keymap-set' on the existing live map;
+   reloading `defvar-keymap' leaves it unchanged. If replacing a whole
+   map, re-evaluate its expansion with `setq' and use `use-local-map' in
+   buffers still holding the old map. Repeat the probes after reload.
+3. For completion commands, temporarily bind `completion-in-region-function'
+   to a callback that runs `completion-all-completions' on the supplied
+   region text, table, predicate and point offset. Check actual candidates
+   without opening a popup. Verify later init settings don't replace
+   `completion-category-overrides' and discard package-specific styles.
 
 Isolated tests that write package state
 
