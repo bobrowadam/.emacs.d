@@ -21,8 +21,10 @@ prove the picker works. Leave composer completion and TAB alone unless asked.
 
 Before delegating, check (sessions:list-children (mentat-kernel:session-id)).
 It returns a vector of hash tables: iterate with MAP 'LIST, not MAPCAR.
-Match session IDs with :test #'equal in FIND: its default EQL can miss a
-registered child because the registry returns fresh strings.
+Find a child by session_id, not id. Compare strings with EQUAL because
+registry reads return fresh strings:
+  (find id children :key (lambda (row) (gethash \"session_id\" row))
+                    :test #'equal)
 Distinguish live children from closed registrations and unrelated sessions
 in the same repository. Count live children by their live field, not paths.
 After a dispatch error, repeat the child check and inspect
@@ -82,7 +84,8 @@ worktree and follow the workflow's handoff. worktree:create returns an object,
 not a path, and sessions:create takes the directory first with the parent
 as a keyword:
   (sessions:create (mentat-http:jget wt \"directory\")
-                   :parent (mentat-kernel:session-id) :name n :prompt p)
+                   :parent (mentat-kernel:session-id) :name n
+                   :handoff p :reply t)
 The key is \"directory\"; any other key, such as \"path\", yields NIL and
 fails as an invalid pathname. Any other shape fails after the worktree
 exists; then retry with the existing worktree path instead of creating
@@ -99,8 +102,8 @@ Read each applicable reference before the operation:
 - Status, reports, tracker reconciliation or explicitly requested polling:
   references/status-and-reporting.md. Unqualified status covers every
   registered descendant; a report is not a poll. Use the exact card format.
-  Read each in-scope session's latest reply with (latest-reply ID), idle
-  ones included, rather than an ad hoc transcript reader: Bob works in
+  Call (agent-orchestrator:latest-reply ID) for each in-scope session,
+  even idle ones, rather than parsing transcript tails: Bob works in
   sessions directly, so a state carried over from an earlier report goes
   stale without a new message to this session.
 - Missing replies, compaction, earlier decisions, takeover or parent restoration:
