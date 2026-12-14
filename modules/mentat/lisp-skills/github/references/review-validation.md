@@ -45,6 +45,16 @@ checkout's node_modules may hold an older release.  Absence of a
 property on save is a common loss, as in serializers that write
 VALUE || undefined and so drop an explicit false.
 
+To tell whether an unexpected CI result predates a PR, find a comparable
+base-branch job. Check `gh run view RUN --json jobs` first: a successful
+workflow can skip the relevant job. If it ran only on PRs, use
+`gh pr list --state merged --limit 100 --json number,files` to find a
+recent change to the same paths, then `gh pr checks PR` for the matching
+job and environment. For Terraform plans, compare resource addresses,
+actions and changed attributes, not just totals. Matching addresses alone
+don't establish identical changes. Report what predates the PR separately
+from what the deployment will apply: recurring changes still take effect.
+
 Before reporting a watch failure, compare the watched SHA with
 `gh pr view N --json headRefOid,statusCheckRollup`. If the head moved,
 check `gh run list --commit NEW_SHA --json name,status,conclusion,url`.
