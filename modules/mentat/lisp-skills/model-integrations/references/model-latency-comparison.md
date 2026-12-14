@@ -35,17 +35,50 @@ for a product's agent turns, such as choosing models for response modes.
 
 ## What to measure
 
-- From the raw stream: time to the first `content_block_start` or delta
-  (first token, thinking included), time to the first `text_delta` (first
-  visible text), and total time.
+- From model request start: time to first content event (including
+  thinking), first nonempty answer `text_delta`, last answer delta and
+  stream end. A block start can be empty; neither it nor a provider text
+  delta measures when the user sees the answer.
 - Output tokens from `usage.output_tokens`. Claude 5 models report
   reasoning tokens in `usage.output_tokens_details.thinking_tokens`; use
   that rather than estimating with the count endpoint, which can return no
   count on a proxy.
-- Decode speed as output tokens / (total − first token): it separates a
-  faster model from one that simply writes or thinks less.
+- Report output tokens and elapsed time separately. Treat tokens per
+  second after first content as delivery throughput, not model decode
+  speed: buffering can hide most generation before the first event.
 - For tool turns, sum time and tokens over every model call until the
   model stops calling tools, and take first text across calls.
+
+## Locating a burst at the end of a stream
+
+1. Start a fresh monotonic timer on each send or rerun. Timestamp the
+   first nonempty answer delta in the browser stream, the first rendered
+   answer node with nonempty `textContent` (a proxy for visibility), and
+   completion. Exclude previous messages, reasoning and tool activity.
+   An activity timer may start seconds after send. Bypass typing animation
+   in local evals only: it can make a completed burst look like streaming.
+2. For the same turn, compare first-to-last text spans and delta counts
+   at SDK iteration, server SSE emission and browser receipt. Use local
+   elapsed times, not subtraction across machines' monotonic clocks. If
+   the SDK already sees a burst, isolate it before changing UI code.
+3. In a standalone probe, timestamp HTTP reads and SDK deltas on the
+   **same request**. For async HTTPX, add an async `response` event hook
+   that replaces `response.stream` with an `httpx.AsyncByteStream` wrapper.
+   Timestamp each chunk with `time.monotonic()` before yielding it unchanged;
+   delegate `aclose()` to the original stream. Request `Accept-Encoding:
+   identity` and verify the response isn't compressed. For synthetic data,
+   parse the timestamped chunks in memory after the run: carry incomplete
+   SSE lines across reads and assign each complete `data:` line the time
+   of its completing read. Match `text_delta` events by ordinal only after
+   checking equal counts. Report first byte, first/median/last text arrival,
+   end and maximum SDK lag. A burst already at HTTP read rules out SDK
+   parsing as the main delay, not a specific provider or network mechanism.
+4. Compare a canned `tool_use` / `tool_result` exchange with the same
+   evidence inline in the user message. Hold question, system prompt,
+   model, effort and tools fixed. Interleave three pairs per model and
+   compare median first text and text span alongside answer lengths.
+   This excludes tool execution time. A difference implicates the message
+   shape for that fixture; check other tools before generalizing.
 
 ## Breaking down a sub-agent tool's time in production
 
@@ -72,10 +105,6 @@ quick search depth, split its prod time rather than guessing:
 - Answer every `tool_use` block in a response with its own `tool_result`:
   higher effort makes parallel calls, and answering only the first one
   returns 400 for that configuration alone.
-- After a tool result, the final text can arrive as one burst at the end
-  while thinking streams, so first text ≈ total for tool turns. Report it
-  as observed and check production traces before relying on first-text
-  time for tool turns.
 - Save each answer's text with its timings: the quality read, such as a
   model emitting citation markup for pasted text, needs the answers, and
   rerunning to get them costs another paid run.

@@ -77,8 +77,11 @@ provider and checking that the prompt cache survives.
 See references/prompt-cache-and-token-counting.md when a model family
 misses the cache at turn start, its input-token estimate is off, or a
 subscription profile burns tokens fast.
+For interactive latency evals, Bob wants three timings beside the answer,
+all from send or rerun: first streamed answer text received by the client,
+first visible answer text and total time. Keep provider timings separate.
 See references/model-latency-comparison.md to compare models or effort
-levels for time to first token, first text and total turn time.
+levels and trace bursty streaming from raw HTTP through the UI.
 See references/bridge-prompt-capture.md for diagnosing Pi-to-Claude Bridge
 prompt mismatches and verifying and applying a bridge upgrade.
 See references/profile-startup-failures.md when a profile's new sessions
