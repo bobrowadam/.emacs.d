@@ -18,8 +18,11 @@ the resumed task and checkout with the handoff: a report about an earlier
 commit is not a reply to the new assignment. Distinguish lost task context
 from failed delivery before recommending a retry.
 
-When a child's run ends with no final response and status failed, read the
-error in its transcript before retrying. If a provider quota or usage limit
+When a session's run ends with no final response, including a "run ended
+without a complete final response" notice for a SEND, read the end of that
+run in its transcript before resending: LATEST-REPLY shows only the last
+complete answer, so an error, abort or partial progress is invisible there,
+and a blind resend repeats or discards that work. If a provider quota or usage limit
 stopped it, check its worktree for edits and commits (git status and
 log main..HEAD). With none, SESSIONS:KILL it, which leaves the worktree, and
 recreate it in the same worktree with the same handoff and :MODEL from a
