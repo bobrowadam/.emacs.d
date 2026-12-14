@@ -63,7 +63,12 @@ Cleanup rules, for every cleanup function:
   Bob confirmed :KEEP or :DELETE for the branch on origin; on
   confirmation_required, ask him, then call again.  When offering cleanup
   of a pushed branch, ask about origin's branch in the same question, so
-  his approval covers :REMOTE and needs no second round.
+  his approval covers :REMOTE and needs no second round.  Before offering,
+  run git worktree list and git branch -a for every worktree in the
+  offer: each worktree's own branch may be on origin, not only the branch
+  a session named, and a worktree may sit nested in another worktree's
+  .worktrees, at a path FINISH must be given exactly.  Finish a nested
+  worktree before the one that contains it.
 - Never force.  Only CLEAN takes :FORCE T, which discards uncommitted and
   untracked changes; use it only when Bob explicitly authorizes it.
   Before asking, classify the dirt with git status --porcelain and
