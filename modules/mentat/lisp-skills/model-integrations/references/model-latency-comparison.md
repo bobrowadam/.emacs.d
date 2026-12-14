@@ -77,8 +77,29 @@ for a product's agent turns, such as choosing models for response modes.
    evidence inline in the user message. Hold question, system prompt,
    model, effort and tools fixed. Interleave three pairs per model and
    compare median first text and text span alongside answer lengths.
-   This excludes tool execution time. A difference implicates the message
-   shape for that fixture; check other tools before generalizing.
+   This excludes tool execution time. Add a third control: keep the tool
+   exchange in history, append a short assistant acknowledgment and a new
+   user request to answer the original question. This distinguishes an
+   immediate post-tool effect from merely having tools in history. Repeat
+   with an unrelated tiny result and a similar target answer length.
+   Keep inline evidence synthetic and probe-only: moving untrusted tool
+   output into user instructions changes its authority.
+5. To separate a model change from a proxy effect, replay the same fixture
+   on adjacent model generations through the same endpoint first. Then
+   hold the model fixed and vary the route (e.g. Bedrock Runtime, Mantle,
+   direct vendor API). Verify the model ID per endpoint: Runtime may use
+   a regional inference profile where Mantle expects a foundation ID.
+   If direct access is unavailable, use another family on both routes as
+   a control. Normal streaming there rules out proxy-wide buffering, not
+   a model-specific proxy integration. Two endpoints of the same cloud
+   are not an independent direct-vendor test.
+6. For OpenAI Responses, pair `function_call` and `function_call_output`
+   by `call_id` and time nonempty `response.output_text.delta` events.
+   Require `response.completed` (Claude Messages: `message_stop`) and
+   nonempty text before counting a successful sample. HTTP 200 can carry
+   a terminal SSE error; report failures separately from retried timings.
+   Check what a streaming option controls before testing it: Claude's
+   `eager_input_streaming` streams tool arguments, not the final answer.
 
 ## Breaking down a sub-agent tool's time in production
 
