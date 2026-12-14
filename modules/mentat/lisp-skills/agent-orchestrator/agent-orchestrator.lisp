@@ -79,8 +79,12 @@ that the requested behavior is being implemented.
 Recommend reopening a suitable child if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
 worktree and follow the workflow's handoff. worktree:create returns an object,
-not a path: pass (mentat-http:jget wt \"directory\") to sessions:create, or it
-fails after the worktree exists.
+not a path, and sessions:create takes the directory first with the parent
+as a keyword:
+  (sessions:create (mentat-http:jget wt \"directory\")
+                   :parent (mentat-kernel:session-id) :name n :prompt p)
+Any other shape fails after the worktree exists; then retry with the
+existing worktree path instead of creating another.
 
 Wait for Bob's choice before implementing an option. Never move his point,
 change his view or force closure. Preserve uncommitted work and transcripts.
