@@ -22,6 +22,12 @@ After pushing, start a read-only check watch on the SHA from `git rev-parse
 HEAD` run AFTER the push finishes, never in parallel or by branch/latest run.
 It reports back; stop with mentat-kernel:cancel-job and the returned ID.
 If JOB-RESULT loses the job after restart, read `gh pr checks PR` instead.
+In `gh pr checks`, failures whose names still show `${{ matrix.* }}` come
+from a run cancelled before its matrix expanded, not from failing code:
+confirm with `gh run view RUN --json conclusion,headSha` and report them
+as cancelled.  They stay listed until that run is rerun with
+`gh run rerun RUN`; don't claim another run of the same jobs passed
+unless you read it.
 
   (watch-checks \"owner/repo\" :head-sha sha :timeout 1800)
 
