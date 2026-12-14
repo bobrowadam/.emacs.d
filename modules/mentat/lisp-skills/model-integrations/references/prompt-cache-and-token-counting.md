@@ -169,18 +169,36 @@ issue separately and leave the cache fix open with the measured cause.
    status` for each profile's directory (it prints email and org), then
    check that running bridge processes carry that directory with
    `ps -axo pid=,command= -E | grep -oE 'CLAUDE_CONFIG_DIR=[^ ]+'`.
-2. Read usage from `DIR/projects/<cwd-slug>/*.jsonl`: assistant rows'
-   `.message.usage` cache_creation and cache_read tokens. Deduplicate
-   by `.message.id` and skip zero-usage rows before any analysis: Claude
-   logs one request on several lines, and the copies look like repeated
-   full-context rewrites.
-3. Split large cache writes into the first request of each transcript
-   versus later ones. A new bridge transcript (after a Pi compaction or
-   restart) always writes its whole context cold; a large write later in
-   a transcript, within the cache TTL, means the prompt prefix changed.
-   Group by hour and by project slug to find the session driving cost.
-4. Name a cause only after steps 2 and 3 agree. Cache writes cost about
-   12x reads, so report write tokens, not total tokens, as the cost.
+2. Filter `DIR/projects/*/*.jsonl` by record timestamp in a stated UTC
+   window. Skip synthetic and zero-usage assistant rows. Deduplicate
+   `.message.id` globally: one request spans several lines and forks copy
+   earlier requests across files. Keep record order and UUIDs for analysis.
+   Separate large writes at run start from later calls by project and hour.
+   A file's first usage row can be inherited, not a new request.
+3. Match Claude `cache_creation_input_tokens` and `cache_read_input_tokens`
+   to Pi `cacheWrite` and `cacheRead` in `PI_CODING_AGENT_DIR/sessions/*/*.jsonl`.
+   Check timestamps, model and cwd to disambiguate; leave uncertain matches
+   unassigned. Split out learning reviews and side conversations by the
+   triggering prompt (`<learning_review>` or `<side_conversation>`), not
+   markers anywhere in copied history.
+4. Count actual Pi `compaction` entries, not files starting with a summary.
+   Compare `tokensBefore` with the next prompt's input + reads + writes.
+   Check the preceding response gap (including before the window), model
+   switches, Ledger idle and round thresholds, and Pi's context window
+   minus model-specific `reserveTokens`. Native compaction can fire first.
+   A locally assembled Ledger tail doesn't incur a model summary call.
+5. For successive histories sharing an initial UUID, find the first
+   differing user/assistant record UUID. Compare the previous prompt's
+   blocks there against the reimported span before the new prompt. Look
+   for a dropped reminder even when the system prompt hash is unchanged.
+   Report lengths and marker presence, not prompt text. Check bridge sync
+   logs before attributing forks to restarts. See `bridge-prompt-capture.md`
+   for offline reproduction. Verify live activation by checking persisted
+   messages and usage across consecutive turns on the affected provider.
+6. Price writes by TTL from `.message.usage.cache_creation` and reads by
+   model, not a fixed multiplier. Compare the extra write cost of resetting
+   context with the avoided reads per later call. Label API equivalents
+   separately from subscription usage; don't sum overlapping savings.
 
 Mentat already receives per-message `cacheRead`/`cacheWrite` over Pi RPC
 (parsed in mentat-events.el), so live warnings can use the same split.
