@@ -92,3 +92,12 @@ Link the descriptive task title and session. Distinguish session activity
 from task state. Give the latest result, any uncertainty and the next action
 in the same row. Put a recommended priority in the relevant decision row.
 Reserve history and evidence for follow-up.
+
+When the role asks for a questions card instead of rows, read
+(doc 'questions) first. Put each decision on its own question, with the
+item's purpose, state and needed action in `detail` and its session and
+issue or PR in `links`, so the question-to-item relation is visible; don't
+split explanation into prose above a bare question list. End every
+question's choices with "skip": a skipped or unanswered question stays
+open, is forwarded nowhere, and returns in the next status updated to the
+item's current state.
