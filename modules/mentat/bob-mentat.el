@@ -327,6 +327,9 @@ the login under the Keychain account that the bridge reads."
   (mentat-define-extension feature-orchestrator
     :prompt-file (expand-file-name "modules/mentat/feature-orchestrator-role.md"
                                   user-emacs-directory))
+  (mentat-define-extension chat
+    :prompt-file (expand-file-name "modules/mentat/chat-role.md"
+                                  user-emacs-directory))
   (mentat-define-extension mentat-orchestrator
     :prompt-file (expand-file-name "modules/mentat/mentat-orchestrator-role.md"
                                   user-emacs-directory))
