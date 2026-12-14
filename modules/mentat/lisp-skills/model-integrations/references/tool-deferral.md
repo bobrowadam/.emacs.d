@@ -25,6 +25,27 @@ not exist.
   `generateContent`. A client on `generateContent`, including Vertex
   `generate_content`, must send every tool until it migrates.
 
+## Wiring it into an agent loop
+
+- Choose the always-loaded set from production tool-call counts per
+  turn (distinct turns, not calls), and keep client-supplied tools
+  loaded. Defer the rest.
+- Keep history provider-neutral: the executor answers `load_tools` with
+  `{"loaded": [names]}`, and each adapter translates that result when it
+  builds the request (tool_reference blocks, or tool_search_call plus
+  tool_search_output). Drop names not deferred in the current request,
+  because providers reject references to tools they were not sent.
+- Place the Anthropic cache breakpoint on a non-deferred tool: sort
+  deferred tools first, so the marked last tool is always rendered.
+- Exempt `load_tools` results from tool-result clearing; clearing one
+  unloads its tools mid-conversation.
+- Read an adapter capability flag with a default, such as
+  `getattr(adapter, "supports_tool_deferral", False)`: test doubles
+  duck-type the adapter and fail on a new attribute.
+- After unit tests pass, smoke-test each provider through the product's
+  real adapter, not only the raw probe: replaying the canonical history
+  is where the translation breaks.
+
 ## Checking cost and the cache
 
 - Token savings: call once with a large tool loaded, deferred, and
