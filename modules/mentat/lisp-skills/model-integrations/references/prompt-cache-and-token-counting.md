@@ -29,6 +29,36 @@ nothing. Anthropic models with explicit `cache_control` breakpoints do
 not have this problem, so compare model families before blaming the
 prompt.
 
+To tell a proxy limit from a vendor limit, run the same script against
+the vendor's direct API with the product's own direct key. OpenAI's API
+read the cache up to the end of `instructions` on C and on a different
+first message, but not into an identical first user message, so even
+direct access does not reuse history at turn start once the last message
+changes. A project key bound to a data region answers 401
+`incorrect_hostname`; use the regional base URL the error names, such as
+`https://us.api.openai.com/v1`.
+
+## Weighing fixes for turn-start misses
+
+Under whole-request reuse, any per-turn text near the end of the prompt,
+such as a working-context block or a turn reminder, has only two
+outcomes: it stays in history verbatim for every later turn, or the next
+turn starts uncached. Present both costs when proposing a fix:
+
+- Replaying each turn's block verbatim keeps state snapshots (date,
+  current file, file lists) and one-shot directives repeated across the
+  history until compaction. Bob treats that as a response-quality risk,
+  not just a token cost, so lead with it rather than burying it.
+- Sending only changed fields shrinks the repetition, but it breaks text
+  meant to recur, such as a reminder that must sit at the end each turn.
+- Before recommending either, check other open branches that add per-turn
+  text to the newest user message: they would accumulate too.
+- Report the cost of leaving it: uncached turn-start input tokens and the
+  added time to first token, from production usage logs.
+
+When the trade-off is unsettled, ship any independent fix in the same
+issue separately and leave the cache fix open with the measured cause.
+
 ## Checking a token counter or estimate
 
 - Call the provider's count endpoint with raw HTTP once and read the body.
