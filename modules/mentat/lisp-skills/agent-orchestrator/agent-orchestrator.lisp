@@ -102,7 +102,10 @@ another. Before retrying any failed dispatch, check
 (sessions:list-children (mentat-kernel:session-id)) for the name: the
 kernel evaluates forms as it reads them, so an error such as a stray
 closing parenthesis can follow a sessions:create that already ran, and a
-retry starts a duplicate in the same worktree.
+retry starts a duplicate in the same worktree. To prevent it, bind a long
+handoff with DEFPARAMETER in its own top-level form, then pass the
+variable to a short CREATE form: unbalanced parentheses around an inline
+multi-line handoff string are the usual cause.
 
 Wait for Bob's choice before implementing an option. Never move his point,
 change his view or force closure. Preserve uncommitted work and transcripts.

@@ -26,6 +26,15 @@ recreate it in the same worktree with the same handoff and :MODEL from a
 different provider; same-provider fallbacks share the exhausted quota. Tell
 Bob when a profile's default and quota fallback share one provider.
 
+A merge's cleanup closes the task session and removes its registration
+with the worktree, so SEND, CHANGE-DIRECTORY and SET-PARENT fail with "No
+registered Mentat session" and its session: links stop opening. To continue
+that work, find its transcript with
+find ~/.pi -name '*SESSION_ID*.jsonl', create a new child in a fresh
+worktree, and pass the transcript path in the handoff for the earlier
+reasoning. Do not resume merged sessions only to recover their findings;
+read the transcript instead.
+
 When Bob answers an earlier question, recheck the PR or issue before
 acting: it may have merged or moved since. Look up an earlier decision
 across sessions, not only in this one's ledger, because it is often made in

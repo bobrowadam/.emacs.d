@@ -1,3 +1,12 @@
+Before merging a task branch, make sure its session owes nothing more:
+the merge closes and unregisters it, so queued follow-ups, such as a
+design revision Bob asked for, can no longer be sent or answered. Messages
+to a busy child arrive and are answered in order. Match each reply's
+"replies to your message" ID to the request it answers; a reply to an
+earlier message does not mean later ones are done. Merge only after the
+reply to the last outstanding request, and recheck the branch tip, which
+the child may have rebased.
+
 For an approved Mentat merge, defer the operation itself:
 `(start-job "Merge task" (lambda () (mentat-checks:merge branch)))`.
 Passing the merge result instead runs the merge before START-JOB checks
@@ -20,6 +29,17 @@ kernel restart and Pi reload, verify a new kernel process, the changed API
 attached with no reloads pending. A reload notice in one conversation proves
 only that conversation reloaded. Check whether failed activation skipped
 worktree cleanup and report that separately.
+
+A merged Elisp change counts as live only when Bob's Emacs has its new
+definition: probe a symbol the commit added with EMACS-EVAL (FBOUNDP,
+BOUNDP), not SYMBOL-FILE, which names the old file too. A changed DEFFACE
+is not refreshed by a module reload, and theme entries can still override
+it: apply the new spec with SET-FACE-ATTRIBUTE, clearing attributes the
+theme set, and report that a fresh start also picks it up.
+
+When a task's final reply is only a short note, its full report is in an
+earlier reply: read the transcript's assistant texts before verifying or
+merging, because LATEST-REPLY returns only the last one.
 
 Before cleaning up a session whose feature runs as a background service
 (a kernel thread, an Emacs mode or hook), confirm it is actually running:

@@ -94,16 +94,16 @@ in the same row. Put a recommended priority in the relevant decision row.
 Reserve history and evidence for follow-up.
 
 When the role asks for a questions card instead of rows, read
-(doc 'questions) first. Put each decision on its own question, with the
-item's purpose, state and needed action in `detail` and its session and
-issue or PR in `links`, so the question-to-item relation is visible; don't
-split explanation into prose above a bare question list. Link the session
-as session:ID and each issue or PR as ref:ID, never a raw GitHub or Linear
-URL, and give every linked target a mentat-refs definition in the same
-reply whose summary says what the item is and its current state: the card
-shows those summaries under the question, so Bob can judge each question
-without opening anything, and a raw URL or undefined ref leaves it opaque.
-Redefine a ref reused from earlier when its state has changed. End every
+(doc 'questions) first. Ask one decision per item in a short line. Name
+what Bob would authorize, not the implementation steps. Use one or two
+short sentences in `detail` for the purpose, current state and reason to
+act. Keep only facts that could change the answer. Don't repeat the item
+in prose or rely on link summaries: the card shows compact inline links.
+Use short, distinct choices that make the scope of approval clear.
+
+In `links`, use session:ID for the session and ref:ID for the issue or PR,
+never a raw GitHub or Linear URL. Define every target in mentat-refs in
+this reply, even if used earlier, with a brief, current summary. End every
 question's choices with "skip": a skipped or unanswered question stays
 open, is forwarded nowhere, and returns in the next status updated to the
 item's current state.
