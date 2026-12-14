@@ -75,7 +75,8 @@ See references/codex-app-server.md for Codex profiles and a turn probe.
 See references/tool-deferral.md for loading tool schemas on demand per
 provider and checking that the prompt cache survives.
 See references/prompt-cache-and-token-counting.md when a model family
-misses the cache at turn start or its input-token estimate is off.
+misses the cache at turn start, its input-token estimate is off, or a
+subscription profile burns tokens fast.
 See references/model-latency-comparison.md to compare models or effort
 levels for time to first token, first text and total turn time.
 See references/bridge-prompt-capture.md for diagnosing Pi-to-Claude Bridge

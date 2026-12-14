@@ -144,6 +144,28 @@ issue separately and leave the cache fix open with the measured cause.
   directory and count it locally with `uvx --with tiktoken python -I`
   (`o200k_base` for current OpenAI models). Delete the export afterwards.
 
+## Auditing a Claude subscription profile's token burn
+
+1. Confirm the account first: run `CLAUDE_CONFIG_DIR=DIR claude auth
+   status` for each profile's directory (it prints email and org), then
+   check that running bridge processes carry that directory with
+   `ps -axo pid=,command= -E | grep -oE 'CLAUDE_CONFIG_DIR=[^ ]+'`.
+2. Read usage from `DIR/projects/<cwd-slug>/*.jsonl`: assistant rows'
+   `.message.usage` cache_creation and cache_read tokens. Deduplicate
+   by `.message.id` and skip zero-usage rows before any analysis: Claude
+   logs one request on several lines, and the copies look like repeated
+   full-context rewrites.
+3. Split large cache writes into the first request of each transcript
+   versus later ones. A new bridge transcript (after a Pi compaction or
+   restart) always writes its whole context cold; a large write later in
+   a transcript, within the cache TTL, means the prompt prefix changed.
+   Group by hour and by project slug to find the session driving cost.
+4. Name a cause only after steps 2 and 3 agree. Cache writes cost about
+   12x reads, so report write tokens, not total tokens, as the cost.
+
+Mentat already receives per-message `cacheRead`/`cacheWrite` over Pi RPC
+(parsed in mentat-events.el), so live warnings can use the same split.
+
 ## Running probes against a service's settings
 
 Importing a service package to reuse its adapters can run settings
