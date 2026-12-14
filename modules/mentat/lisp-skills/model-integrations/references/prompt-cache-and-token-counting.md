@@ -62,8 +62,20 @@ turn starts uncached. Present both costs when proposing a fix:
   not just a token cost, so lead with it rather than burying it.
 - Sending only changed fields shrinks the repetition, but it breaks text
   meant to recur, such as a reminder that must sit at the end each turn.
-- Before recommending either, check other open branches that add per-turn
-  text to the newest user message: they would accumulate too.
+- A warm-up request avoids both: when a turn ends, send the saved history
+  exactly as the next turn will replay it, with no per-turn text and a
+  minimal output cap. The next turn then extends that request and reads
+  the cache (verified on Bedrock's OpenAI surface: about 99% of the
+  prefix). History stays clean, so there is no quality risk, and time to
+  first token improves. It costs more, not less: the warm-up is billed
+  uncached, the warm-up after a chat's last turn is wasted, and the turn
+  after a compaction still misses. Build the warm-up through the same
+  history path as a real turn, because any byte difference loses the hit.
+  Probe it with the three-request script above: A (turn with block),
+  W (clean history plus the reply), C (W plus a new message with its
+  block); expect a miss on W and a hit on C.
+- Before recommending any of these, check other open branches that add
+  per-turn text to the newest user message: they would accumulate too.
 - Report the cost of leaving it: uncached turn-start input tokens and the
   added time to first token, from production usage logs.
 
