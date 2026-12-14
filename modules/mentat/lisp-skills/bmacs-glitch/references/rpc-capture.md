@@ -29,3 +29,15 @@ The capture survives STOP. To replay it in the same instance, evaluate
 (with-selected-frame bmacs-glitch--frame (funcall-interactively
 #'mentat-diagnostic-replay-capture FILE)): only an interactive call shows
 the replay buffer; a plain call returns the view and displays nothing.
+
+Compare the displayed buffers by name before and after interactive replay.
+Selecting the frame alone can leave the evaluator in an unrelated buffer.
+Run this probe in the isolated evaluator, replacing `buffer-size` with the
+rendered property or count under test:
+
+```elisp
+(mapcar (lambda (window)
+          (with-current-buffer (window-buffer window)
+            (list (buffer-name) (buffer-size))))
+        (window-list bmacs-glitch--frame 'nomini))
+```
