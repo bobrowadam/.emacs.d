@@ -30,6 +30,13 @@ on the intended outcome and the problem it solves, with the issue link and
 any essential scope boundary, and no file lists, test commands or
 checklists.
 
+For Bradwell's Require Linear Issue check, run `gh pr view PR --json
+body,comments` after creation. Verify the intended issue URLs in the body
+and look for the Linear integration's comment before proposing another.
+The check needs a comment with a linear.app/.../issue/ URL. A review URL
+or an issue ID in the branch, title or body does not count. Confirm the
+check passed with `gh pr checks PR` before reporting readiness.
+
 For an unspecified reviewer, use git log -L on changed lines, then recent
 file authors. Confirm the login via gh pr list --search \"author:LOGIN\"
 before --reviewer; never request Bob. Say who and why. In Bradwell,
