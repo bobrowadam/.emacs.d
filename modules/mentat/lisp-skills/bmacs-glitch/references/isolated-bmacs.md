@@ -40,8 +40,20 @@ Never install, replace, or restart Bob's Bmacs without approval.
 For a fully private Mentat replay, use the third value from ISOLATED-BMACS
 (the private socket directory) as the root for the disposable paths described
 in the skill's Isolation section. Before loading Mentat, set up its dependency
-load paths from the local Elpaca builds, including markdown-mode if the
-fixture renders Markdown. Set `bmacs-glitch--worktree` to the selected
+load paths from the local Elpaca builds. For Markdown, run this in the
+isolated evaluator before loading Mentat. A private `user-emacs-directory`
+hides the installed grammars, and the fallback can leave links as plain text.
+
+```elisp
+(add-to-list 'treesit-extra-load-path "/Users/bob/.emacs.d/tree-sitter")
+(mapcar #'treesit-ready-p '(markdown markdown-inline)) ; expect (t t)
+```
+
+Check `mentat-markdown-target` on a rendered link and `face` on inline
+code and list markers. Buffer text alone retains Markdown syntax even when
+styled. Load `markdown-mode` from Elpaca to test the fallback separately.
+
+Set `bmacs-glitch--worktree` to the selected
 checkout and `bmacs-glitch--frame` to the new frame so the replay helpers
 can find them. For a revision comparison, load from a clean export when
 byte-compiled products may be stale; an old `.elc` can mask the source change.
