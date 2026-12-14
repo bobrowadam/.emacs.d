@@ -33,6 +33,16 @@ main even when git status shows a current upstream.  After an approved
 rebase, use git diff --name-only main...HEAD to distinguish topic changes
 from files brought in by the rebase when triaging changed-file checks.
 
+To move uncommitted work onto a teammate's PR branch, commit it as a
+temporary WIP commit with --no-verify, git rebase origin/BRANCH, resolve
+any conflicts and git rebase --continue, then git reset BRANCH-HEAD-SHA
+so the work is uncommitted again on top of their commit.  Run the rebase
+as its own command and read its status: piping it into tail under set -e
+reports tail's status, so a following reset runs inside the stopped
+rebase.  If that happened, rebase --abort can fail on untracked files;
+resolve the conflict markers, then git rebase --quit and git reset
+BRANCH-HEAD-SHA, and grep for leftover markers.
+
 To explain deployed behavior from a topic worktree, fetch and read the
 code with git show origin/main:PATH, not the worktree's files: the
 worktree is a snapshot from its creation, and fixes may have landed
