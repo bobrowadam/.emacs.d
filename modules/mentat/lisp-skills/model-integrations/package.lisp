@@ -84,8 +84,12 @@ TPM headroom before a model switch.
 For interactive latency evals, Bob wants three timings beside the answer,
 all from send or rerun: first streamed answer text received by the client,
 first visible answer text and total time. Keep provider timings separate.
+Run the obvious next measurement without asking, but propose a change to
+a product's model, effort or route, such as a response mode's settings,
+and wait for Bob's go-ahead: it sets direction, even in local dev.
 See references/model-latency-comparison.md to compare models or effort
-levels and trace bursty streaming from raw HTTP through the UI.
+levels, trace bursty streaming from raw HTTP through the UI, and tell
+provider stalls apart from thinking time.
 See references/bridge-prompt-capture.md for diagnosing Pi-to-Claude Bridge
 prompt mismatches and verifying and applying a bridge upgrade.
 See references/profile-startup-failures.md when a profile's new sessions

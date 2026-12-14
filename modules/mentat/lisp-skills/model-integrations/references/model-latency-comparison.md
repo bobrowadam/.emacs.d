@@ -126,6 +126,41 @@ for a product's agent turns, such as choosing models for response modes.
    the whole difference in first-text latency between models to buffering:
    a slower completion also costs time even without a typing animation.
 
+## Telling a provider stall from thinking time
+
+A long silence before first content looks like slow thinking. Check that
+before you blame effort, because no effort change fixes a stall.
+
+1. Split the slow turn per model call from the service's per-call timing
+   log, such as `webapp_agent_model_stream_timing` (`first_content_ms`,
+   `duration_ms`), grepped from the pod logs by session ID. Compare the
+   silence with the call's output tokens: a few hundred tokens after 30 s
+   of silence is not a decode rate, because unstalled Claude calls run
+   at 70+ tokens a second.
+2. In a raw-HTTP probe, time the response headers separately from the
+   first SSE event, and use a single attempt with no SDK retries. A stall
+   holds the headers, hits low effort at normal output size, and then
+   streams normally. On Bedrock Runtime, stalls cluster near 30 s and
+   60 s.
+3. Compare routes for the same model, such as Runtime `us.`, Runtime
+   `global.` and Mantle in-Region. Send about 14 short low-effort calls
+   per route, interleaved across routes: some one at a time and some in
+   bursts of four. Count calls over 15 s per route.
+4. Check production with CloudWatch `AWS/Bedrock` `TimeToFirstToken` on
+   the `ModelId` the code calls (the `us.` profile ID), using
+   `get-metric-statistics --extended-statistics p95 p99` per week to see
+   the trend. The p99 also includes genuine long thinking, so treat it as
+   a floor on the stall rate, not a measurement of it.
+5. Before you propose moving to another route, read the git history of
+   the route choice (`git log -S` on the base-URL setting). A route can be
+   off-limits for quota or data-residency reasons. Send fixes that touch
+   every call, such as hedging a stalled request to a second route, as
+   their own issue, not as part of a modes branch.
+
+Measure in the users' language too. For the same answer, Hebrew cost
+Claude about 1.6 times the output tokens and about 3 times fewer
+characters a second than English.
+
 ## Breaking down a sub-agent tool's time in production
 
 Before proposing a cheaper variant of a slow sub-agent tool, such as a
