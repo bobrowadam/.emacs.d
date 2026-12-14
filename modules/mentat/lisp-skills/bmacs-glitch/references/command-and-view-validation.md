@@ -95,6 +95,22 @@ without restricting the eligible recipients.
   buffer-local tabulated-list-format with the entry vector lengths: the
   new row producer can run while the existing buffer keeps its old schema.
   Opening a fresh buffer only verifies initialization.
+- For initial picker order, seed entries whose priorities conflict (e.g.,
+  an older focused session and a newer ordinary one). Enable Vertico in
+  the isolated frame. Wrap the real picker invocation in `(catch 'sample ...)`
+  and append this probe to a dynamically bound `minibuffer-setup-hook` so
+  Vertico initializes first:
+
+  ```elisp
+  (lambda ()
+    (vertico--exhibit)
+    (throw 'sample (list (minibuffer-prompt)
+                         (mapcar #'substring-no-properties vertico--candidates))))
+  ```
+
+  This returns the frontend order without selecting a candidate. Check
+  typed queries separately using the post-command procedure below: a
+  display sort function can rerank matches after filtering.
 - For missing picker candidates, seed eligible entries and match the
   live completion styles, frontend, and active scope. Run the actual
   command in the isolated frame: install a minibuffer-setup-hook that
