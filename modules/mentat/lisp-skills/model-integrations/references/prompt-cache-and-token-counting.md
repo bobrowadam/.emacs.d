@@ -243,6 +243,27 @@ issue separately and leave the cache fix open with the measured cause.
 Mentat already receives per-message `cacheRead`/`cacheWrite` over Pi RPC
 (parsed in mentat-events.el), so live warnings can use the same split.
 
+## Checking a bridge session's cache after compaction
+
+1. `cd` into `DIR/projects/-Users-...` before listing: project directories
+   start with `-`, so `ls` and `jq` parse an unquoted glob as options.
+   Take the newest `*.jsonl`. The bridge starts a new transcript after
+   compaction instead of replaying the old history.
+2. Print per-assistant timestamp, `cache_creation_input_tokens` and
+   `cache_read_input_tokens`, piped through `uniq` (each request repeats
+   across lines). Expect one large write on the first request, then reads
+   that grow by exactly the previous request's write, with writes about
+   the size of the newest tool call and result.
+3. To explain why the first request (writes + reads + input) far exceeds
+   Pi's compacted count: the count covers only the summary and kept
+   messages. Split the first request's user-side text by its section
+   headers, such as the summary, skills list and any extension-inserted
+   message after the summary, and count characters per section (about 4
+   per token). Attribute the rest to the system prompt and tools. Any
+   extension message re-inserted after the summary on every request is
+   invisible to Pi's count; find its source with `rg` on its header text
+   in `pi-extensions/` and check whether it grows with session age.
+
 ## Running probes against a service's settings
 
 Importing a service package to reuse its adapters can run settings
