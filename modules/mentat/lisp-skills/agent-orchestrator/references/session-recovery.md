@@ -22,11 +22,18 @@ When a session's run ends with no final response, including a "run ended
 without a complete final response" notice for a SEND, read the end of that
 run in its transcript before resending: LATEST-REPLY shows only the last
 complete answer, so an error, abort or partial progress is invisible there,
-and a blind resend repeats or discards that work. If a provider quota or usage limit
-stopped it, check its worktree for edits and commits (git status and
-log main..HEAD). With none, SESSIONS:KILL it, which leaves the worktree, and
-recreate it in the same worktree with the same handoff and :MODEL from a
-different provider; same-provider fallbacks share the exhausted quota. Tell
+and a blind resend repeats or discards that work. The quickest check is
+the stopReason and errorMessage of the last assistant records in its
+session_file (from SESSIONS:READ-TRANSCRIPT). A provider error such as a
+usage limit or a content or safety filter recurs on the same provider, so
+do not nudge the same session to retry. Check its worktree for edits and
+commits (git status and log main..HEAD). SESSIONS:KILL it, which leaves
+the worktree, and recreate it in the same worktree with :MODEL from a
+different provider; same-provider fallbacks share the exhausted quota and
+the same filter. With no edits, reuse the handoff. With uncommitted edits,
+pass the old transcript path and ask it to review the diff and finish,
+not restart. For work outside a worktree, such as a crash investigation,
+create the new child in the relevant repository the same way. Tell
 Bob when a profile's default and quota fallback share one provider.
 
 A merge's cleanup closes the task session and removes its registration
