@@ -66,6 +66,17 @@ use the native rect in logical pixels to measure size and alignment. For a
 mark sized relative to its slot, compare both diameter and center offset,
 and try a non-default value through Customize on the same fixture.
 
+For tree alignment, show three levels with leaves beside folded and open
+branches. Reserve the fold slot even on leaves. A fallback font can draw
+a triangle wider than a space, so equal `string-width` values do not prove
+alignment. Use a spacer with `display` set to `(space :align-to COLUMN)`
+before each aligned field. Budget truncation from the target title column,
+not the length of the prefix. After `(redisplay t)`, locate each status and
+title by its text and compare `(car (pos-visible-in-window-p POS WINDOW t))`.
+Require visible positions before comparing them. Check equal sibling X
+coordinates and a parent-to-child offset of the specified indent times
+`frame-char-width`. Repeat after toggling a fold and capture the frame.
+
 For typography changes, compare the affected row with its peer row and
 ordinary reply text in the same viewport. Inspect the applied `face`, then
 verify glyph size with `(font-get (font-at POS WINDOW) :size)` after

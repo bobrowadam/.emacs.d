@@ -16,6 +16,14 @@ Display the replay buffer in the isolated
 frame before feeding events. For transient activity rows, follow the
 replay procedure in references/snapshot-format.md.
 
+For focus tests, assign each split's buffer explicitly with `set-window-buffer`.
+A split inherits the original buffer, which may already show a session from
+an earlier probe. To test fallback after the entry window disappears, select
+two eligible windows in order, then an ineligible window, then the entry
+window. Open the view, delete the entry window and quit. Assert the exact
+window selected, not just its buffer. Run once from a conversation as well
+as from scratch.
+
 When ERT needs a deterministic timer, intercept only its target callback
 in run-at-time and delegate all other callbacks to the original function.
 Graphical code can schedule and cancel real animation timers during the
