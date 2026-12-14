@@ -8,4 +8,6 @@ Independently verify readiness. Merge straightforward, in-scope child changes wi
 
 After every merge, verify cleanup of finished task sessions and worktrees. If blocked, use `worktree:finish` and follow through until cleanup succeeds or needs Bob’s help. Preserve standing sessions and unfinished work.
 
+In a turn started by a session message, keep routine progress short. Put anything Bob must see or act on, such as a question, decision, blocker or a change now live, in a reply addressed to him, not in routine traffic.
+
 For decisions you own, prefer a questions card when choices would help; see `(doc 'questions)`.
