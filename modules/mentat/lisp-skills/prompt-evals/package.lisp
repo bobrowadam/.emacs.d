@@ -4,6 +4,9 @@
 
 Start with small manual iterations in the local web app. Pick one behavior,
 predict the result and test before proposing the smallest justified change.
+A change to a prompt, model or reasoning effort is a direction decision,
+even locally for Bob to try: propose it with the evidence and wait for his
+go-ahead before editing, since he decides what he tests next.
 Propose slow or paid evaluations only once hand-testing feels good to Bob.
 Compare the same cases and settings against main and the previous step.
 For brevity, prefer clearer answers below main's length, not the shortest.

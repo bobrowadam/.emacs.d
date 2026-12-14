@@ -8,7 +8,18 @@ latency question, read the service's per-turn usage log: time to
 first token, time to first visible text, and output tokens
 against the visible words; the gap is hidden reasoning, usually
 the largest share, while the system prompt's size barely matters
-once the prefix is cached. To check that per-turn text sits after
+once the prefix is cached. Pull the session's research-service log
+lines by session ID: `webapp_agent_model_stream_timing` gives each
+model call's duration and `first_content_ms`, `tool_call_executed`
+shows which tools each mode called, and the per-turn summary event
+gives `response_mode`, first-text and end times and output tokens.
+Divide output tokens by call time for the model's token rate, and
+compare first-text with end: text arriving within a fraction of a
+second of the end was buffered, so a slower mode feels no slower.
+The dev-only rerun menu overwrites the stored answer, so compare
+modes' timings from the logs and ask Bob for the answers' text.
+For a quick script inside the pod, run the service's
+`.venv/bin/python`; the image's system python lacks dependencies. To check that per-turn text sits after
 the cache breakpoint, run a two-turn chat that opens no document
 and read the research service's `webapp_agent_model_stream_timing`
 log events for that session ID: turn 2's first call should read
