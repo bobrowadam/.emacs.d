@@ -185,7 +185,13 @@ issue separately and leave the cache fix open with the measured cause.
    Check timestamps, model and cwd to disambiguate; leave uncertain matches
    unassigned. Split out learning reviews and side conversations by the
    triggering prompt (`<learning_review>` or `<side_conversation>`), not
-   markers anywhere in copied history.
+   markers anywhere in copied history. For start cost, take only the first
+   generated reply after each trigger. When a temporary fork has no saved
+   Pi usage, match tool-call IDs in its preceding history to the parent's
+   Pi branch. Require a unique match beyond any shared ancestry; a working
+   directory can host multiple sessions. Report unmatched starts separately.
+   Split starts by measured prefix reads, not by new transcript file: a
+   new file can still reuse most of the parent prompt.
 4. Count actual Pi `compaction` entries, not files starting with a summary.
    Compare `tokensBefore` with the next prompt's input + reads + writes.
    Check the preceding response gap (including before the window), model
