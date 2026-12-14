@@ -23,6 +23,13 @@ as a data-path check, not as proof of what was displayed. If the picker has
 closed, ask for its prompt label and query or use the isolated picker
 procedure in this reference; do not infer the command from the originating buffer alone.
 
+For an unexpected session filter label, trace candidate eligibility separately
+from label matching. Check the caller's bindings, not just the global defaults.
+For the Inbox recipient picker, compare (mentat--open-filter-name nil nil nil :any)
+with the displayed name and inspect its entry in mentat--open-filters. The picker
+ignores grouping, so a grouping-only saved filter can name an empty rule set
+without restricting the eligible recipients.
+
 - MENTAT-INSTANCE sets and verifies a disposable mentat-registry-file.
   With a custom harness, set it to a fresh temporary path before loading
   Mentat and verify it before creating sessions. A private socket and -Q
