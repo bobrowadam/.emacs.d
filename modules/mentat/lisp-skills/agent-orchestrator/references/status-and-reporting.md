@@ -97,7 +97,13 @@ When the role asks for a questions card instead of rows, read
 (doc 'questions) first. Put each decision on its own question, with the
 item's purpose, state and needed action in `detail` and its session and
 issue or PR in `links`, so the question-to-item relation is visible; don't
-split explanation into prose above a bare question list. End every
+split explanation into prose above a bare question list. Link the session
+as session:ID and each issue or PR as ref:ID, never a raw GitHub or Linear
+URL, and give every linked target a mentat-refs definition in the same
+reply whose summary says what the item is and its current state: the card
+shows those summaries under the question, so Bob can judge each question
+without opening anything, and a raw URL or undefined ref leaves it opaque.
+Redefine a ref reused from earlier when its state has changed. End every
 question's choices with "skip": a skipped or unanswered question stays
 open, is forwarded nowhere, and returns in the next status updated to the
 item's current state.
