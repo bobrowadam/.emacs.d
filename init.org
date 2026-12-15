@@ -1235,14 +1235,18 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
        :inherit 'shadow
        :foreground 'unspecified
        :strike-through (or (face-foreground 'error nil t) t)))
+    (defun bob/markdown-ts-vivid (color)
+      "Return COLOR, saturated when it is nearly gray."
+      (if (< (nth 1 (apply #'color-rgb-to-hsl (color-name-to-rgb color))) 0.2)
+          (color-saturate-name color 40)
+        color))
     (defun bob/markdown-ts-update-emphasis-faces (&rest _)
       "Give bold, italic and code spans a color when the theme only varies style."
       (set-face-attribute
        'markdown-ts-emphasis nil
-       :foreground (if (face-foreground 'italic nil t)
-                       'unspecified
-                     (or (face-foreground 'font-lock-string-face nil t)
-                         'unspecified)))
+       :foreground (let ((color (or (face-foreground 'italic nil t)
+                                    (face-foreground 'font-lock-string-face nil t))))
+                     (if color (bob/markdown-ts-vivid color) 'unspecified)))
       (set-face-attribute
        'markdown-ts-bold nil
        :foreground (if (face-foreground 'bold nil t)
