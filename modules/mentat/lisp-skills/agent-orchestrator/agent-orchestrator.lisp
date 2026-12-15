@@ -77,6 +77,15 @@ review session owns diff inspection, review delegation, validation, and
 findings. Do not review from the orchestrator. For the dispatch form and
 handoff prompt, read references/pr-review-dispatch.md.
 
+To triage an inbox review event on Bob's PR, read the review and its
+inline comments (gh api repos/O/R/pulls/N/reviews and /comments), judge
+whether each finding is valid, and give Bob the finding, your read and the
+owning session. After he agrees, forward the finding to that session with
+SESSIONS:SEND and say in the handoff what stays unauthorized: pushing and
+replying on the thread wait for Bob. When the session then asks to run the
+focused tests it needs to verify its fix, that is inside the original
+request: approve it, and hold the commit, push and reply for Bob.
+
 A report is read-only. It does not authorize prompts, implementation, tracker
 or GitHub writes, commits, merges, deploys, or cleanup. Before relaying a
 child's report as a question to Bob, such as whether to merge, call
