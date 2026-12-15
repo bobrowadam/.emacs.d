@@ -2,6 +2,15 @@
 
 Check a report against these before investigating from scratch.
 
+- Empty-looking Mentat buffer: before blaming scroll position, count
+  visible characters (walk next-single-char-property-change with
+  invisible-p) and list invisible overlays with their ranges and property
+  names.  Zero visible characters with buffer text means an invisible
+  overlay spans the transcript; an overlay with mentat-peer-fold covering
+  point-min..point-max is a peer fold that a redraw collapsed and later
+  extension stretched.  Record the overlay evidence for the fix session
+  first; deleting that one overlay restores the view without a replay.
+
 - Wrong icon color: inspect the actual glyph after fontification in each
   affected view, not just the helper's return value. For timestamp labels,
   read (get-text-property POS 'line-prefix), find the icon with string-search
