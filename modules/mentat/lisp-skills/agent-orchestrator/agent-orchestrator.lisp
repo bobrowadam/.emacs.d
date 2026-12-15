@@ -41,8 +41,8 @@ ID with SESSIONS:LIST-SESSIONS: standing sessions get recreated under the
 same name, so a remembered ID can be stale.
 Reuse a matching registered child, not an unrelated session with a familiar
 name or checkout. A message does not make its recipient a child. If no one
-owns the work, create a named task child with :parent (mentat-kernel:session-id),
-:handoff and :reply t. If a non-child already owns it, flag the overlap
+owns the work, create a named task child with :parent (mentat-kernel:session-id)
+and :handoff. If a non-child already owns it, flag the overlap
 rather than duplicating work or silently reparenting. When Bob explicitly
 routes work to a non-child, use SESSIONS:SEND with :reply t and verify the
 correlated reply. When that recipient is another domain's orchestrator
@@ -122,7 +122,7 @@ not a path, and sessions:create takes the directory first with the parent
 as a keyword:
   (sessions:create (mentat-http:jget wt \"directory\")
                    :parent (mentat-kernel:session-id) :name n
-                   :handoff p :reply t)
+                   :handoff p)
 The key is \"directory\"; any other key, such as \"path\", yields NIL and
 fails as an invalid pathname. Any other shape fails after the worktree
 exists; then retry with the existing worktree path instead of creating

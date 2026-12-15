@@ -19,7 +19,6 @@ rebuilding the handoff from the ledger each time.
        :name "Review PR #N"
        :model "claude-bridge/claude-opus-5-5"
        :subjects '("github-pr:OWNER/REPO#N")
-       :reply t
        :handoff PROMPT)
       "session_id"))
    ```

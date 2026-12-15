@@ -5,9 +5,8 @@ START-JOB so a blocked call cannot stall the turn.
 
 For a missing reply, first check whether one was requested: the
 handoff's mentat-peer-message details carry replyRequired, and the
-sender's Created row shows "no reply".  SESSIONS:CREATE with :PARENT
-requests none unless :REPLY T is passed, so a report given as the final
-answer goes nowhere; read it from the recipient's transcript instead of
+sender's Created row shows "no reply" if none was requested. In that
+case, read the final answer from the recipient's transcript instead of
 resending.  Otherwise check (sessions:message-status message-id) and the
 recipient's busy state. Delivered means the prompt arrived, not that the
 work ran. Find the exact handoff with (sessions:search-transcript id
