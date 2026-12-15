@@ -3530,6 +3530,16 @@ Mode for better syntax highlighting in `emacs-lisp-mode`
 #+begin_src elisp
 (use-package modus-flexoki
   :ensure (:repo "dpassen/modus-flexoki" :fetcher github))
+
+(defun bob/flexoki-mentat-faces (theme)
+  (when (eq theme 'modus-flexoki-dark)
+    (custom-theme-set-faces
+     theme
+     '(mentat-user-message-face ((t :background "#242E36" :extend t)))
+     '(mentat-footer-face ((t :inherit mode-line :background "#191E22" :weight normal :box nil)))
+     '(mentat-footer-detail-face ((t :foreground "#9F9D96" :weight normal))))))
+
+(add-hook 'enable-theme-functions #'bob/flexoki-mentat-faces)
 #+end_src
 *** Register and load themes
 #+begin_src elisp
