@@ -132,6 +132,20 @@ the next one.
    returns. Retaining one array alone cannot protect the matrix. Exercise
    face-cache changes and verify unresolved ranges hide and recover. Remove
    instrumentation, rebuild and rerun normally before reporting success.
+5. Before approving a fix in a `frame_up_to_date` hook, check every caller.
+   `redisplay_internal` marks windows accurate just before the hook, but
+   `message3_frame_nolog` calls it after redrawing only the echo area. A
+   `window_outdated` guard there should keep the committed geometry, not
+   hide the anchor: hiding blinks after every insert-then-`message` and
+   breaks the rule that pending text leaves committed geometry unchanged.
+   Add an ERT case that inserts, calls `message`, and asserts unchanged
+   `gpu--decoration-state`.
+
+Keep per-worktree build commands out of committed `.mentat/checks`. Mentat
+falls back to the primary checkout's file, and a configured build's
+`srcdir` names one worktree, so other worktrees would compile the wrong
+sources or fail once that build directory is gone. Keep such checks
+untracked via `.git/info/exclude`.
 
 A macOS crash report whose responsible process is sbcl and whose Emacs
 lived under a second usually comes from an async native-compile worker

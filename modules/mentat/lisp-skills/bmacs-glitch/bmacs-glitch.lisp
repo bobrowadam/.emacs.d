@@ -95,8 +95,9 @@ Before investigating from scratch compare with references/known-issues.md.
 Read the applicable procedures before each operation:
 - Start or recover a daemon, set startup switches or capture an isolated
   frame: references/isolated-bmacs.md. Verify recovery on the exact socket.
-- Diagnose a native redisplay crash: see Native renderer crashes in
-  references/isolated-bmacs.md for symbolication and forced reentry.
+- Diagnose or review a fix for a native redisplay crash: see Native
+  renderer crashes in references/isolated-bmacs.md for symbolication,
+  forced reentry and hook-caller checks.
 - Run graphical tests: references/graphical-ert.md.
 - Investigate a footer, picker, Embark action, key, button, menu or read-only
   view, or verify restart, reload or request routing: references/command-and-view-validation.md.
