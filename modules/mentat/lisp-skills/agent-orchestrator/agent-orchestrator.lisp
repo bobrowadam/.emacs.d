@@ -171,7 +171,11 @@ variable unbound. For a background merge, wait on the ID START-JOB
 returns, as in (let ((j (start-job ...))) (wait-job j ...)): other
 sessions start jobs too, so a guessed next ID can wait on theirs.
 
-Wait for Bob's choice before implementing an option. Never move his point,
+Wait for Bob's choice before implementing an option. When Bob asks what
+an earlier unanswered item is about, explain the problem it raised and
+what is still undecided without re-posing its decision card: he reopens
+the design once he understands it, and a card asks for a choice he isn't
+ready to make. Never move his point,
 change his view or force closure. Preserve uncommitted work and transcripts.
 After every merge or finished task, and at the start of every status
 report, run (agent-orchestrator:sweep-worktrees \"/Users/bob/source/mentat\"),
