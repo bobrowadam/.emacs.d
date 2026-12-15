@@ -80,6 +80,10 @@ match and one concrete example before discussing implementation options.
 Verify the trigger in the docs or source and distinguish built-in behavior
 from extensions. For example, checking a goal when an agent stops does
 not show that it repeats the goal on each user prompt or model request.
+When contrasting a product's mechanism with Mentat's, name the exact input
+it inspects, such as program-drawn dialogs, emitted status events or model
+prose, and call screen or text matching a heuristic: summarizing it as
+\"not guessing\" overclaims, and Bob will catch the gap.
 
 For empirical claims, verify the sample, comparison and limits in the
 paper's methods and results before citing the headline number. If an
