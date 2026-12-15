@@ -50,6 +50,19 @@ that feeds get_entries directly, call
 of the final reply: the last open fold may not have synchronized yet.
 For graphical checks, redisplay the displayed replay buffer before probing.
 
+## Stray fences in peer replies
+
+1. Inspect the saved `mentat-peer-message` entry's `details.text`, not just
+   `content`: the card renders the former, not the model envelope. For a
+   hidden block, check `mentat--references-strip` with the specific info
+   string (e.g. `mentat-outcome`) before changing generic Markdown handling.
+   Filter the displayed copy, not the wire payload, so saved history also
+   renders correctly.
+2. Replay the entry and expand the sender row with `button-activate` as
+   below. Assert that the last prose before the block survives and neither
+   the metadata nor its closing fence follows it. A folded reply omits the
+   entire body, so absence alone can pass even when the leak remains.
+
 ## Blank background transcripts
 
 1. If `buffer-size` is positive, inspect `overlays-in` read-only. Compare
