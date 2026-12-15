@@ -119,12 +119,12 @@ original enabled themes and restore their precedence in `unwind-protect`.
    value (last argument `t`); repeat for `:foreground`. Check each surface
    separately: `mentat-user-message-face` can set its own background even
    when `mentat--user-message-surface-face` has a computed tint.
-2. Check `(get FACE 'theme-face)` before changing a fallback. For a thin
+2. For footer contrast, inspect `face-remapping-alist` in the paired buffern   `(nth 2 (assq WINDOW mentat--footer-pairs))`, where WINDOW shows then   conversation. Its default can inherit `mentat-footer-face`, so measuren   `mentat-footer-detail-face` and colored spans against the footer, notn   the transcript. Compare WCAG contrast before and after (4.5:1 for normaln   text). Check the prompt and footer together: a brighter footer can drawn   more attention than the prompt while making muted details harder to read.n3. Check `(get FACE 'theme-face)` before changing a fallback. For a thin
    theme entry point, follow its shared face definitions to the palette
    with `(symbol-file 'modus-kanagawa-dragon-palette 'defvar)` or the
    corresponding palette symbol. Prefer a dedicated variant entry such as
    `kanagawa-user-bg` over a global hook when only one variant needs tuning.
-3. Reload the shared palette before reloading the theme. Recheck the applied
+4. Reload the shared palette before reloading the theme. Recheck the applied
    face in the target and a control theme. Inspect the captures before
    reporting visual contrast; a resolved face value is not a pixel sample,
    and a screenshot cannot verify a style outside the crop.
