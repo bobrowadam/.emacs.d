@@ -94,6 +94,8 @@ See references/model-latency-comparison.md to compare models or effort
 levels, find where production turns spend their time, trace bursty
 streaming from raw HTTP through the UI, and tell provider stalls apart
 from thinking time.
+See references/tool-use-probes.md to watch how a model uses a candidate
+tool through a Bedrock converse loop run from the kernel, before building it.
 See references/bridge-prompt-capture.md for diagnosing Pi-to-Claude Bridge
 prompt mismatches and verifying and applying a bridge upgrade.
 See references/profile-startup-failures.md when a profile's new sessions
