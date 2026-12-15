@@ -75,8 +75,8 @@ run git worktree add --detach with the absolute path
 MAIN-CHECKOUT/.worktrees/review-NAME: a relative .worktrees path from a
 linked worktree nests the new one inside it.
 
-For a cleanup audit, see references/triage.md to check for superseded
-changes and rehearse rebases without touching topic branches.
+See references/triage.md to audit old worktrees, rehearse rebases or
+recover selected behavior without changing the original worktrees.
 
 Cleanup rules, for every cleanup function:
 - Clean only items Bob approved.  Pass :REMOTE :CHECK, the default, unless
@@ -98,6 +98,12 @@ Cleanup rules, for every cleanup function:
 - Never interrupt sessions or change Bob's windows.  Cleanup refuses the
   main checkout, unsaved buffers, busy or displayed sessions, and branches
   whose commits nothing else preserves.  Ask Bob to leave a buffer if needed.
+- When Bob approves dropping a branch whose unmerged commits are superseded,
+  no cleanup function will do it, by design.  First confirm no session is
+  registered in the worktree, then record each branch's short SHA, run
+  git worktree remove PATH (with --force only when its dirt is also
+  approved) and git branch -D BRANCH, and report the SHAs so the reflog
+  can recover them.
 - Cleanup preserves Pi history, not registration.  When Bob wants to keep
   a session but remove its worktree, move it first with
   (sessions:change-directory id main-dir).  Verify the ID appears in
