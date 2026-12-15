@@ -4,6 +4,21 @@ Use a tool-use probe to see how a model uses a candidate tool design, such as
 a simpler search tool, before building it into a product. Give the model one
 question and a hand-rolled tool loop, then watch the calls it makes.
 
+## Before building a probe
+
+- Inventory the product's existing tools first: for Bradwell, the agent
+  registry (`webapp_agent/tools/registry.py`) and each package's
+  `definitions.py`. A tool with the shape you want may already exist, such
+  as a "grep-like" file search, and the useful experiment is then changing
+  its interface, not adding a new tool.
+- Check existing indexes before calling a case infeasible: query
+  `pg_indexes` on prod (metadata only) and grep the migrations, such as for
+  `gin_trgm_ops`. A trigram index can already make regex or substring
+  search over a whole library practical.
+- Tie the probe to the task's goal. When it turns into redesigning the
+  agent's tools rather than fixing the task, say so and propose it as
+  separate work, so the task's own fix isn't held up.
+
 ## Bob's setup
 
 - Keep the system prompt to one line. Explain briefly in the tool description
@@ -33,8 +48,12 @@ question and a hand-rolled tool loop, then watch the calls it makes.
 4. Run the tool's SQL with `postgres:select "dev"` inside one
    `postgres:with-tunnel`, because each bare select opens its own tunnel,
    which costs seconds. Render the model's inputs as SQL literals: double
-   single quotes, and strip semicolons, backslashes and comment markers,
-   which `postgres:select` rejects.
+   single quotes, and spell each character `postgres:select` rejects
+   (backslash, semicolon, `-`, `/`, `*`) as `chr(n)` joined with `||`,
+   because stripping them breaks regex patterns such as `\m` word
+   boundaries. Wrap a call to the tool in `handler-case` and return
+   "invalid pattern or timeout" to the model, so a bad regex doesn't end
+   the loop.
 5. Record each round's model time and text, and each call's input, hit count
    and tool time. Delete the temp directory afterward.
 
@@ -49,6 +68,17 @@ question and a hand-rolled tool loop, then watch the calls it makes.
 - To pick a test file, group the largest dev library by
   `meta_data->>'file_id'` and `meta_data->>'file_name'`, ordered by passage
   count.
+
+## Comparing tool designs
+
+- Run each variant on the same question, file, model and one-line prompt.
+- A strict AND across concepts per passage tends to return nothing,
+  because legal concepts sit in different passages; the model then falls
+  back to one concept with many synonyms.
+- A grep-style tool (POSIX regex, matching passages in document order, the
+  passage number, and a `context` size for the text around the first
+  match) suits models: they write stems, `a|b` alternation that bundles
+  several checks, and proximity patterns, and cite passage numbers.
 
 ## Report
 
