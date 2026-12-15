@@ -57,3 +57,14 @@ difference to the prompt, read the effective model settings, such
 as the reasoning effort default in the service's settings rather
 than a literal in the adapter, and compare the reference
 product's model: a larger model at higher effort writes longer.
+
+Response modes and research depth: Bob wants Standard kept as
+today's behavior and only Fast restricted. A one-round research
+sub-agent with every tool failed real legal questions: the model
+spent its only round on a legal database, and the forced answer had
+no web search left. Fast's single web-search-only round matched
+Deep's answers about a third faster on replayed slow production
+questions. Messaging channels (WhatsApp, Teams) run Fast, since real
+work happens in the web app and Word add-in. Before gating a mode
+setting by request source, grep the client for which surfaces send
+the field: shared composer components put the picker in add-ins too.
