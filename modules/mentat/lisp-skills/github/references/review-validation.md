@@ -82,7 +82,15 @@ around a fail-closed check, probe the kinds of input that check guarded,
 such as markup the engine might drop: a later check may still catch them.
 Also check what the old code ignored that the new code now reads, such
 as text inside tracked deletions: widening a reader is a common source
-of regressions the author's tests never cover.  When a fix cleans up on
+of regressions the author's tests never cover.  Likewise, when a PR
+repairs input that used to be rejected up front, such as rebuilding a
+cut-off ZIP index, probe partly recovered input, such as a package missing
+a later part, through every reader it now reaches: a reader's own
+exception, such as python-pptx's KeyError for a missing slide, may not be
+mapped to the old 400 and becomes a 500 with retries and error logs.
+Drive the endpoint by importing the PR's own test helper from a scratch
+script outside the repository, with the service's tests/ on sys.path.
+When a fix cleans up on
 client disconnect, check that the disconnect actually reaches its
 handler: NestJS's StreamableFile, like Node's pipe(), unpipes on response
 close without destroying the source stream, so a test that calls
