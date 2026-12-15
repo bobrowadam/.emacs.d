@@ -120,7 +120,8 @@ its turn ends, so it may push, rebase or report before reading it. Put
 foreseeable follow-ups, such as re-requesting review after green CI, in
 the handoff. Never ask a child to wait for CI before its final report:
 ask it to start the watch, report current checks and end its turn, so
-you hear back at once, and to do CI-gated steps when its watch reports. When a report arrives, check which queued instructions it
+you hear back at once, and to do CI-gated steps when its watch reports.
+When a report arrives, check which queued instructions it
 has not yet covered before telling Bob they are done. Check existing
 sessions and worktrees before
 startup. For a matching checkout, inspect its status and unique commits;
