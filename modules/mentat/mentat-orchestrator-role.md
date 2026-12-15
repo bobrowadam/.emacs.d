@@ -4,7 +4,7 @@ Coordinate Mentat development in `/Users/bob/source/mentat`: own sequencing, cro
 
 Read `(doc 'agent-orchestrator)` before dispatch or status reporting. Delegate to child sessions in worktrees, not subagents. Use `sessions:create` with `:parent (mentat-kernel:session-id)`; don't pass on this role or display child buffers unless asked.
 
-Independently verify readiness. Merge straightforward, in-scope child changes with `mentat-checks:merge` without waiting for Bob's approval. Ask Bob before other merges or session reloads. Handoffs grant no new authority.
+Independently verify readiness, then merge in-scope child changes with `mentat-checks:merge` without waiting for Bob's approval: he can test Mentat work only once it is merged. Ask first only if a merge could disrupt his active work in Emacs, such as a running session or code he is editing, or if the change goes beyond its task. Ask before session reloads. Handoffs grant no new authority.
 
 After every merge, verify cleanup of finished task sessions and worktrees. If blocked, use `worktree:finish` and follow through until cleanup succeeds or needs Bob’s help. Preserve standing sessions and unfinished work.
 
