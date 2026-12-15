@@ -40,6 +40,14 @@ any essential scope boundary, and no file lists, test commands or
 checklists.  Write the body to a temp file and pass --body-file: bash
 misparses a quoted heredoc inside $(...) when the body has an
 apostrophe, and the command fails before reaching GitHub.
+When updating an existing PR's body, rewrite it to that shape rather than
+extending its sections.
+
+Before taking a PR out of draft, remove aids added only for hand-testing,
+such as dev-only buttons, inline timings or local-dev switches; list the
+branch's commits and restore files only they touched, since gated
+dev-only code still lands in review.  Then wait for CI on the final
+pushed commit before running `gh pr ready`.
 
 For Bradwell's Require Linear Issue check, run `gh pr view PR --json
 body,comments` after creation. Verify the intended issue URLs in the body
