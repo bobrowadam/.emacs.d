@@ -27,6 +27,10 @@ and Bob has to interrupt it.  Finish the remaining work and the report
 without it, even when a task asks for the CI result: report what `gh pr
 checks PR` shows now, pending included, and let the watch report later.
 If JOB-RESULT loses the job after restart, read `gh pr checks PR` instead.
+Right after pushing, also run `gh pr view PR --json mergeable`: on a
+CONFLICTING PR GitHub can't build the merge ref, so pull_request
+workflows never start and the watch ends NO-RUNS only after its whole
+timeout.  Resolve the conflict first, then watch the new head.
 In `gh pr checks`, failures whose names still show `${{ matrix.* }}` come
 from a run cancelled before its matrix expanded, not from failing code:
 confirm with `gh run view RUN --json conclusion,headSha` and report them
