@@ -67,7 +67,11 @@ file authors. Confirm the login via gh pr list --search \"author:LOGIN\"
 before --reviewer; never request Bob. Say who and why. In Bradwell,
 \"teamgist\" or \"the auto approval\" means gh pr edit PR --add-reviewer
 tbradwell (auto-approval within a minute). Its workflow approves without
-reading the diff, so report it as an approval, not a review, and put the
+reading the diff, so report it as an approval, not a review. Removing a
+reviewer leaves their CHANGES_REQUESTED review blocking the merge, so when
+Bob replaces that reviewer, dismiss it with gh api -X PUT
+repos/R/pulls/PR/reviews/ID/dismissals -f event=DISMISS -f message=WHY
+and recheck reviewDecision. Put the
 extracted change of a binary-only diff, such as DOCX XML, in the PR body
 so the record shows what changed. CI deploys a preview with
 --label preview on gh pr create or gh pr edit PR --add-label preview.
