@@ -137,3 +137,7 @@ whether the new kernel can serve still-running Pi processes, because the
 merge activates kernel changes but does not restart Pi. If mixed versions
 are unsafe, agree on a coordinated rollout first. Report any Pi reload as
 pending Bob's separate approval.
+When a merged feature also needs a change in Bob's Emacs config, such as
+bob-mentat.el, check the new value with EMACS-EVAL before calling it live,
+even after Bob reloads his init file: that reload does not reread an
+already-loaded module (see the emacs-packages skill).
