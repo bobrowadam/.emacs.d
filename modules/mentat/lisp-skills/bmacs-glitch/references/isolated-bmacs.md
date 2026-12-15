@@ -135,17 +135,21 @@ the next one.
 5. Before approving a fix in a `frame_up_to_date` hook, check every caller.
    `redisplay_internal` marks windows accurate just before the hook, but
    `message3_frame_nolog` calls it after redrawing only the echo area. A
-   `window_outdated` guard there should keep the committed geometry, not
-   hide the anchor: hiding blinks after every insert-then-`message` and
-   breaks the rule that pending text leaves committed geometry unchanged.
-   Add an ERT case that inserts, calls `message`, and asserts unchanged
-   `gpu--decoration-state`.
+   `window_outdated` guard can therefore hide an anchor before the edited
+   window has redrawn. In a mapped graphical ERT case, save the committed
+   rect from `gpu--decoration-state`, insert text, call `message` and check
+   the rect again **before** forcing redisplay, all in one evaluator call.
+   Where pending edits must preserve geometry, expect the old rect until
+   redisplay, then check the new one. A transient nil rect proves a state
+   change, not visible flicker; verify presentation separately.
 
 Keep per-worktree build commands out of committed `.mentat/checks`. Mentat
 falls back to the primary checkout's file, and a configured build's
 `srcdir` names one worktree, so other worktrees would compile the wrong
 sources or fail once that build directory is gone. Keep such checks
-untracked via `.git/info/exclude`.
+untracked via `.git/info/exclude`. For a committed fix, run
+`git diff --check BASE HEAD` with the actual pre-fix base: `git diff --check
+HEAD` checks only uncommitted changes and can pass without examining the fix.
 
 A macOS crash report whose responsible process is sbcl and whose Emacs
 lived under a second usually comes from an async native-compile worker
