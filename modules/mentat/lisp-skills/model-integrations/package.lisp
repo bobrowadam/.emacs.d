@@ -81,6 +81,8 @@ provider and checking that the prompt cache survives.
 See references/prompt-cache-and-token-counting.md for turn-start cache
 misses, input-token estimates, subscription token burn and sizing Bedrock
 TPM headroom before a model switch.
+See references/model-migration-audit.md to map a new model's prompting or
+migration guide onto Bradwell's call paths and measure stop reasons.
 For interactive latency evals, Bob wants three timings beside the answer,
 all from send or rerun: first streamed answer text received by the client,
 first visible answer text and total time. Keep provider timings separate.
