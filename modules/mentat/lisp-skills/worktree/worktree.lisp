@@ -104,6 +104,10 @@ Cleanup rules, for every cleanup function:
   unfinished issue or a live task session out of cleanup questions
   entirely, not even as an exclusion or inside a delete-all choice: naming it
   reads as a proposal to delete active work.  Report it as kept instead.
+  A merged PR does not make its worktree a candidate: read the task
+  issue named by the worktree directory and session, which can differ
+  from the checked-out branch, since a merged PR may be only a
+  prerequisite step of a still-open task.
 - Never force.  Only CLEAN takes :FORCE T, which discards uncommitted and
   untracked changes; use it only when Bob explicitly authorizes it.
   Before asking, classify the dirt with git status --porcelain and
