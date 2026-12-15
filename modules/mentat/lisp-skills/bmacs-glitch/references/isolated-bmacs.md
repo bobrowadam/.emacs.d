@@ -101,3 +101,14 @@ successful round trip on that socket, not by the presence of a backtrace:
 a handler can write a trace while the editor remains unresponsive. Use
 a fresh daemon for each freeze case so an unrecovered case cannot block
 the next one.
+
+A macOS crash report whose responsible process is sbcl and whose Emacs
+lived under a second usually comes from an async native-compile worker
+that an isolated daemon spawned, not from Bob's Emacs: STOP kills the
+daemon and its workers mid-compile.  Confirm it by matching the report's
+launch time against job timestamps (ledger:search, JOB-RESULT logs) and
+the unified log (log show --predicate 'processID == PID').  A free or
+malloc lock abort under a fatal-signal handler in such a worker is
+Emacs's orderly shutdown running in the handler, not heap corruption;
+check emacs.c's attempt_orderly_shutdown_on_fatal_signal path before
+hunting a double free.
