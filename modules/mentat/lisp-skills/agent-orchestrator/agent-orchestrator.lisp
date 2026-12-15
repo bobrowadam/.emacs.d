@@ -13,6 +13,11 @@ its ID and link, scope, evidence, and constraints in the handoff. Apply the
 same check to added scope and continued sessions. Do not silently create
 issues.
 
+For latency work, give the task session Bob's acceptable response time and
+start with a few actual slow requests. Measure speed and quality together
+for each request. Prefer preserving quality once the target is met. A faster
+benchmark on already quick examples is not a reason to restrict a tool.
+
 For UI work, name Bob's entry point in the handoff and verify the action
 through that exact path. For saved prompt navigation, test Embark on saved
 prompts in mentat-quick-action: visiting must open the effective definition

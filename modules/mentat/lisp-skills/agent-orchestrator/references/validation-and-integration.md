@@ -8,18 +8,26 @@ merge below. Report what is ready, what still needs checks or a decision,
 and what already landed; a clean dry merge proves only that Git can combine
 the trees.
 
-For a performance fix, give the task session the actual slow cases and
-an acceptable response time. Ask it to compare the baseline and each
-candidate on the same inputs, data and filters. A fast local benchmark
-can screen options but cannot show whether the slow requests improved.
-Get approval before production replay. Keep it read-only, one request at
-a time, with strict timeouts. Separate query time from end-to-end waits.
+For latency comparisons, select by the duration of the operation being
+changed, not the whole turn. Split by scope and workload size. Give the
+sample count for each group: a shift toward cheap requests can lower the
+overall p90 without improving slow requests.
 
-Compare speed and result quality per case. Never pair one query's time
-with another's accuracy. For search, distinguish matching every term
-from relevance. If the baseline times out, report the comparison as
-unknown. Among options that meet the target, favor preserving results
-rather than shaving milliseconds off already fast requests.
+Get approval before production replay. Keep it read-only, one request at
+a time, with strict timeouts. For dev replay, use only inputs safe to send
+to the dev tools and providers. Match the original filters, permissions,
+jurisdiction and available tools. Record original duration, replayed
+baseline and variants separately. Compare variants to the replayed
+baseline; if it no longer reproduces the delay, don't credit the change.
+
+If every variant times out, stop tuning the limit. Ask for cumulative
+timings through successive stages of one slow case: limiting matches may
+leave the same number of rows to fetch and rank. Separate database timeouts
+from caller cancellations: a fixed wait can hide the actual query duration.
+Without baseline results, report overlap as unknown. Matching every search
+term measures coverage, not relevance. For tool budgets, check the calls
+actually made and whether the answer's sources support it: a one-round
+limit can prevent a fallback even when both tools were offered.
 
 Before recommending another robustness fix for a mechanism that keeps
 failing, check what its failures were. If none came from the risk the
