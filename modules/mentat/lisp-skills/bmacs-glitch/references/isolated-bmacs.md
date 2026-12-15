@@ -102,6 +102,37 @@ a handler can write a trace while the editor remains unresponsive. Use
 a fresh daemon for each freeze case so an unrecovered case cannot block
 the next one.
 
+## Native renderer crashes
+
+1. Identify the original fault below `_sigtramp`, not the later abort in
+   Emacs shutdown. Match `dwarfdump --uuid "$exe"` to Binary Images before
+   using the executable. Find the method with `nm "$exe" | grep -F "$method"`,
+   add the report's byte offset to that symbol address and inspect the
+   surrounding `otool -tvV "$exe"` instructions. On arm64 a saved return
+   address can point just after a `bl`; inspect the preceding call before
+   attributing a crowded source line to a particular dereference.
+2. For an Objective-C message to a suspect receiver, trace ownership across
+   input boundaries. Even `macfont_encode_char` calls `unblock_input`:
+   dropping the nesting level to zero can service pending signals through
+   `gobble_input` and `ns_read_socket_1`, draining the outer autorelease pool
+   and running events while native code still holds temporary objects and
+   matrix pointers.
+3. Reproduce with a disposable instrumented build, not ISOLATED-BMACS
+   (which uses the installed executable). Start its `src/emacs -Q` with
+   `--fg-daemon=$private_socket` and `NSZombieEnabled=YES` scoped to that
+   process. Capture stderr, verify the PID via its socket, and exercise a
+   mapped GPU frame. Reselect the fixture buffer on each client call.
+   In the suspect loop, temporarily set `pending_signals = true` before a
+   nested input-blocking call after several successful iterations. Let the
+   normal unblock path deliver it; draining the pool manually bypasses the
+   protection being tested. Check for a deallocated receiver, not just exit
+   status: zombie diagnostics can leave the process alive.
+4. Replay the identical injection with input blocked across the smallest
+   complete operation borrowing the objects and matrix, including all early
+   returns. Retaining one array alone cannot protect the matrix. Exercise
+   face-cache changes and verify unresolved ranges hide and recover. Remove
+   instrumentation, rebuild and rerun normally before reporting success.
+
 A macOS crash report whose responsible process is sbcl and whose Emacs
 lived under a second usually comes from an async native-compile worker
 that an isolated daemon spawned, not from Bob's Emacs: STOP kills the

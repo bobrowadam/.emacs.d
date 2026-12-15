@@ -1,7 +1,7 @@
 (defpackage #:bmacs-glitch
   (:use #:cl)
   (:export #:replay-history #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert #:capture-rpc-fixture)
-  (:documentation "Investigate visual and scrolling glitches in Bmacs or Mentat. Use this skill
+  (:documentation "Investigate rendering crashes and visual or scrolling glitches in Bmacs or Mentat. Use this skill
 when Bob reports a glitch, sends a screenshot or video, or gives a
 /tmp/gpu-glitch/ capture path. For a scroll recording, start with the video
 procedure under Scroll jumps and stalls in references/known-issues.md.
@@ -95,6 +95,8 @@ Before investigating from scratch compare with references/known-issues.md.
 Read the applicable procedures before each operation:
 - Start or recover a daemon, set startup switches or capture an isolated
   frame: references/isolated-bmacs.md. Verify recovery on the exact socket.
+- Diagnose a native redisplay crash: see Native renderer crashes in
+  references/isolated-bmacs.md for symbolication and forced reentry.
 - Run graphical tests: references/graphical-ert.md.
 - Investigate a footer, picker, Embark action, key, button, menu or read-only
   view, or verify restart, reload or request routing: references/command-and-view-validation.md.
