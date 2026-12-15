@@ -120,9 +120,12 @@ precedence, then height in `unwind-protect`; loading a theme can reset zoom.
    value (last argument `t`); repeat for `:foreground`. Check each surface
    separately: `mentat-user-message-face` can set its own background even
    when `mentat--user-message-surface-face` has a computed tint.
-2. Inspect `face-remapping-alist` in the paired footer buffer
+2. Inspect `face-remapping-alist` in both the conversation and its footer
    `(nth 2 (assq WINDOW mentat--footer-pairs))`, where WINDOW shows the
-   conversation. Its `default` can inherit `mentat-footer-face`. Measure
+   conversation. Check `(assq FACE face-remapping-alist)` for `default`
+   and each text face: `face-attribute` reports frame values, not the
+   buffer-local overrides. The footer's `default` can inherit
+   `mentat-footer-face`, but the model name can set its own color. Measure
    `mentat-footer-detail-face` and colored spans against that background,
    not the transcript. Compare `(modus-themes-contrast FG BG)` before and
    after for each text/background pair. Aim for at least 5:1 for secondary
@@ -134,13 +137,22 @@ precedence, then height in `unwind-protect`; loading a theme can reset zoom.
    with `(symbol-file 'modus-kanagawa-dragon-palette 'defvar)` or the
    corresponding palette symbol. Prefer a dedicated variant entry such as
    `kanagawa-user-bg` over a global hook when only one variant needs tuning.
-4. For external themes, attach `custom-theme-set-faces` to the target theme
+4. For Mentat-only contrast, start with `bob/mentat-update-contrast` in
+   `init.org`. Preview with `face-remap-add-relative` in the target chat
+   and its paired footer. Keep the returned cookies buffer-local and remove
+   only those cookies with `face-remap-remove-relative` before reapplying;
+   replacing the whole alist can erase the footer surface. For persistence,
+   cover both mode hooks for new buffers and theme enable/disable hooks for
+   existing ones. Verify ordinary editor buffers keep their own `default`.
+   For external themes, attach `custom-theme-set-faces` to the target theme
    in a guarded `enable-theme-functions` hook so `load-theme` reapplies it.
    For local palette edits, reload the shared palette before the theme.
 5. Remove temporary preview hooks and restore saved raw attributes, including
    `unspecified`, before testing persistence. Direct `set-face-attribute`
-   overrides can survive a theme switch. Cycle target → control → target;
-   compare every changed face with the control's original values, especially
+   overrides can survive a theme switch. Cycle target → control → target.
+   Snapshot `(copy-tree (assq FACE face-remapping-alist))` in each buffer
+   before disabling the theme: removing remaps can mutate earlier samples
+   held by reference. Compare against the control's original values, especially
    faces the control leaves inherited. Check `(facep FACE)` before probing
    optional faces; a theme spec can exist before the face is defined.
 6. Inspect the captures before

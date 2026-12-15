@@ -105,5 +105,8 @@ Read the applicable procedures before each operation:
   thinking headers to reminder notices; keep expanded body text readable
   and cancellation visually distinct. Bob prefers user messages to stand
   out more than the footer. Keep the footer close to the conversation
-  background and its secondary text legible. Preview color changes before
-  persisting them; contrast ratios guide the choice, not the final verdict."))
+  background and its secondary text legible. For Mentat in Pi Dark and
+  dark Kanagawa, Bob prefers near-white prose and prompts, bright silver
+  details, and modest weight differences. Keep these changes local to
+  Mentat. Preview color changes before persisting them; contrast ratios
+  guide the choice, not the final verdict."))
