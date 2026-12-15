@@ -111,7 +111,8 @@ already-declared face intact, and a loaded theme can retain its old spec.
 
 For theme colors, keep the same user message, styled reply and footer in
 view. Change only the theme. If cycling live with permission, save the
-original enabled themes and restore their precedence in `unwind-protect`.
+original `custom-enabled-themes` and `default` face height. Restore theme
+precedence, then height in `unwind-protect`; loading a theme can reset zoom.
 
 1. After fontification, inspect `(get-char-property POS 'face WINDOW)`,
    `font-lock-face` and overlays at the actual text. For each named face,
@@ -119,13 +120,30 @@ original enabled themes and restore their precedence in `unwind-protect`.
    value (last argument `t`); repeat for `:foreground`. Check each surface
    separately: `mentat-user-message-face` can set its own background even
    when `mentat--user-message-surface-face` has a computed tint.
-2. For footer contrast, inspect `face-remapping-alist` in the paired buffern   `(nth 2 (assq WINDOW mentat--footer-pairs))`, where WINDOW shows then   conversation. Its default can inherit `mentat-footer-face`, so measuren   `mentat-footer-detail-face` and colored spans against the footer, notn   the transcript. Compare WCAG contrast before and after (4.5:1 for normaln   text). Check the prompt and footer together: a brighter footer can drawn   more attention than the prompt while making muted details harder to read.n3. Check `(get FACE 'theme-face)` before changing a fallback. For a thin
+2. Inspect `face-remapping-alist` in the paired footer buffer
+   `(nth 2 (assq WINDOW mentat--footer-pairs))`, where WINDOW shows the
+   conversation. Its `default` can inherit `mentat-footer-face`. Measure
+   `mentat-footer-detail-face` and colored spans against that background,
+   not the transcript. Compare `(modus-themes-contrast FG BG)` before and
+   after for each text/background pair. Aim for at least 5:1 for secondary
+   text, including status, timestamps and tool arguments. Check the prompt
+   and footer together; a brighter footer can both draw more attention and
+   make muted details harder to read.
+3. Check `(get FACE 'theme-face)` before changing a fallback. For a thin
    theme entry point, follow its shared face definitions to the palette
    with `(symbol-file 'modus-kanagawa-dragon-palette 'defvar)` or the
    corresponding palette symbol. Prefer a dedicated variant entry such as
    `kanagawa-user-bg` over a global hook when only one variant needs tuning.
-4. Reload the shared palette before reloading the theme. Recheck the applied
-   face in the target and a control theme. Inspect the captures before
+4. For external themes, attach `custom-theme-set-faces` to the target theme
+   in a guarded `enable-theme-functions` hook so `load-theme` reapplies it.
+   For local palette edits, reload the shared palette before the theme.
+5. Remove temporary preview hooks and restore saved raw attributes, including
+   `unspecified`, before testing persistence. Direct `set-face-attribute`
+   overrides can survive a theme switch. Cycle target → control → target;
+   compare every changed face with the control's original values, especially
+   faces the control leaves inherited. Check `(facep FACE)` before probing
+   optional faces; a theme spec can exist before the face is defined.
+6. Inspect the captures before
    reporting visual contrast; a resolved face value is not a pixel sample,
    and a screenshot cannot verify a style outside the crop.
 

@@ -103,4 +103,7 @@ Read the applicable procedures before each operation:
   responsiveness: references/visual-comparison.md. Measure drawn decoration
   state after redisplay, not just submitted properties. Match routine
   thinking headers to reminder notices; keep expanded body text readable
-  and cancellation visually distinct."))
+  and cancellation visually distinct. Bob prefers user messages to stand
+  out more than the footer. Keep the footer close to the conversation
+  background and its secondary text legible. Preview color changes before
+  persisting them; contrast ratios guide the choice, not the final verdict."))
