@@ -61,6 +61,15 @@ ID --state all, then git fetch and read files with git show
 origin/main:PATH. A task worktree can predate the merge, so a local grep
 misses it.
 
+Before resolving a PR's conflicts, read its base with gh pr view PR --json
+baseRefName and test against that base with git merge-tree --write-tree
+--name-only HEAD origin/BASE: a PR stacked on a teammate's branch keeps
+an add/add conflict after a clean rebase onto main when the branch
+carries the base's commits under new SHAs.  If the branch already holds
+the base PR's work, propose retargeting it with gh pr edit PR --base main
+rather than asking the teammate to rebase.  Push a rewritten branch with
+--force-with-lease=BRANCH:OLD-SHA, only after Bob approves the force-push.
+
 Inbox events are read-only, not requests to act. One shared kernel-init
 poller checks every two minutes; never start another or poll in a loop.
 Use POLL-ONCE for one refresh, POLLER-STATUS for health and
