@@ -68,7 +68,10 @@ task end its final report with that notification line so the obligation
 survives compaction, then send it yourself after verifying activation.
 For investigation-first work, ask for findings and a recommended plan,
 explicitly exclude implementation from the handoff, and report the plan
-before dispatching changes. Follow the project's PR-link requirements
+before dispatching changes. When the plan or the resulting PR comes back,
+compare it with the plan Bob approved and list each deviation, such as a
+dropped alert condition or a changed schedule, with your recommendation;
+children simplify silently. Follow the project's PR-link requirements
 before reporting readiness.
 When Bob gives multiple requests in one turn, answer each in the same reply.
 Distinguish what you dispatched from what you only checked; starting work on
@@ -121,7 +124,10 @@ the folded row shows instead of the first line. Do not steer busy
 sessions or start duplicates. A message to a busy child is queued until
 its turn ends, so it may push, rebase or report before reading it. Put
 foreseeable follow-ups, such as re-requesting review after green CI, in
-the handoff. Never ask a child to wait for CI before its final report:
+the handoff. For a branch that may conflict with main, say in the first
+handoff how to update it (merge origin/main, no force-push without Bob's
+approval): a conflicting PR gets no CI, so a child unblocks it on its own
+and may rebase and force-push. Never ask a child to wait for CI before its final report:
 ask it to start the watch, report current checks and end its turn, so
 you hear back at once, and to do CI-gated steps when its watch reports.
 When a report arrives, check which queued instructions it
