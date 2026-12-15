@@ -60,3 +60,7 @@ Inspect the affected tool's own preview while that tool
 is still running, then again after it completes. A completed preview shown
 while another tool runs does not demonstrate that the preview streams.
 Report mockups, shipped controls, and live behavior separately.
+Reject UI evidence captured with no real input, such as a footer saying it
+needs a conversation buffer or a list showing no matching sessions: an
+empty fixture shows the widget exists, not that it renders real data.
+Before merging, check the feature in Bob's live Emacs or report the gap.
