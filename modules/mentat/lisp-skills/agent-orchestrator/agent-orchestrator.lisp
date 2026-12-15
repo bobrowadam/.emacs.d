@@ -136,9 +136,6 @@ variable to a short CREATE form: unbalanced parentheses around an inline
 multi-line handoff string are the usual cause. Send the CREATE call only
 after the call binding the worktree returns, never in the same parallel
 batch: parallel calls run in separate threads, so CREATE sees the
-variable unbound. Send the CREATE call only
-after the call binding the worktree returns, never in the same parallel
-batch: parallel calls run in separate threads, so CREATE sees the
 variable unbound.
 
 Wait for Bob's choice before implementing an option. Never move his point,

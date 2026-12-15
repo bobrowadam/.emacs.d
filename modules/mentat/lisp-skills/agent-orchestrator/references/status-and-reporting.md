@@ -1,6 +1,8 @@
 Status sweep, in order; batch independent reads into one Lisp call:
 
-1. Unread inbox items, when the role asks for them.
+1. Unread inbox items, when the role asks for them:
+   (inbox:items :unread t). The inbox skill exports no LIST function; a
+   guessed name fails at read time and aborts the whole batched form.
 2. Descendants via SESSIONS:LIST-CHILDREN, then
    (agent-orchestrator:latest-reply ID) for each. Don't filter
    LIST-SESSIONS by busy or recent activity instead: that pulls in other
@@ -14,7 +16,12 @@ Status sweep, in order; batch independent reads into one Lisp call:
    GraphQL query for it. An empty cycle result means the lookup failed,
    not that the cycle is empty: rerun it through that helper before
    reporting the tracker as unrefreshed.
-4. Bob's open and recently merged PRs, with checks and reviews.
+4. Bob's open and recently merged PRs, with checks and reviews. A PR
+   from the last report that has left the open list merged or closed
+   since: confirm with gh pr view N --json state,mergedAt, then check
+   the main-branch deploy runs for its merge commit. If it is live but
+   its issue still shows In Review, ask on the card whether to mark it
+   Done and clean up its session and worktree.
 5. The reminders file and (sessions:reminders).
 6. Write the report in the row format at the end of this file.
 
