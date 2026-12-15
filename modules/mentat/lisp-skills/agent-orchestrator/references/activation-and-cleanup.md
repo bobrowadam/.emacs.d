@@ -41,7 +41,11 @@ definition: probe a symbol the commit added with EMACS-EVAL (FBOUNDP,
 BOUNDP), not SYMBOL-FILE, which names the old file too. A changed DEFFACE
 is not refreshed by a module reload, and theme entries can still override
 it: apply the new spec with SET-FACE-ATTRIBUTE, clearing attributes the
-theme set, and report that a fresh start also picks it up.
+theme set, and report that a fresh start also picks it up. Likewise, a
+reload does not undo an ADD-HOOK or ADVICE-ADD that the commit deleted:
+grep the diff for removed ones, then check and remove each from the live
+hook or function with EMACS-EVAL, since the stale function still runs
+and can override the new behavior.
 
 When a task's final reply is only a short note, its full report is in an
 earlier reply: read the transcript's assistant texts before verifying or
