@@ -21,9 +21,11 @@ Re-review new commits if it moved. Approval does not merge.
 After pushing, start a read-only check watch on the SHA from `git rev-parse
 HEAD` run AFTER the push finishes, never in parallel or by branch/latest run.
 It reports back; stop with mentat-kernel:cancel-job and the returned ID.
-Never poll JOB-RESULT in a loop: the watch runs its whole timeout to catch
-late runs, so a wait loop hits the eval timeout.  Once `gh pr checks PR`
-shows nothing pending, report that status and let the watch report later.
+Never wait on it with WAIT-JOB or poll JOB-RESULT: the watch runs its whole
+timeout to catch late runs, so a wait blocks the turn for up to 30 minutes
+and Bob has to interrupt it.  Finish the remaining work and the report
+without it, even when a task asks for the CI result: report what `gh pr
+checks PR` shows now, pending included, and let the watch report later.
 If JOB-RESULT loses the job after restart, read `gh pr checks PR` instead.
 In `gh pr checks`, failures whose names still show `${{ matrix.* }}` come
 from a run cancelled before its matrix expanded, not from failing code:
