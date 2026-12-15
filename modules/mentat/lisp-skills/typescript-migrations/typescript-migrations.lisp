@@ -30,5 +30,11 @@
    PR, and never claim other workspaces are untouched without this check.
 7. Rewrite version-pinned agent guidance in the same PR: service AGENTS.md
    and service-local skills that name the old major or its APIs steer
-   later agents back to removed APIs. Point them at the installed
-   package's AGENTS.md and source at the path npm actually resolves."))
+   later agents back to removed APIs. For Effect, follow the official
+   Effect-TS/skills effect-ts setup: in a monorepo, pin effect as an exact
+   root devDependency (npm install -D -E effect@VERSION at the root) so
+   node_modules/effect/AGENTS.md and src sit at a fixed root path rather
+   than wherever hoisting lands, then link every service's AGENTS.md and
+   skill to that root copy and check each relative link resolves. Rename
+   old API names in kept service conventions; verify the new names and
+   subpath exports against the installed package before writing them."))
