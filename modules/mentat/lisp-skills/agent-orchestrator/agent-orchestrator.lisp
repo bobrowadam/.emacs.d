@@ -58,6 +58,11 @@ the Pi directory, not the project, so a lookup by project path finds
 nothing. Ask for one final report or blocker as the final answer,
 not a second manual send: the runtime routes it to the requester, not the
 parent. A withheld-answer notice is not a completion report.
+When a child says its report was already sent but none reached you, read
+it with (agent-orchestrator:latest-reply ID) instead of asking for a
+resend: the final answer can stay in its transcript while only a later
+job notice is routed back. SESSIONS:SEND also needs :TITLE, a few words
+naming the message.
 When another session asks to hear once work is merged and live, have the
 task end its final report with that notification line so the obligation
 survives compaction, then send it yourself after verifying activation.

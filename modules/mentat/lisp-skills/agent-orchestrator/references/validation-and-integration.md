@@ -27,7 +27,19 @@ from caller cancellations: a fixed wait can hide the actual query duration.
 Without baseline results, report overlap as unknown. Matching every search
 term measures coverage, not relevance. For tool budgets, check the calls
 actually made and whether the answer's sources support it: a one-round
-limit can prevent a fallback even when both tools were offered.
+limit can prevent a fallback even when both tools were offered. Count a
+variant's speedup only on cases it answered: one that gives up early looks
+fast.
+
+Before limiting a per-request setting to some clients, check which clients
+send it, such as by grepping the client code for the field: a picker
+shared by several surfaces is easy to mistake for a web-only one.
+
+Before reporting a PR ready for review, remove the aids added for local
+hand testing, such as dev-only buttons, inline timings and local-only
+toggles: they are committed alongside the feature and outlive the testing.
+Rewrite the description to match current behavior and state what changes
+in production on merge versus what stays behind dev-only gates.
 
 Before recommending another robustness fix for a mechanism that keeps
 failing, check what its failures were. If none came from the risk the
