@@ -141,6 +141,27 @@ without restricting the eligible recipients.
   transient-get-suffix returns a layout list, not an object, so read
   its command with (plist-get (cdr SUFFIX) :command), not oref.
 
+## Transcript jumps and xref returns
+
+1. Trace the binding through button dispatch to the actual visit. Check
+   which buffer and window are current at `xref-push-marker-stack`: a
+   picker or sidebar can change the origin before a shared opener runs.
+2. In isolated Bmacs, start partway through an earlier reply. Record
+   selected window, buffer, point, `window-start`, `(window-vscroll nil t)`
+   and per-window follow state. Exercise same- and other-window visits
+   separately. Confirm one new history marker at the origin, not just
+   that the destination opened. A fold or preview may not navigate.
+3. Run `(execute-kbd-macro (kbd "M-,"))`, then compare the recorded state
+   after redisplay. If it differs, inspect point on entry to and exit from
+   `xref-after-return-hook`, then after follow repair. Xref saves a point
+   marker, not the viewport; correct marker placement alone proves neither
+   the final point nor the scroll position.
+4. Test back and forward separately with output arriving while away, both
+   for a paused reader and an active follower. Both directions run the same
+   return hook, but a forward test does not establish back behavior. For a
+   follower, restoring the old end and tracking new output are different
+   outcomes; check which the requested navigation promises.
+
 ## Prompt delivery from a picker
 
 1. Enable Vertico in the isolated frame. Use a fresh conversation per
