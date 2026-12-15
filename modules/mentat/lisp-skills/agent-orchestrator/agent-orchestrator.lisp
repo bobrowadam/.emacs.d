@@ -93,9 +93,9 @@ child's report as a question to Bob, such as whether to merge, call
 in the session directly, and a queued report can arrive after he decided,
 so the question would already be stale. In a turn started by a session
 message, Mentat folds the reply into one row that opens by itself only
-for a questions card, so ask Bob every question, even a lone yes/no such
-as whether to start the next phase, as a card; plain-text questions stay
-hidden. End that reply with a mentat-outcome block of a few words, which
+for a questions card or a reply whose last paragraph ends in a question mark. Ask
+Bob every question, even a lone yes/no such as whether to start the next
+phase, as a card: a question earlier in the reply stays hidden. End that reply with a mentat-outcome block of a few words, which
 the folded row shows instead of the first line. Do not steer busy
 sessions or start duplicates. Check existing sessions and worktrees before
 startup. For a matching checkout, inspect its status and unique commits;
