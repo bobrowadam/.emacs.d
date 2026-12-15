@@ -1236,7 +1236,13 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
        :foreground 'unspecified
        :strike-through (or (face-foreground 'error nil t) t)))
     (defun bob/markdown-ts-update-emphasis-faces (&rest _)
-      "Give bold and code spans a color when the theme only varies weight."
+      "Give bold, italic and code spans a color when the theme only varies style."
+      (set-face-attribute
+       'markdown-ts-emphasis nil
+       :foreground (if (face-foreground 'italic nil t)
+                       'unspecified
+                     (or (face-foreground 'font-lock-string-face nil t)
+                         'unspecified)))
       (set-face-attribute
        'markdown-ts-bold nil
        :foreground (if (face-foreground 'bold nil t)
