@@ -22,8 +22,15 @@ call at 600 seconds.  When a PR adds an entry to a registry, such as a
 new agent tool, add the repository's catalog-wide invariant tests to the
 paths, such as Bradwell research-py's webapp_agent/security_test.py,
 which fails on any tool not classified as read-only or an allowed
-mutation: the tool's own test file passes without it.  Read `gh pr
-checks` before writing findings, so a red CI job becomes a finding.
+mutation: the tool's own test file passes without it.
+
+Check CI before writing findings. Use `gh pr checks PR` for the live
+head. For a review pinned to a specific commit, use `gh run list --commit
+SHA --json databaseId,headSha,name,conclusion,url` with the full reviewed
+SHA instead: the PR may already point at a follow-up push. Inspect
+`gh run view RUN --json jobs` for the relevant jobs and steps. Report
+what ran at that SHA separately from any tests you ran locally.
+
 For a scratch Python probe in a review checkout, run the worktree
 root's .venv/bin/python, where bradwell-dev:TEST syncs, from the service
 directory with (bradwell-dev::pytest-environment WORKFLOW-TEXT) plus
@@ -96,6 +103,16 @@ node_modules, after checking its package.json version: the primary
 checkout's node_modules may hold an older release.  Absence of a
 property on save is a common loss, as in serializers that write
 VALUE || undefined and so drop an explicit false.
+
+For a framework upgrade mixed with formatting commits, use `git log
+--oneline BASE..SHA` to isolate the semantic ranges. Read `git diff -w
+LAST_FORMAT SHA -- PATH` for the port and check any earlier semantic
+commits separately. Compare defaults in both locked versions, not just
+renamed calls. Trace absent, empty and malformed environment values from
+the launch scripts through the provider to the application: dropping an
+empty string before validation can turn an invalid flag into a default-on
+feature. Check what middleware the new server installs implicitly against
+actual probe traffic; a default access logger can log every health check.
 
 To tell whether an unexpected CI result predates a PR, find a comparable
 base-branch job. Check `gh run view RUN --json jobs` first: a successful
