@@ -101,8 +101,10 @@ Read the applicable procedures before each operation:
   transcript defects, not a synthetic substitute.
 - Compare prototypes, theme colors, typography, spacing, animation, peer rows or
   responsiveness: references/visual-comparison.md. Measure drawn decoration
-  state after redisplay, not just submitted properties. Match routine
-  thinking headers to reminder notices; keep expanded body text readable
+  state after redisplay, not just submitted properties. Keep handoffs and
+  new peer requests fully visible with their work. Only incoming replies
+  start folded. Check both states as in references/history-replay.md.
+  Match routine thinking headers to reminder notices. Keep expanded text readable
   and cancellation visually distinct. Bob prefers user messages to stand
   out more than the footer. Keep the footer close to the conversation
   background and its secondary text legible. For Mentat in Pi Dark and

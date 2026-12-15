@@ -55,8 +55,11 @@ For graphical checks, redisplay the displayed replay buffer before probing.
 1. If `buffer-size` is positive, inspect `overlays-in` read-only. Compare
    `overlay-start`, `overlay-end`, `invisible` and `mentat-peer-fold` with
    the buffer bounds. A full-buffer invisible fold hides even its own header.
-2. In isolated live-event and history fixtures, end on the peer turn. Before
-   redisplay or the next user prompt, run these forms in the transcript:
+2. In isolated live-event and history fixtures, follow a handoff with a
+   reply. Set `details.inReplyTo` on the incoming `mentat-peer-message`
+   for the reply only. `replyRequired` requests an answer, not a fold.
+   End the reply turn without a trailing question or questions card, since
+   either opens it. Before redisplay or the next user prompt, run:
 
    ```elisp
    (mentat--buffer-rerender-for-width (current-buffer))
@@ -66,9 +69,15 @@ For graphical checks, redisplay the displayed replay buffer before probing.
    Keep this order: rebuilding before the first sync can collapse an
    untracked overlay to `point-min`, then sync extends it to the stream end.
    A normal displayed replay or a prompt that closes the fold can mask it.
-3. Check `invisible-p` on the header and reply separately. The header must
-   remain visible and the folded reply hidden. Then append a user prompt
-   and verify it stays visible.
+3. Check both headers, message bodies and assistant turns separately.
+   A folded card omits its body from the buffer, but an overlay hides the
+   assistant text. Use `search-forward` for presence and `invisible-p` at
+   `(match-beginning 0)` for visibility. Both headers and the whole handoff
+   turn should be visible. Append a user prompt and verify it stays visible.
+4. In the isolated frame, capture the defaults, then find each sender anew
+   and run `(button-activate (button-at (line-beginning-position)))`.
+   Capture again after redisplay. Each disclosure should toggle its own
+   message and work together without hiding the next header or prompt.
 
 ## Compare a real Pi send with forced replay
 
