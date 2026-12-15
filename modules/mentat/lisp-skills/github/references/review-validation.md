@@ -42,9 +42,27 @@ with the policy for that candidate: a fallback can inherit the primary's
 settings or silently use the provider default. Check completion logs
 against the work actually dispatched after per-call overrides.
 
+For provider telemetry, drive the pinned SDK with `httpx.MockTransport`.
+Return an HTTP 429 and, separately, an HTTP 200 stream with an SSE
+`event: error` before content: a response hook sees only the status.
+Simulate backoff by advancing a fake monotonic clock in the adapter's
+sleep stub. Compare elapsed time to first content and logged outcomes for
+same-model retries versus a real model switch. Match the events from each
+provider's streaming and non-streaming paths to the alert's exact filters,
+and search for direct SDK calls bypassing the instrumented adapter. Check
+that the recent window spans at least the run interval: a longer baseline
+cannot recover a spike that never falls in a recent window.
+
 Before reporting a suspected regression, prove it. For a read-only
 checkout, run an in-memory probe with `python -B -c` or `node -e` and
 read base source via `git show BASE:PATH` without redirecting to a file.
+When reviewing a pushed head over work in progress, pin `headRefOid` and
+use `git grep PATTERN SHA -- PATH` and `git show SHA:PATH | nl -ba` for
+callers and line links. Run Python probes with `.venv/bin/python -BI -`
+and load the reviewed modules and their local dependencies from those Git
+blobs, not the checkout. Register each `types.ModuleType` in `sys.modules`
+with its `__package__` set before `exec(compile(source, path, 'exec'),
+vars(module))` so relative imports resolve to the pinned code.
 When writes are permitted, write a scratch test for the input, run it on
 the PR's file, then copy the base version beside it with git show
 BASE:PATH > zzold.ts, point a copy of the test at ./zzold and run that
