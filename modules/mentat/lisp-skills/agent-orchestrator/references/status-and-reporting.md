@@ -16,6 +16,15 @@ Status sweep, in order; batch independent reads into one Lisp call:
    GraphQL query for it. An empty cycle result means the lookup failed,
    not that the cycle is empty: rerun it through that helper before
    reporting the tracker as unrefreshed.
+   Then reconcile states across all of Bob's open issues, not only the
+   cycle: (linear:assigned-issues :state-types '("triage" "backlog"
+   "unstarted" "started")). Put each mismatch on the card: Triage or Todo
+   with a session, branch or PR → In Progress; In Progress or In Review
+   whose PR merged and deployed → Done. Bob expects the report to catch
+   these; a cycle-only sweep misses work started from Triage.
+   Treat Urgent and High Todo issues with no session as waiting on Bob:
+   name them with a one-line summary each, and offer on the card to start
+   a session, asking whether it should investigate only or implement.
 4. Bob's open and recently merged PRs, with checks and reviews. A PR
    from the last report that has left the open list merged or closed
    since: confirm with gh pr view N --json state,mergedAt, then check
