@@ -57,7 +57,12 @@ around a fail-closed check, probe the kinds of input that check guarded,
 such as markup the engine might drop: a later check may still catch them.
 Also check what the old code ignored that the new code now reads, such
 as text inside tracked deletions: widening a reader is a common source
-of regressions the author's tests never cover.  When a fix treats a
+of regressions the author's tests never cover.  When a fix cleans up on
+client disconnect, check that the disconnect actually reaches its
+handler: NestJS's StreamableFile, like Node's pipe(), unpipes on response
+close without destroying the source stream, so a test that calls
+stream.destroy() directly passes while the real cancel path never fires;
+prove it with a node -e pipe into a destroyed Writable.  When a fix treats a
 missing value as a signal, such as showing formula text when a
 spreadsheet cell has no cached result, probe inputs where the same
 empty value is legitimate, such as an Excel formula that evaluated to
