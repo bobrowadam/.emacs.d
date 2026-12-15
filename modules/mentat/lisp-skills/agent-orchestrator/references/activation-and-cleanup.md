@@ -45,7 +45,10 @@ theme set, and report that a fresh start also picks it up. Likewise, a
 reload does not undo an ADD-HOOK or ADVICE-ADD that the commit deleted:
 grep the diff for removed ones, then check and remove each from the live
 hook or function with EMACS-EVAL, since the stale function still runs
-and can override the new behavior.
+and can override the new behavior. A change applied only when an object is
+created, such as a buffer name or a buffer-local setting, leaves existing
+buffers in the old state: apply it to them with EMACS-EVAL after the merge
+and report that, or Bob sees no effect until his sessions restart.
 
 When a task's final reply is only a short note, its full report is in an
 earlier reply: read the transcript's assistant texts before verifying or
