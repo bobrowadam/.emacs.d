@@ -48,7 +48,27 @@ Count a distinctive phrase before and after replacement. In batch ERT
 that feeds get_entries directly, call
 `(mentat--buffer-sync-open-response-card)` before asserting invisibility
 of the final reply: the last open fold may not have synchronized yet.
-For graphical checks, redisplay the displayed replay buffer first.
+For graphical checks, redisplay the displayed replay buffer before probing.
+
+## Blank background transcripts
+
+1. If `buffer-size` is positive, inspect `overlays-in` read-only. Compare
+   `overlay-start`, `overlay-end`, `invisible` and `mentat-peer-fold` with
+   the buffer bounds. A full-buffer invisible fold hides even its own header.
+2. In isolated live-event and history fixtures, end on the peer turn. Before
+   redisplay or the next user prompt, run these forms in the transcript:
+
+   ```elisp
+   (mentat--buffer-rerender-for-width (current-buffer))
+   (mentat--buffer-sync-open-response-card)
+   ```
+
+   Keep this order: rebuilding before the first sync can collapse an
+   untracked overlay to `point-min`, then sync extends it to the stream end.
+   A normal displayed replay or a prompt that closes the fold can mask it.
+3. Check `invisible-p` on the header and reply separately. The header must
+   remain visible and the folded reply hidden. Then append a user prompt
+   and verify it stays visible.
 
 ## Compare a real Pi send with forced replay
 
