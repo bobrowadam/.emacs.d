@@ -19,6 +19,13 @@
    bridge's preset, effort mapping and thinking display before claiming
    what reached the model. A Pi transcript alone is not a frozen provider
    request. Label manual rewrites as examples, not measured improvements.
+5. Before proposing where guidance goes, list only prompt sources that
+   load in Bob's sessions. Shipped extensions such as Behaviors load only
+   when the profile's `:agent-features` in `bob-mentat.el` lists them, so
+   reading the source tree overstates the prompt; check the effective
+   prompt and the profile's git history. Bob expects length guidance
+   tailored per provider and model (Anthropic versus OpenAI), not one
+   global rule.
 
 ## Research web app
 
