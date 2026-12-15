@@ -136,7 +136,9 @@ variable to a short CREATE form: unbalanced parentheses around an inline
 multi-line handoff string are the usual cause. Send the CREATE call only
 after the call binding the worktree returns, never in the same parallel
 batch: parallel calls run in separate threads, so CREATE sees the
-variable unbound.
+variable unbound. For a background merge, wait on the ID START-JOB
+returns, as in (let ((j (start-job ...))) (wait-job j ...)): other
+sessions start jobs too, so a guessed next ID can wait on theirs.
 
 Wait for Bob's choice before implementing an option. Never move his point,
 change his view or force closure. Preserve uncommitted work and transcripts.
