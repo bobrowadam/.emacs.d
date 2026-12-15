@@ -75,6 +75,8 @@ fails `file-directory-p', reproduce by calling the suspected helper inside
 `with-current-buffer' on one of them, and fix the helper by binding
 `default-directory' to the target root. As an immediate workaround, set
 the stale buffer's `default-directory' to an existing directory.
+Read the error in *Messages*, not *Backtrace*: a backtrace ending in
+`minibuffer-quit' only records Bob's C-g under `debug-on-quit'.
 
 State missing after restart
 
