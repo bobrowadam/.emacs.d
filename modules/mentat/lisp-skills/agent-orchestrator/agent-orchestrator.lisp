@@ -148,8 +148,8 @@ and, if untracked, give its absolute path in the main checkout. Bind the
 result of a task
 starter such as TASK:START-CHILD and read the child's session_id from it
 in the same form; calling it again to see the result fails on the
-worktree it already created. worktree:create returns an object,
-not a path, and sessions:create takes the directory first with the parent
+worktree it already created. worktree:create returns a hash table,
+not a path or plist (GETF signals malformed property list), and sessions:create takes the directory first with the parent
 as a keyword:
   (sessions:create (mentat-http:jget wt \"directory\")
                    :parent (mentat-kernel:session-id) :name n
