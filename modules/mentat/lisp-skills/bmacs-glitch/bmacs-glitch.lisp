@@ -61,6 +61,12 @@ select windows, or bring Emacs forward.
 Distinguish fix branch, integration branch and live code. Replay the same
 case in fresh MENTAT-INSTANCEs on both branches. If ambiguous, compare a
 read-only live probe with both: SYMBOL-FILE may name a rebuilt file.
+A fix with Bmacs and Mentat halves lands only when both are merged and the
+installed app is rebuilt: check git log bob..BRANCH in Bmacs before calling
+it done, because Mentat's half can merge while the Bmacs branch waits.
+When you remove an effect such as a border animation to isolate a placement
+fix, log restoring it in Mentat's todo.org, since the follow-up is
+otherwise lost once the fix merges.
 
 Pauses and freezes
 
