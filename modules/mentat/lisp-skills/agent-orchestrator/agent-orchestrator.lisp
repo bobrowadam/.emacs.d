@@ -95,6 +95,13 @@ SESSIONS:SEND and say in the handoff what stays unauthorized: pushing and
 replying on the thread wait for Bob. When the session then asks to run the
 focused tests it needs to verify its fix, that is inside the original
 request: approve it, and hold the commit, push and reply for Bob.
+Before triage, check whether Bob already ruled on the same finding in an
+earlier review (ledger:search if compacted): carry his decision forward,
+exclude it from the fix handoff, and draft a thread reply explaining it
+for his approval instead of re-asking.
+Verify any instruction a child attributes to Bob before relaying it as
+his: children can misremember, such as claiming he said not to wait for
+CI.
 
 A report is read-only. It does not authorize prompts, implementation, tracker
 or GitHub writes, commits, merges, deploys, or cleanup. Before relaying a
