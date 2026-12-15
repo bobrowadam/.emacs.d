@@ -64,6 +64,18 @@ fixture write. For Mentat, explicitly set `mentat-registry-file' to a
 fixture path before `(require 'mentat)'; its default is computed at load
 time, so changing `user-emacs-directory' afterward does not redirect it.
 
+Command fails only from some buffers
+
+`process-file: Setting current directory: No such file or directory' means
+the current buffer's `default-directory' no longer exists, often a removed
+worktree inherited by a long-lived buffer such as *Mentat Inbox*. Passing
+`git -C ROOT' does not help: `process-file' still uses the caller's
+directory as its working directory. List buffers whose `default-directory'
+fails `file-directory-p', reproduce by calling the suspected helper inside
+`with-current-buffer' on one of them, and fix the helper by binding
+`default-directory' to the target root. As an immediate workaround, set
+the stale buffer's `default-directory' to an existing directory.
+
 State missing after restart
 
 1. Read values in the affected buffer with `with-current-buffer' without
