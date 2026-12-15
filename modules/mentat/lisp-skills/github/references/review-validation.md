@@ -41,6 +41,11 @@ the PR's file, then copy the base version beside it with git show
 BASE:PATH > zzold.ts, point a copy of the test at ./zzold and run that
 too, so one checkout's setup shows the before and after without a
 second worktree; delete the scratch files and report both results.
+One test can import both, as `* as neu` and `* as old from "./zzold"`,
+and log each case's outcome; the client's Vitest hides console.log, so
+run it with npx vitest run FILE --silent=false. When a PR routes inputs
+around a fail-closed check, probe the kinds of input that check guarded,
+such as markup the engine might drop: a later check may still catch them.
 Also check what the old code ignored that the new code now reads, such
 as text inside tracked deletions: widening a reader is a common source
 of regressions the author's tests never cover.  When a PR relies on a
