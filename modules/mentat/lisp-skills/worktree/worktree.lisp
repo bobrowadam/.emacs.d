@@ -43,6 +43,14 @@ rebase.  If that happened, rebase --abort can fail on untracked files;
 resolve the conflict markers, then git rebase --quit and git reset
 BRANCH-HEAD-SHA, and grep for leftover markers.
 
+To carry part of a closed or superseded branch into a new one, run git
+switch -c NEW origin/main, then git checkout OLD-SHA -- PATHS.  That
+stages the files, so git add any later edits before committing and
+check git status is clean afterwards: commit takes only the index while
+tests ran on the working tree, and a leftover unstaged edit blocks the
+later rebase.  Hunks that a merged sibling PR also added drop out when
+the new branch is rebased onto main.
+
 To explain deployed behavior from a topic worktree, fetch and read the
 code with git show origin/main:PATH, not the worktree's files: the
 worktree is a snapshot from its creation, and fixes may have landed
