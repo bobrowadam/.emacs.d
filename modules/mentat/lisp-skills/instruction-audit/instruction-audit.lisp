@@ -25,6 +25,20 @@ bridge can reconstruct it, so it is not proof of the final model request.
 If a format is only named, recommend putting its shortest valid grammar
 where the model is instructed to use it, rather than broadening the parser.
 
+For Mentat reply style, group turns by actual provider and model, not
+profile defaults: quota fallback and manual switches can change both.
+Check the installed adapter's verbosity setting and any preset it adds.
+Measure visible final replies separately from tool-step text, thinking,
+reference and outcome blocks, and question cards. Compare like tasks and
+check for lost facts before recommending shorter replies.
+
+Keep Bob's model-specific preferences in the profile's :model-guidance,
+not global AGENTS.md. Match provider/model before provider alone. Verify
+in an isolated Pi session with a stub stream: switch to an unmatched
+model and back, checking getCurrentSystemPrompt on each request for one,
+zero, then one copy. Use Mentat's mentat-prompt-sections.test.ts as a
+fixture. Check the effective prompt, not raw historical section patches.
+
 For a broad audit:
 
 1. Collect the corpus.  Write each group's text to one file under
@@ -38,8 +52,10 @@ For a broad audit:
    Add the text Mentat injects from code, which no file above holds:
    (memory:prompt-section), SKILLS_HEADER in Mentat's
    pi-extensions/src/mentat-lisp-kernel.ts and the review prompts in
-   mentat-learning-prompts.ts; they apply to every session, so a conflict
-   there misleads them all.
+   mentat-learning-prompts.ts. Check the profile's :agent-features and
+   :extensions in bob-mentat.el and the run's recorded prompt before
+   attributing a rule to it. Distinguish background review instructions
+   from user-facing ones; source presence does not imply activation.
 
 2. Check references mechanically, then confirm each hit by reading its
    context before reporting it:
