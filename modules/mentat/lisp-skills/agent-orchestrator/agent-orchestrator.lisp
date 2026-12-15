@@ -102,6 +102,9 @@ for his approval instead of re-asking.
 Verify any instruction a child attributes to Bob before relaying it as
 his: children can misremember, such as claiming he said not to wait for
 CI.
+Do not cite existing infrastructure, such as alerts or dashboards, from a
+Done issue's title: verify the artifact first or hedge, because Done issues
+often shipped less than their title claims.
 
 A report is read-only. It does not authorize prompts, implementation, tracker
 or GitHub writes, commits, merges, deploys, or cleanup. Before relaying a
