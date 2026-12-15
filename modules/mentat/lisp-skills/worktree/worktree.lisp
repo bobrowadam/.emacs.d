@@ -81,7 +81,10 @@ recover selected behavior without changing the original worktrees.
 Cleanup rules, for every cleanup function:
 - Clean only items Bob approved.  Pass :REMOTE :CHECK, the default, unless
   Bob confirmed :KEEP or :DELETE for the branch on origin; on
-  confirmation_required, ask him, then call again.  When offering cleanup
+  confirmation_required, ask him, then call again.  A job FINISH returns
+  for the calling session's own worktree can end at confirmation_required
+  after the turn, having removed nothing, so report it as pending, never
+  as done, and read (JOB-RESULT id) before saying it ran.  When offering cleanup
   of a pushed branch, ask about origin's branch in the same question, so
   his approval covers :REMOTE and needs no second round.  Before offering,
   run git worktree list and git branch -a for every worktree in the
