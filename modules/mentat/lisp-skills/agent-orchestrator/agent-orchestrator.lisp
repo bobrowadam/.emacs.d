@@ -177,8 +177,8 @@ Get authorization before merges, cleanup or restarts, and Bob's separate
 approval for Pi reloads, unless the session's role grants standing merge
 authority: the Mentat role does, because Bob can test Mentat work only once
 merged. Edit role policy in ~/.emacs.d/modules/mentat/*-role.md, not here.
-Verify evidence against the exact task and tip; distinguish reported from verified results, merged from live, and cleanup
-from both. When reporting a feature deployed, also say who can use it:
+Verify evidence against the exact task and tip; distinguish reported from
+verified results, merged from live, and cleanup from both. When reporting a feature deployed, also say who can use it:
 grep the merged UI for dev-only or flag gates, because deployed code behind
 import.meta.env.DEV reaches no user and Bob reads a Production deploy as
 shipped. Report uncertainty, blockers and the next action.
