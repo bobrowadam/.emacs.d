@@ -37,7 +37,9 @@ unless you read it.
 PR descriptions: follow (doc 'writing).  Bob wants one short paragraph
 on the intended outcome and the problem it solves, with the issue link and
 any essential scope boundary, and no file lists, test commands or
-checklists.
+checklists.  Write the body to a temp file and pass --body-file: bash
+misparses a quoted heredoc inside $(...) when the body has an
+apostrophe, and the command fails before reaching GitHub.
 
 For Bradwell's Require Linear Issue check, run `gh pr view PR --json
 body,comments` after creation. Verify the intended issue URLs in the body
