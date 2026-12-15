@@ -1251,7 +1251,7 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
                          'unspecified)))
       (set-face-attribute
        'markdown-ts-code-span nil
-       :foreground (or (face-foreground 'font-lock-constant-face nil t)
+       :foreground (or (face-foreground 'font-lock-builtin-face nil t)
                        'unspecified)))
     (bob/markdown-ts-update-strikethrough-face)
     (bob/markdown-ts-update-emphasis-faces)
