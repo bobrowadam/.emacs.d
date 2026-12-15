@@ -75,6 +75,11 @@ keep with PAGE-FIND on the vendor's own help, academy, docs or
 engineering pages; search them with :DOMAINS.  Marketing pages rarely
 say how a feature behaves.  Label each claim as verified, a vendor's
 claim, or your inference.  If ASK fails, continue with SEARCH and FETCH.
+Compare what happens after the same user action. Lead with the closest
+match and one concrete example before discussing implementation options.
+Verify the trigger in the docs or source and distinguish built-in behavior
+from extensions. For example, checking a goal when an agent stops does
+not show that it repeats the goal on each user prompt or model request.
 
 For empirical claims, verify the sample, comparison and limits in the
 paper's methods and results before citing the headline number. If an
