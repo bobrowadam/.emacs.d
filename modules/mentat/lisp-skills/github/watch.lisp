@@ -233,8 +233,10 @@ Provide exactly one full HEAD-SHA or a nonempty list of exact RUN-IDS.
 TIMEOUT and INTERVAL are seconds. Returns the job ID for CANCEL-JOB.
 
 A SHA watch polls for the full TIMEOUT even if the first runs pass, because
-more workflows can register later. Exact RUN-IDS finish as soon as all runs
-finish. Metadata requests retry HTTP 500, 502, 503 and 504 up to twice
+more workflows can register later, so never WAIT-JOB on it: that blocks the
+turn for the whole TIMEOUT. The job reports back on its own; report `gh pr
+checks` now, even when asked for the CI result. Exact RUN-IDS finish as soon
+as all runs finish. Metadata requests retry HTTP 500, 502, 503 and 504 up to twice
 within the deadline.
 
 The job's result is :passed, :failed-ci, :no-runs, :timeout or
