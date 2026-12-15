@@ -10,7 +10,9 @@ the child may have rebased.
 For an approved Mentat merge, defer the operation itself:
 `(start-job "Merge task" (lambda () (mentat-checks:merge branch)))`.
 Passing the merge result instead runs the merge before START-JOB checks
-its arguments. If the outer call fails, check `git merge-base --is-ancestor
+its arguments. Call WAIT-JOB in a later tool call, not in the same
+parallel batch: parallel calls run in separate threads, so WAIT-JOB can
+look up the ID before START-JOB registers it and fail with "No job". If the outer call fails, check `git merge-base --is-ancestor
 TIP main`, the activation result and cleanup before retrying: the branch
 may already be merged and deleted.
 
