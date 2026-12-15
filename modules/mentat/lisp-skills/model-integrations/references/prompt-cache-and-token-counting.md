@@ -264,6 +264,33 @@ Mentat already receives per-message `cacheRead`/`cacheWrite` over Pi RPC
    invisible to Pi's count; find its source with `rg` on its header text
    in `pi-extensions/` and check whether it grows with session age.
 
+## Placing injected context without breaking the cache
+
+Use this when designing where pins, goals, reminders or other injected
+context go in a Pi request.
+
+1. Keep the system prompt static. Put content that changes rarely in a
+   separate system message after it, and change that content only at
+   compaction, when the prefix is rebuilt anyway. Content the user marks
+   while it is still in the history should take effect at the next
+   compaction: injecting it earlier duplicates it and moves the cache
+   boundary.
+2. Check per model whether the installed Pi sends that message natively.
+   Read `compat.supportsMidConvoSystemMessages` from
+   `pi-ai/dist/providers/data/<provider>.json` with a `node -e` script.
+   When it is false, `utils/transcript.js` (`resolveTranscript`) merges
+   system messages into the system prompt, so any change invalidates
+   the whole prefix.
+3. For Claude Bridge, read its `src/` conversion, not Pi's flags. It folds
+   every system message into one appended Claude Code system prompt, so a
+   changed set rewrites that cached block once. An unchanged set leaves
+   it byte-identical.
+4. Put bounded per-turn content, such as runtime signals or a repeated
+   goal, next to the latest user message, once per prompt rather than
+   per tool round. The bridge expects earlier messages to stay
+   byte-identical. Probe before replacing an earlier copy, and otherwise
+   append and freeze each copy.
+
 ## Explaining a token jump after a Pi model switch
 
 1. Print each assistant request's provider and usage from the session
