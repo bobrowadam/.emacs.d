@@ -109,6 +109,26 @@ package default. Use a fresh instance for changed `defface` defaults, and
 report warm activation separately: reloading a module can leave an
 already-declared face intact, and a loaded theme can retain its old spec.
 
+For theme colors, keep the same user message, styled reply and footer in
+view. Change only the theme. If cycling live with permission, save the
+original enabled themes and restore their precedence in `unwind-protect`.
+
+1. After fontification, inspect `(get-char-property POS 'face WINDOW)`,
+   `font-lock-face` and overlays at the actual text. For each named face,
+   compare `(face-attribute FACE :background FRAME nil)` with the inherited
+   value (last argument `t`); repeat for `:foreground`. Check each surface
+   separately: `mentat-user-message-face` can set its own background even
+   when `mentat--user-message-surface-face` has a computed tint.
+2. Check `(get FACE 'theme-face)` before changing a fallback. For a thin
+   theme entry point, follow its shared face definitions to the palette
+   with `(symbol-file 'modus-kanagawa-dragon-palette 'defvar)` or the
+   corresponding palette symbol. Prefer a dedicated variant entry such as
+   `kanagawa-user-bg` over a global hook when only one variant needs tuning.
+3. Reload the shared palette before reloading the theme. Recheck the applied
+   face in the target and a control theme. Inspect the captures before
+   reporting visual contrast; a resolved face value is not a pixel sample,
+   and a screenshot cannot verify a style outside the crop.
+
 When responsiveness matters, compare a typical fixture and a realistically
 large batch with the same rows visible in each variant. Measure the actual
 command inside the evaluator: take `float-time' before it and after
