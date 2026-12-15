@@ -264,6 +264,35 @@ Mentat already receives per-message `cacheRead`/`cacheWrite` over Pi RPC
    invisible to Pi's count; find its source with `rg` on its header text
    in `pi-extensions/` and check whether it grows with session age.
 
+## Explaining a token jump after a Pi model switch
+
+1. Print each assistant request's provider and usage from the session
+   JSONL (`select(.type=="message" and .message.role=="assistant")`,
+   `.message.provider`, `.message.usage`). Compare the last request on the
+   old provider with the first on the new one. If output is small, the
+   jump is a recount of the same context, not added content. Check for
+   `session_info` renames and forks separately: they cause full cache
+   writes, not larger counts.
+2. Measure the split with identical prompts through `pi -p --no-session
+   --mode json --no-extensions -e BRIDGE/src/index.ts --no-tools
+   --system-prompt '' --append-system-prompt FILE 'Reply with OK only.'`,
+   run from `/tmp` with `--agent-dir` set to a temp directory holding
+   `settings.json` `{}` and an `auth.json` symlink to the profile's auth.
+   Add `claude-bridge.json` `{"provider":{"systemPromptPreset":false}}`
+   to a second directory to drop Claude Code's own prompt. This leaves the
+   shared bridge config and live sessions untouched.
+3. Run a tiny prompt file and a sample (the session's
+   `prompt-observability-prompt` `effectiveSystemPrompt` plus some history
+   text) on each setup. Total = input + cacheRead + cacheWrite. The tiny
+   run gives fixed overhead; sample minus tiny gives the tokenizer ratio.
+   Write the runner as a script file: inline jq inside a Lisp string
+   loses its quotes and prints empty results.
+
+Measured on claude-bridge/claude-opus-5-5 vs openai-codex/gpt-6.3-astra:
+the same content costs 1.66x tokens on Claude; Claude Code's preset adds
+about 1.2k and the bridge about 0.9k more. Budgets and compaction
+thresholds therefore cover about 40% less text on Claude.
+
 ## Running probes against a service's settings
 
 Importing a service package to reuse its adapters can run settings
