@@ -134,8 +134,16 @@ the login under the Keychain account that the bridge reads."
       (term-char-mode))
     (pop-to-buffer buffer)))
 
+(defconst bob/mentat-opus-guidance
+  "For a single question, answer in a few sentences. On follow-ups,
+give only what's new. For routine completed work, report the result
+and verification briefly. Skip process narration and recaps.
+Include material caveats and blockers. Give fuller answers when asked.")
+
 (defconst bob/mentat-kernel-profile-options
-  '(:agent-features (voice pi-update references quick-prompts)
+  `(:model-guidance (("claude-bridge/claude-opus-5-5" . ,bob/mentat-opus-guidance)
+                     ("anthropic/claude-opus-5-5" . ,bob/mentat-opus-guidance))
+    :agent-features (voice pi-update references quick-prompts)
     :extensions (codex worktree-skills claude-bridge lisp-kernel)
     :tools ("read" "edit" "write" "bash" "lisp"))
   "Runtime shared by the Work and Private profiles.")
