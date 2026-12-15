@@ -3541,6 +3541,41 @@ Mode for better syntax highlighting in `emacs-lisp-mode`
 
 (add-hook 'enable-theme-functions #'bob/flexoki-mentat-faces)
 #+end_src
+*** Mentat contrast in dark themes
+#+begin_src elisp
+  (require 'face-remap)
+  (defvar-local bob/mentat-contrast-remaps nil)
+
+  (defun bob/mentat-update-contrast ()
+    "Keep Mentat prose and secondary text readable on dark Kanagawa backgrounds."
+    (mapc #'face-remap-remove-relative bob/mentat-contrast-remaps)
+    (setq bob/mentat-contrast-remaps nil)
+    (when (memq (car custom-enabled-themes)
+                '(mentat-pi-dark modus-kanagawa-wave modus-kanagawa-dragon))
+      (dolist (group '(((default mentat-user-message-face mentat-footer-face
+                         mentat-footer-title-face mentat-mode-line-model-face
+                         mentat-tool-header-face) :foreground "#FFFDF7")
+                       ((mentat-muted-face mentat-status-face mentat-tool-argument-face
+                         mentat-tool-output-face mentat-tool-line-number-face
+                         mentat-thinking-content-face mentat-mode-line-metadata-face
+                         mentat-footer-detail-face mentat-code-block-label-face)
+                        :foreground "#CDD2DA")
+                       ((markdown-ts-bold) :weight semi-bold)
+                       ((mentat-tool-header-face mentat-mode-line-model-face) :weight medium)))
+        (dolist (face (car group))
+          (push (face-remap-add-relative face (cdr group)) bob/mentat-contrast-remaps)))))
+
+  (defun bob/mentat-refresh-contrast (_theme)
+    (dolist (buffer (buffer-list))
+      (with-current-buffer buffer
+        (when (derived-mode-p 'mentat-buffer-mode 'mentat-footer-buffer-mode)
+          (bob/mentat-update-contrast)))))
+
+  (add-hook 'mentat-buffer-mode-hook #'bob/mentat-update-contrast)
+  (add-hook 'mentat-footer-buffer-mode-hook #'bob/mentat-update-contrast)
+  (add-hook 'enable-theme-functions #'bob/mentat-refresh-contrast)
+  (add-hook 'disable-theme-functions #'bob/mentat-refresh-contrast)
+#+end_src
 *** Register and load themes
 #+begin_src elisp
   ;; This is just for fun. no really needed
