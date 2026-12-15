@@ -46,6 +46,11 @@ any essential scope boundary, and no file lists, test commands or
 checklists.  Write the body to a temp file and pass --body-file: bash
 misparses a quoted heredoc inside $(...) when the body has an
 apostrophe, and the command fails before reaching GitHub.
+Check every claim against the branch before creating the PR: run git
+diff --name-only origin/BASE...HEAD for scope claims such as other
+services being untouched, and take follow-up plans from the latest
+decision in the ledger or the issue, not from a branch, worktree, session
+or issue title, which can keep a superseded plan.
 When updating an existing PR's body, rewrite it to that shape rather than
 extending its sections.
 
