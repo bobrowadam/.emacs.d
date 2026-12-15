@@ -115,7 +115,11 @@ Bob every question, even a lone yes/no such as whether to start the next
 phase, as a card: a question earlier in the reply stays hidden. End
 that reply with a mentat-outcome block of a few words, which
 the folded row shows instead of the first line. Do not steer busy
-sessions or start duplicates. Check existing sessions and worktrees before
+sessions or start duplicates. A message to a busy child is queued until
+its turn ends, so it may push, rebase or report before reading it. Put
+foreseeable follow-ups, such as re-requesting review after green CI, in
+the handoff. When a report arrives, check which queued instructions it
+has not yet covered before telling Bob they are done. Check existing sessions and worktrees before
 startup. For a matching checkout, inspect its status and unique commits;
 a related branch or a session that only explored options is not evidence
 that the requested behavior is being implemented.
