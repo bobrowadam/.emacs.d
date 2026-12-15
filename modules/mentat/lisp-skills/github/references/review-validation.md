@@ -133,6 +133,10 @@ of a bug Bob is already fixing.  When Bob's PR has an approval whose
 commit_id equals its current head and every reviewer comment is
 answered, recommend merging it first and asking the teammate to rebase and
 drop the duplicated part, rather than folding his change into theirs,
-which discards a finished review.  Check both with gh api
+which discards a finished review.  When Bob's PR has no approval yet and
+the teammate's covers the same fix, recommend reviewing their PR,
+posting what only his covers as review comments, and closing his PR, keeping
+its branch.  Don't frame this as needing the teammate's agreement:
+reviewing and closing his own PR changes nothing of theirs.  Check both with gh api
 .../pulls/N/reviews and .../comments before calling it ready: an
 approval on an older head with unanswered threads is not ready.

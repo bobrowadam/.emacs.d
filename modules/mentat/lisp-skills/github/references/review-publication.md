@@ -18,7 +18,10 @@ reviews first.  When Bob says to approve a review report that has
 findings, approve with each finding as an inline comment (severity,
 problem, impact, suggested fix) on its anchored line, and put minor notes
 that are not findings in the review body; a report without findings
-gets a plain approval with no comments:
+gets a plain approval with no comments.  Keep the review body to the
+review itself: don't promise follow-up actions by Bob, such as reducing
+or closing his PR, that he hasn't approved, because a published promise
+commits him:
 
   (submit-inline-review "owner/repo" N "REVIEWED-SHA" "APPROVE" nil)
 
