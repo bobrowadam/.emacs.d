@@ -1235,11 +1235,25 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
        :inherit 'shadow
        :foreground 'unspecified
        :strike-through (or (face-foreground 'error nil t) t)))
+    (defun bob/markdown-ts-update-emphasis-faces (&rest _)
+      "Give bold and code spans a color when the theme only varies weight."
+      (set-face-attribute
+       'markdown-ts-bold nil
+       :foreground (if (face-foreground 'bold nil t)
+                       'unspecified
+                     (or (face-foreground 'font-lock-keyword-face nil t)
+                         'unspecified)))
+      (set-face-attribute
+       'markdown-ts-code-span nil
+       :foreground (or (face-foreground 'font-lock-constant-face nil t)
+                       'unspecified)))
     (bob/markdown-ts-update-strikethrough-face)
+    (bob/markdown-ts-update-emphasis-faces)
     (add-hook 'enable-theme-functions
               #'bob/markdown-ts-update-strikethrough-face)
     (add-hook 'disable-theme-functions
               #'bob/markdown-ts-update-strikethrough-face)
+    (add-hook 'enable-theme-functions #'bob/markdown-ts-update-emphasis-faces)
     (define-key markdown-ts-mode-map (kbd "C-c C-v") #'bob/toggle-markdown-view-mode)
     (define-key markdown-ts-view-mode-map (kbd "C-c C-v") #'bob/toggle-markdown-view-mode))
 #+end_src
