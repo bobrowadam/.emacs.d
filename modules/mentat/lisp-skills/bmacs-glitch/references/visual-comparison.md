@@ -80,13 +80,25 @@ and try a non-default value through Customize on the same fixture.
 For tree alignment, show three levels with leaves beside folded and open
 branches. Reserve the fold slot even on leaves. A fallback font can draw
 a triangle wider than a space, so equal `string-width` values do not prove
-alignment. Use a spacer with `display` set to `(space :align-to COLUMN)`
-before each aligned field. Budget truncation from the target title column,
-not the length of the prefix. After `(redisplay t)`, locate each status and
+alignment. Measure `cell` with `(window-font-width window 'default)` and
+use a pixel spacer such as `` `(space :align-to (,(* column cell))) ``
+before each field. Numeric column targets use the frame font, not the
+buffer's scaled font. Budget truncation from `(window-body-width window
+'remap)` minus the target title column and any suffix, not the prefix length. After `(redisplay t)`, locate each status and
 title by its text and compare `(car (pos-visible-in-window-p POS WINDOW t))`.
 Require visible positions before comparing them. Check equal sibling X
 coordinates and a parent-to-child offset of the specified indent times
-`frame-char-width`. Repeat after toggling a fold and capture the frame.
+`cell`. Repeat after toggling a fold and capture the frame.
+
+For zoom, wrap each isolated action and probe in `with-selected-window`
+for the target window; selecting only the frame can leave the evaluator's
+scratch buffer current. Try `text-scale-set` at 2, -2 and 0, then zoom both
+ways with `global-text-scale-adjust`. Let idle redraws run between calls.
+Check the visible ellipsis, title length and field positions without a
+manual refresh. For cached layouts, compare both remapped columns and cell
+pixels: global zoom can change pixel offsets without changing column count.
+Schedule reflow from a buffer-local `text-scale-mode-hook` as well as
+window changes, since local zoom need not resize the window.
 
 For typography changes, compare the affected row with its peer row and
 ordinary reply text in the same viewport. Inspect the applied `face`, then
