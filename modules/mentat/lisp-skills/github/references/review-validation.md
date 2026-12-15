@@ -18,7 +18,16 @@ fails:
     :directory wt)
 
 then (mentat-kernel:wait-job ID :timeout 580), since the lisp tool caps a
-call at 600 seconds.  When a PR moves a server-side rule to the client,
+call at 600 seconds.  When a PR adds an entry to a registry, such as a
+new agent tool, add the repository's catalog-wide invariant tests to the
+paths, such as Bradwell research-py's webapp_agent/security_test.py,
+which fails on any tool not classified as read-only or an allowed
+mutation: the tool's own test file passes without it.  Read `gh pr
+checks` before writing findings, so a red CI job becomes a finding.
+For a scratch Python probe in a review checkout, run the worktree
+root's .venv/bin/python, where bradwell-dev:TEST syncs, from the service
+directory with (bradwell-dev::pytest-environment WORKFLOW-TEXT) plus
+PYTHONPATH and PYTHONDONTWRITEBYTECODE in the child environment.  When a PR moves a server-side rule to the client,
 such as a time threshold, check whose clock and data the client compares:
 a client using Date.now() against a server timestamp acts early on a
 skewed clock, and a check placed in a shared read path also runs on every
@@ -48,7 +57,12 @@ around a fail-closed check, probe the kinds of input that check guarded,
 such as markup the engine might drop: a later check may still catch them.
 Also check what the old code ignored that the new code now reads, such
 as text inside tracked deletions: widening a reader is a common source
-of regressions the author's tests never cover.  When a PR relies on a
+of regressions the author's tests never cover.  When a fix treats a
+missing value as a signal, such as showing formula text when a
+spreadsheet cell has no cached result, probe inputs where the same
+empty value is legitimate, such as an Excel formula that evaluated to
+an empty string, which openpyxl reads as None and ExcelJS as an
+undefined result: the fallback then fires on ordinary user files.  When a PR relies on a
 pinned dependency's behavior, such as a vendored editor library
 round-tripping a new attribute, read its source at the pinned release
 tag with git show TAG:PATH in the library's repository rather than
