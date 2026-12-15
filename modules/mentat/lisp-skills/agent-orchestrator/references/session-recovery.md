@@ -3,7 +3,12 @@ before resending: a call blocked behind Emacs, such as an unanswered
 authinfo passphrase prompt, may or may not have queued it. Resend from
 START-JOB so a blocked call cannot stall the turn.
 
-For a missing reply, check (sessions:message-status message-id) and the
+For a missing reply, first check whether one was requested: the
+handoff's mentat-peer-message details carry replyRequired, and the
+sender's Created row shows "no reply".  SESSIONS:CREATE with :PARENT
+requests none unless :REPLY T is passed, so a report given as the final
+answer goes nowhere; read it from the recipient's transcript instead of
+resending.  Otherwise check (sessions:message-status message-id) and the
 recipient's busy state. Delivered means the prompt arrived, not that the
 work ran. Find the exact handoff with (sessions:search-transcript id
 message-id) without a role filter; peer messages can lack a user role.
