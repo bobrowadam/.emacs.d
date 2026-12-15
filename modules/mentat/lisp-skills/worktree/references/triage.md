@@ -6,6 +6,10 @@
 4. On success, inspect `git diff --stat origin/main HEAD`. Run focused checks on nonempty changes in the clone, not the original checkout. Report empty rebases, blocked checks, and passing checks distinctly. Uncommitted changes in the source worktree were not tested. Remove only the disposable clone when done.
 5. Separate recommendations from approvals. For approved cleanup, recheck the worktree list, branches and session IDs afterward. A merge in the reflog proves integration, not which cleanup path ran.
 
+## Sweep merged branches
+
+After `git fetch --prune`, a branch counts as merged when its tip is an ancestor of `origin/main` or equals a merged PR's `headRefOid` (squash merges leave no ancestry). Delete an origin branch only when its tip equals the merged head and no open PR uses it. Delete a local branch only when its tip is in `origin/main` or is an ancestor of the merged head; a local tip that diverged from the merged head holds commits nothing preserves. Skip branches checked out in any worktree. Standalone clones under `.worktrees/` (own `.git` directory) are not worktrees: check each with `git status --porcelain` and `git log --branches --not --remotes` before offering removal.
+
 ## Recover selected behavior from a superseded topic
 
 1. Work in a fresh worktree based on the intended target. Read `git -C "$old" diff main...HEAD` and `git -C "$old" diff HEAD` separately. The latter includes staged and unstaged changes; inspect untracked files from step 1 above separately. A regression test can exist only in the working tree.

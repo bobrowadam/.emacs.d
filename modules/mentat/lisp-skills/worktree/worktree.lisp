@@ -89,6 +89,10 @@ Cleanup rules, for every cleanup function:
   a session named, and a worktree may sit nested in another worktree's
   .worktrees, at a path FINISH must be given exactly.  Finish a nested
   worktree before the one that contains it.
+- Offer only cleanup candidates.  Leave work with an open PR, an
+  unfinished issue or a live task session out of cleanup questions
+  entirely, not even as an exclusion or inside a delete-all choice: naming it
+  reads as a proposal to delete active work.  Report it as kept instead.
 - Never force.  Only CLEAN takes :FORCE T, which discards uncommitted and
   untracked changes; use it only when Bob explicitly authorizes it.
   Before asking, classify the dirt with git status --porcelain and
