@@ -291,7 +291,7 @@
      (kanagawa-level-4 "#737c73")
      (kanagawa-level-5 "#C8C093")
      (kanagawa-level-6 "#c5c9c5")
-     (kanagawa-user-bg "#282727")
+     (kanagawa-user-bg "#283033")
      (kanagawa-bold "#E6C384")
      (kanagawa-block-bg "#0d0c0c")
      (kanagawa-string "#8a9a7b")
