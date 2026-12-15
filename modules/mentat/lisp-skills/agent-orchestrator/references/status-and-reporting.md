@@ -21,7 +21,14 @@ Status sweep, in order; batch independent reads into one Lisp call:
    since: confirm with gh pr view N --json state,mergedAt, then check
    the main-branch deploy runs for its merge commit. If it is live but
    its issue still shows In Review, ask on the card whether to mark it
-   Done and clean up its session and worktree.
+   Done and clean up its session and worktree. When a closed PR was
+   replaced by another, check that the replacement still carries every
+   dependency the old one added, such as a logger an alert rule reads.
+   When a child said a kernel job is watching for an event, such as
+   another PR merging, read (mentat-kernel:job-result "job-N"): a
+   finished job does not start its session's turn, so the follow-up can
+   sit undone in an idle session. If the event happened, tell the child
+   to carry out the steps it listed.
 5. The reminders file and (sessions:reminders).
 6. Write the report in the row format at the end of this file.
 

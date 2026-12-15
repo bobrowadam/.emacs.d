@@ -74,7 +74,14 @@ For each, run `git cherry main BRANCH` for unlanded commits, `git ls-remote
 --heads origin BRANCH` for a backup, and `git grep` a distinctive symbol
 from its uncommitted diff against main. Report it as stale (everything is
 on main), parked (pushed but unmerged), or local-only (lost on removal),
-with one line on what the work does. WORKTREE:FINISH :REMOTE :DELETE
+with one line on what the work does. Leave work that is still active, such
+as an In Progress issue or a session mid-task, out of every deletion
+choice, including "delete all", even when its commits are local-only: an
+offer to delete it reads as a plan to throw away live work. Name it once as
+kept and why. In repos that squash-merge, `git cherry` and ancestry miss
+landed work: compare the branch tip with the merged PR's headRefOid
+(`gh pr list --head BRANCH --state merged --json headRefOid`), and treat a
+tip contained in that head as merged. WORKTREE:FINISH :REMOTE :DELETE
 removes a merged branch's GitHub copy once Bob approves deleting merged
 branches. Before saying a session belongs to someone else, read its
 current parent from SESSIONS:LIST-SESSIONS: Bob may have moved it.
