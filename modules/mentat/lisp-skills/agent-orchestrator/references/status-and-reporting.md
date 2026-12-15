@@ -11,7 +11,9 @@ Status sweep, in order; batch independent reads into one Lisp call:
    tracker skill's exported functions before calling a helper you
    recall; it may not exist. For Linear, (linear:assigned-issues :cycle t)
    returns Bob's active-cycle issues in every state; don't hand-write a
-   GraphQL query for it.
+   GraphQL query for it. An empty cycle result means the lookup failed,
+   not that the cycle is empty: rerun it through that helper before
+   reporting the tracker as unrefreshed.
 4. Bob's open and recently merged PRs, with checks and reviews.
 5. The reminders file and (sessions:reminders).
 6. Write the report in the row format at the end of this file.

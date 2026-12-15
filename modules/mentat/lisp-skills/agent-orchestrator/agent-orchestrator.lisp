@@ -103,7 +103,10 @@ a related branch or a session that only explored options is not evidence
 that the requested behavior is being implemented.
 Recommend reopening a suitable child if its context still applies.
 Use the project's workflow when authorized to start a new task. Use a separate
-worktree and follow the workflow's handoff. worktree:create returns an object,
+worktree and follow the workflow's handoff. Bind the result of a task
+starter such as TASK:START-CHILD and read the child's session_id from it
+in the same form; calling it again to see the result fails on the
+worktree it already created. worktree:create returns an object,
 not a path, and sessions:create takes the directory first with the parent
 as a keyword:
   (sessions:create (mentat-http:jget wt \"directory\")
