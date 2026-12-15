@@ -141,6 +141,25 @@ without restricting the eligible recipients.
   transient-get-suffix returns a layout list, not an object, so read
   its command with (plist-get (cdr SUFFIX) :command), not oref.
 
+## Prompt delivery from a picker
+
+1. Enable Vertico in the isolated frame. Use a fresh conversation per
+   case with a ready session and one recorded user entry. For a busy
+   turn, set `mentat--session-active-prompt` on the session. Changing
+   the displayed status alone does not exercise the active request path.
+2. Stub `mentat--rpc-call` to capture the command and return a request ID.
+   Drive both minibuffers in one macro. For a saved prompt named `walk`
+   with a `$1` placeholder, use
+   `(execute-kbd-macro (kbd "; w a l S-<return> t e s t s RET"))`.
+   Check the expanded `message` and the delivery chosen in the first
+   minibuffer. To exercise the race, start the turn during argument entry.
+3. Inspect `mentat--buffer-queued-submissions` and `mentat--buffer-entries`
+   before acknowledging the request. An idle send adds a transcript entry
+   without queueing. A busy send adds a queued submission. Check the RPC
+   `streamingBehavior` for `steer` or `followUp` only after distinguishing
+   those paths. An idle prompt can also specify `steer` in case Pi starts
+   work before it receives the request.
+
 ## Embark actions in a picker
 
 1. Check the live launch key, `embark-act` binding, `embark-prompter`,
