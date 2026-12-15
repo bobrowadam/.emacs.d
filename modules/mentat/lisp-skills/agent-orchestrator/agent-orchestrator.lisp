@@ -174,7 +174,10 @@ Read each applicable reference before the operation:
   sessions directly, so a state carried over from an earlier report goes
   stale without a new message to this session.
 - Missing replies, compaction, earlier decisions, takeover or parent restoration:
-  references/session-recovery.md.
+  references/session-recovery.md. A \"run ended without a complete final
+  response\" notice counts: a provider error such as a usage limit has a
+  standing recovery there (recreate on another provider), so act on it
+  instead of asking Bob.
 - UI handoffs, mockups, streaming or visual acceptance:
   references/ui-handoffs.md. Isolate home, registry and Pi paths before
   loading Mentat for fixture writes.
