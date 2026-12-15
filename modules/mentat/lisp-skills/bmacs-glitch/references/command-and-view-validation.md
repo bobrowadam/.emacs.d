@@ -146,11 +146,18 @@ without restricting the eligible recipients.
 1. Trace the binding through button dispatch to the actual visit. Check
    which buffer and window are current at `xref-push-marker-stack`: a
    picker or sidebar can change the origin before a shared opener runs.
-2. In isolated Bmacs, start partway through an earlier reply. Record
+2. In isolated Bmacs, use a replay or populate a synthetic transcript with
+   `(vui-stream-append (mentat--buffer-stream view) (vui-text text))`, then
+   `(vui-flush-sync)` and `(redisplay t)`. Use the stream for updates while
+   away too. A sidebar or split can trigger a width-dependent rerender that
+   erases text inserted directly into the buffer. Verify the original reply
+   still exists before diagnosing a lost position.
+   Start partway through an earlier reply. Record
    selected window, buffer, point, `window-start`, `(window-vscroll nil t)`
    and per-window follow state. Exercise same- and other-window visits
-   separately. Confirm one new history marker at the origin, not just
-   that the destination opened. A fold or preview may not navigate.
+   separately. Check the top marker's buffer and position rather than just
+   stack growth: xref coalesces equal markers. A disclosure, temporary
+   preview or external browser launch should leave history unchanged.
 3. Run `(execute-kbd-macro (kbd "M-,"))`, then compare the recorded state
    after redisplay. If it differs, inspect point on entry to and exit from
    `xref-after-return-hook`, then after follow repair. Xref saves a point
@@ -158,9 +165,9 @@ without restricting the eligible recipients.
    the final point nor the scroll position.
 4. Test back and forward separately with output arriving while away, both
    for a paused reader and an active follower. Both directions run the same
-   return hook, but a forward test does not establish back behavior. For a
-   follower, restoring the old end and tracking new output are different
-   outcomes; check which the requested navigation promises.
+   return hook, but a forward test does not establish back behavior. For
+   Mentat jumps, expect readers to recover point and viewport with follow
+   suspended, and followers to reach the new end with follow still active.
 
 ## Prompt delivery from a picker
 
