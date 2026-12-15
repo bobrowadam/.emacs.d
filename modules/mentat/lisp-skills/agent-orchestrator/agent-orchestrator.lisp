@@ -1,6 +1,6 @@
 (defpackage #:agent-orchestrator
   (:use #:cl)
-  (:export #:latest-reply)
+  (:export #:latest-reply #:sweep-worktrees)
   (:documentation
    "Coordinate Mentat sessions within the focus Bob sets. Ask one focused
 question if the boundary is unclear. Keep the same focus until Bob changes it.
@@ -149,6 +149,13 @@ sessions start jobs too, so a guessed next ID can wait on theirs.
 
 Wait for Bob's choice before implementing an option. Never move his point,
 change his view or force closure. Preserve uncommitted work and transcripts.
+After every merge or finished task, and at the start of every status
+report, run (agent-orchestrator:sweep-worktrees \"/Users/bob/source/mentat\"),
+or the project's main checkout. It is read-only. Finish any approved cleanup
+it shows incomplete, as references/activation-and-cleanup.md describes, and
+list other leftovers in the report by class, since finished work otherwise
+piles up unnoticed. Never clean them without Bob's approval.
+
 Get authorization before merges, cleanup or restarts, and Bob's separate
 approval for Pi reloads. Verify evidence against the exact task and tip;
 distinguish reported from verified results, merged from live, and cleanup
@@ -217,3 +224,47 @@ that moved checkouts has one transcript per directory."
       (destructuring-bind (time . text) latest
         (format nil "[~a] ~a" time
                 (subseq text 0 (min max-chars (length text))))))))
+
+(defun git-lines (directory &rest args)
+  "Return the output lines of git ARGS run in DIRECTORY, or NIL on failure."
+  (multiple-value-bind (output error-output status)
+      (uiop:run-program (list* "git" "-C" (namestring directory) args)
+                        :output :string :error-output :string :ignore-error-status t)
+    (declare (ignore error-output))
+    (when (zerop status)
+      (remove "" (uiop:split-string output :separator '(#\Newline))
+              :test #'string=))))
+
+(mentat-kernel:define-skill-helper sweep-worktrees (repository &key (main "main"))
+  "Classify every linked worktree of REPOSITORY against local branch MAIN.
+Read-only. Return a list of plists, one per worktree, with :PATH, :BRANCH,
+:CLASS, :UNMERGED (commits git cherry finds missing from MAIN), :DIRTY
+(changed or untracked paths), :AGE of the last commit and :SESSIONS, a list
+of (name session-id live) registered in that directory. :CLASS is :MERGED
+when nothing is unmerged or dirty, else :UNMERGED or :DIRTY (dirty wins)."
+  (let ((worktrees '()) (path nil))
+    (dolist (line (git-lines repository "worktree" "list" "--porcelain"))
+      (cond ((uiop:string-prefix-p "worktree " line)
+             (setf path (subseq line 9)))
+            ((uiop:string-prefix-p "branch refs/heads/" line)
+             (push (cons path (subseq line 18)) worktrees))
+            ((string= line "detached")
+             (push (cons path nil) worktrees))))
+    (loop for (dir . branch) in (rest (reverse worktrees))
+          for unmerged = (if branch
+                             (count-if (lambda (l) (uiop:string-prefix-p "+" l))
+                                       (git-lines repository "cherry" main branch))
+                             0)
+          for dirty = (length (git-lines dir "status" "--porcelain"))
+          collect (list :path dir :branch branch
+                        :class (cond ((plusp dirty) :dirty)
+                                     ((plusp unmerged) :unmerged)
+                                     (t :merged))
+                        :unmerged unmerged :dirty dirty
+                        :age (first (git-lines dir "log" "-1" "--format=%cr"))
+                        :sessions (map 'list
+                                       (lambda (row)
+                                         (list (gethash "name" row)
+                                               (gethash "session_id" row)
+                                               (gethash "live" row)))
+                                       (sessions:list-sessions :directory dir))))))
