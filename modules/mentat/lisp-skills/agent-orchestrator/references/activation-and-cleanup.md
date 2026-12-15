@@ -15,7 +15,8 @@ number: sessions share the job counter, so a guess can wait on another
 session's job. Bind it and wait in one form,
 `(let ((j (start-job ...))) (list j (wait-job j :timeout 580)))`, not in
 a separate call of the same parallel batch, where WAIT-JOB can run before
-START-JOB registers the ID and fail with "No job". If the outer call fails, check `git merge-base --is-ancestor
+START-JOB registers the ID and fail with "No job". If the outer call
+fails, check `git merge-base --is-ancestor
 TIP main`, the activation result and cleanup before retrying: the branch
 may already be merged and deleted.
 
