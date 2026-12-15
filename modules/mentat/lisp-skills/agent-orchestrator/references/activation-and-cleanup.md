@@ -49,6 +49,11 @@ and can override the new behavior. A change applied only when an object is
 created, such as a buffer name or a buffer-local setting, leaves existing
 buffers in the old state: apply it to them with EMACS-EVAL after the merge
 and report that, or Bob sees no effect until his sessions restart.
+The same probe applies to a change in Bob's config module
+`~/.emacs.d/modules/mentat/bob-mentat.el`: `(bob/compile-and-load-init-file)`
+does not reload it once `use-package` has loaded it, so after Bob reports
+a config reload, check a changed value with EMACS-EVAL and, if stale,
+`(load "~/.emacs.d/modules/mentat/bob-mentat.el" nil t)`.
 
 When a task's final reply is only a short note, its full report is in an
 earlier reply: read the transcript's assistant texts before verifying or
