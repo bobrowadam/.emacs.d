@@ -37,4 +37,23 @@
    than wherever hoisting lands, then link every service's AGENTS.md and
    skill to that root copy and check each relative link resolves. Rename
    old API names in kept service conventions; verify the new names and
-   subpath exports against the installed package before writing them."))
+   subpath exports against the installed package before writing them.
+8. Before calling the port behavior-preserving, diff the defaults of every
+   replaced entry point, because green typecheck and tests miss changed
+   defaults. Effect 4: ConfigProvider.fromEnv reads empty variables as
+   absent, so an empty flag silently takes its withDefault and an empty
+   required string fails; pass { preserveEmptyStrings: true } from one
+   shared helper used by every entry point, and test an explicitly empty
+   variable. HttpRouter.serve adds a per-request logger (every health
+   probe) and logs the listen address unless disableLogger: true; drop
+   HttpServer.withLogAddress wrappers to avoid a duplicate.
+9. Rewire tooling outside the workspace when its compiler or linter
+   changes: grep Dockerfile*, skaffold, lefthook.yml and root package.json
+   scripts for the old binary (plain tsc, biome). Local watch containers
+   must run the workspace's watch script so plugin diagnostics apply, and a
+   workspace excluded from the root formatter needs its own pre-commit
+   command and root lint/format script entries. Lefthook's default glob
+   needs at least one directory for **/, so list both dir/*.ts and
+   dir/**/*.ts; prove the command runs by staging a misformatted file and
+   running npx lefthook run pre-commit (--file and --all-files still skip
+   {staged_files} commands), then restore the file."))
