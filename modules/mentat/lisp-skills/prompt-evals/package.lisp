@@ -2,7 +2,9 @@
   (:use #:cl)
   (:documentation "Measure how a system prompt change affects an agent's replies.
 
-Start with small manual iterations in the local web app. Pick one behavior,
+For Mentat transcript analysis, use references/follow-along.md.
+For the research web app, start with small manual iterations locally.
+Pick one behavior,
 predict the result and test before proposing the smallest justified change.
 A change to a prompt, model or reasoning effort is a direction decision,
 even locally for Bob to try: propose it with the evidence and wait for his

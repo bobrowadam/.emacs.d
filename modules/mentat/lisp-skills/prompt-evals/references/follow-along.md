@@ -1,3 +1,27 @@
+## Mentat reply length
+
+1. Sample JSONL under both `~/.pi/{agent,agent-private}/sessions/`.
+   Filter assistant messages by timestamp and `message.model`, not file
+   mtime or the current session model. Deduplicate copied history by
+   timestamp and content. State the window, sampling limits and counts.
+2. Count `text` blocks in `stopReason: stop` replies separately from
+   progress prose in `toolUse` messages. Drop `mentat-refs` and
+   `mentat-outcome` fences from visible words, retain link labels and
+   report hidden output separately. Measure question cards as rendered
+   or report them separately; their JSON is not what Bob reads.
+3. Compare median and p90 by task type and role. Inspect adjacent turns
+   before labeling repeated phrases or bullets as padding. Separate
+   automatic notifications from Bob's follow-ups. Check `message.provider`
+   and `message.thinkingLevel`; different task mixes confound effort
+   comparisons.
+4. Match the run's `prompt-observability-prompt` record to the reply.
+   `data.effectiveSystemPrompt` shows Pi's instructions. Check the installed
+   bridge's preset, effort mapping and thinking display before claiming
+   what reached the model. A Pi transcript alone is not a frozen provider
+   request. Label manual rewrites as examples, not measured improvements.
+
+## Research web app
+
 When Bob tests by hand and asks you to follow along, find his
 newest chat in the local sessions table and read its text parts
 after each turn; wait for the assistant row, since it appears
