@@ -50,6 +50,13 @@ since.  Check that a recent fix is present with git merge-base
 --is-ancestor SHA HEAD, and confirm a commit message's claim, such as a
 raised timeout, against the constant on origin/main before citing it.
 
+When Bob approves merging a Mentat topic but the current session must
+keep its worktree, verify the tree is clean and HEAD is the tested commit.
+Create an unchecked-out local branch with git branch UNIQUE-NAME HEAD,
+then run (mentat-checks:merge \"UNIQUE-NAME\").  Cleanup targets the merged
+branch, so the original branch, worktree and session remain.  Report that
+explicitly; this is not a substitute for requested cleanup.
+
 A Mentat worktree created from another project's session merges only from
 a session in the Mentat checkout, because MENTAT-CHECKS:MERGE uses the
 calling session's directory.  Once Bob approves the merge, start a
