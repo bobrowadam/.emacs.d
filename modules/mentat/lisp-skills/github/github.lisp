@@ -12,11 +12,11 @@ reviews, merges, closes, labels and other mutations need Bob's approval for
 the exact action.  Never retry a failed or cancelled mutation without first
 checking remote state.
 
-Use authenticated gh directly for PRs, diffs, checks, reviews, general
-comments and decisions without inline comments. Never print or pass tokens.
-`gh pr review --approve` pins no commit: in the same command verify the PR
-is open and its full head SHA equals the reviewed SHA before approving.
-Re-review new commits if it moved. Approval does not merge.
+Use authenticated gh directly for PRs, diffs, checks, reviews and general
+comments. Never print or pass tokens.  Submit review decisions, including
+a plain approval with no comments, with SUBMIT-INLINE-REVIEW, which pins
+the reviewed SHA; `gh pr review --approve` pins no commit.  Re-review new
+commits if the head moved. Approval does not merge.
 
 After pushing, start a read-only check watch on the SHA from `git rev-parse
 HEAD` run AFTER the push finishes, never in parallel or by branch/latest run.
@@ -132,8 +132,6 @@ Signal an error with gh's message when it fails.  A cancelled call stops gh."
     (error "Provide owner/repo, a positive PR number, the full commit SHA and a review event."))
   (unless (or (and (equal event "APPROVE") (null body)) (str:non-blank-string-p body))
     (error "Provide a nonblank review body for COMMENT and REQUEST_CHANGES."))
-  (unless comments
-    (error "Provide at least one inline comment, or use gh pr review to approve without one."))
   (mapcar (lambda (comment)
             (destructuring-bind (&key path line body (side "RIGHT")) comment
               (unless (and (str:non-blank-string-p path) (integerp line) (plusp line)
@@ -185,8 +183,8 @@ Signal an error with gh's message when it fails.  A cancelled call stops gh."
                              &key body)
   "Submit an authorized review with inline COMMENTS, pinned to REVIEWED-COMMIT.
 Refuse a closed PR, a changed head or a line outside the diff before
-posting.  EVENT is APPROVE,
-COMMENT or REQUEST_CHANGES.  Return a plist with :state, :url and :comments,
+posting.  EVENT is APPROVE, COMMENT or REQUEST_CHANGES.  COMMENTS may be
+NIL, as for a plain approval.  Return a plist with :state, :url and :comments,
 a list of (path url).  Never retry a failed or cancelled call."
   (let* ((comments (check-arguments repository pull-number reviewed-commit event comments body))
          (endpoint (format nil "repos/~A/pulls/~D" repository pull-number))
@@ -199,7 +197,7 @@ a list of (path url).  Never retry a failed or cancelled call."
     (unless (equal head reviewed-commit)
       (error "PR head changed: reviewed ~A, current ~A. Nothing was submitted."
              reviewed-commit head))
-    (check-comment-lines endpoint comments)
+    (when comments (check-comment-lines endpoint comments))
     (let* ((payload (to-json (apply #'obj "commit_id" reviewed-commit "event" event
                                     "comments" (coerce comments 'vector)
                                     (and body (list "body" body)))))

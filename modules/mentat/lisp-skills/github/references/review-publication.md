@@ -4,7 +4,7 @@ PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
 anything to GitHub.
 
 Inline reviews: call SUBMIT-INLINE-REVIEW to send line comments together
-with an approved decision.  Publish only comments and a decision the user
+with an approved decision, or NIL comments for a decision alone.  Publish only comments and a decision the user
 authorized; approval does not merge the PR.  REVIEWED-COMMIT is the full SHA
 actually reviewed.  Each comment is a plist (:path P :line N :body B
 [:side "LEFT"|"RIGHT"]).  RIGHT, the default, uses new-file line
@@ -18,14 +18,11 @@ reviews first.  When Bob says to approve a review report that has
 findings, approve with each finding as an inline comment (severity,
 problem, impact, suggested fix) on its anchored line, and put minor notes
 that are not findings in the review body; a report without findings
-gets a plain approval with no comments, posted with gh pr review
---approve behind the open-and-head-SHA check, since SUBMIT-INLINE-REVIEW
-refuses an empty comment list:
+gets a plain approval with no comments:
 
-  read -r st head < <(gh pr view N --json state,headRefOid \
-    -q '"\(.state) \(.headRefOid)"')
-  [ "$st" = OPEN ] && [ "$head" = REVIEWED-SHA ] && gh pr review N --approve
-  When Bob says he posted a
+  (submit-inline-review "owner/repo" N "REVIEWED-SHA" "APPROVE" nil)
+
+When Bob says he posted a
 review himself or through another session, confirm it on GitHub with
 gh api .../pulls/N/reviews, filtered to his login, before closing that
 review's session and worktree: the review can land on a sibling PR or
