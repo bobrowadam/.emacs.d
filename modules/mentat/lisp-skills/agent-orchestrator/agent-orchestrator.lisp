@@ -145,7 +145,8 @@ Read each applicable reference before the operation:
 - UI handoffs, mockups, streaming or visual acceptance:
   references/ui-handoffs.md. Isolate home, registry and Pi paths before
   loading Mentat for fixture writes.
-- Bug acceptance, robustness recommendations, local merge status, PR merge
+- Bug acceptance, performance comparisons, robustness recommendations,
+  local merge status, PR merge
   handoff, integration or runtime compatibility: references/validation-and-integration.md.
   Check ancestry, dry merge, strict checks and reload compatibility before
   merging. Agree on a rollout first if mixed versions are unsafe.

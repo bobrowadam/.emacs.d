@@ -8,6 +8,19 @@ merge below. Report what is ready, what still needs checks or a decision,
 and what already landed; a clean dry merge proves only that Git can combine
 the trees.
 
+For a performance fix, give the task session the actual slow cases and
+an acceptable response time. Ask it to compare the baseline and each
+candidate on the same inputs, data and filters. A fast local benchmark
+can screen options but cannot show whether the slow requests improved.
+Get approval before production replay. Keep it read-only, one request at
+a time, with strict timeouts. Separate query time from end-to-end waits.
+
+Compare speed and result quality per case. Never pair one query's time
+with another's accuracy. For search, distinguish matching every term
+from relevance. If the baseline times out, report the comparison as
+unknown. Among options that meet the target, favor preserving results
+rather than shaving milliseconds off already fast requests.
+
 Before recommending another robustness fix for a mechanism that keeps
 failing, check what its failures were. If none came from the risk the
 mechanism guards against, and all came from the mechanism itself, propose
