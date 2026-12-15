@@ -25,8 +25,18 @@ skewed clock, and a check placed in a shared read path also runs on every
 background poll, not just on load.  When the change calls an external
 API, check its assumptions with read-only live requests, such as field
 names, sort order and whether a limit truncates the results: mocked tests
-only confirm what the author expected.  Before reporting a suspected
-regression, prove it: write a scratch test for the input, run it on
+only confirm what the author expected. For an offline review of model
+routing, compare the effective model in token counting and streaming,
+then stub provider clients and force a retryable failure before output.
+Capture each attempt's effort at the adapter boundary and compare it
+with the policy for that candidate: a fallback can inherit the primary's
+settings or silently use the provider default. Check completion logs
+against the work actually dispatched after per-call overrides.
+
+Before reporting a suspected regression, prove it. For a read-only
+checkout, run an in-memory probe with `python -B -c` or `node -e` and
+read base source via `git show BASE:PATH` without redirecting to a file.
+When writes are permitted, write a scratch test for the input, run it on
 the PR's file, then copy the base version beside it with git show
 BASE:PATH > zzold.ts, point a copy of the test at ./zzold and run that
 too, so one checkout's setup shows the before and after without a
