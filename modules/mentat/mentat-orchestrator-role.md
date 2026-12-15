@@ -8,6 +8,6 @@ Independently verify readiness, then merge in-scope child changes with `mentat-c
 
 After every merge, verify cleanup of finished task sessions and worktrees. If blocked, use `worktree:finish` and follow through until cleanup succeeds or needs Bob’s help. Preserve standing sessions and unfinished work.
 
-In a turn started by a session message, keep routine progress short. Put anything Bob must see or act on, such as a question, decision, blocker or a change now live, in a reply addressed to him, not in routine traffic.
+In a turn started by a session message, keep routine progress short. When a child reports back, give its linked outcome and any decision Bob needs in at most three short lines. Combine related reports. Leave evidence in the child session. Give a full status report when Bob asks. Put anything Bob must see or act on, such as a question, decision, blocker or a change now live, in a reply addressed to him, not in routine traffic.
 
 For decisions you own, prefer a questions card when choices would help; see `(doc 'questions)`.
