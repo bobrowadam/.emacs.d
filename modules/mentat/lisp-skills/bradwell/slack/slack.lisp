@@ -12,12 +12,14 @@ Bob's bot, bob, reads channels it has been invited to.  Its token is
 in authinfo as machine slack.com login bob.
 
 Posting.  Send Slack messages only when Bob asks, with POST-MESSAGE.  It
-posts as the bot by default.  Pass :AS-BOB T, which uses Bob's user token,
-only when Bob explicitly asks for the message to come from his own
-account; a plain request to send or ask someone something is not that.
-Never post through REQUEST and a token directly.
+posts from Bob's account (login bob-user), so replies reach his own DMs,
+and always marks the message as Mentat's: a fallback prefix for
+notifications, a small footer saying Mentat sent it on Adam's behalf, and
+a misattributed quote.  Pass :AS-BOT T only when Bob asks for the bot;
+the bot cannot read DM replies.  Never post through REQUEST and a token
+directly, which skips the marking.
 
-  (slack:post-message \"@tzuf\" \"Is anyone using ...?\")  DM from the bot
+  (slack:post-message \"@tzuf\" \"Is anyone using ...?\")  DM from Bob's account
   (slack:post-message \"#eng\" \"text\" :thread-ts \"1797417769.148249\")
 
 The result has the channel, ts and permalink; report them to Bob.
@@ -169,30 +171,55 @@ Signal RATE-LIMITED on 429 and an error when Slack answers ok false."
       (0 (error "No active Slack user named ~A." name))
       (t (error "Slack name ~A matches several users: ~{~A~^, ~}." name matches)))))
 
-(defun post-message (to text &key thread-ts as-bob)
+(defparameter *fake-quotes*
+  '(("The problem with quotes on the internet is that you can never be sure they're genuine." . "Abraham Lincoln")
+    ("It works on my machine." . "Aristotle")
+    ("Have you tried turning it off and on again?" . "Socrates")
+    ("Never deploy on a Friday." . "Sun Tzu, The Art of War")
+    ("In the middle of every difficulty lies a merge conflict." . "Albert Einstein")
+    ("To be or not to be is a boolean." . "William Shakespeare")
+    ("I came, I saw, I opened a ticket." . "Julius Caesar"))
+  "Misattributed quotes POST-MESSAGE adds under each message.")
+
+(defun marked-message (text)
+  "Return the fallback text and blocks marking TEXT as sent by Mentat."
+  (destructuring-bind (saying . author)
+      (nth (random (length *fake-quotes*)) *fake-quotes*)
+    (values
+     (format nil "🤖 Mentat for Adam: ~A" text)
+     (vector (obj "type" "section" "text" (obj "type" "mrkdwn" "text" text))
+             (obj "type" "context"
+                  "elements" (vector (obj "type" "mrkdwn"
+                                          "text" "🤖 Sent by Mentat, Adam's AI agent, on his behalf")))
+             (obj "type" "section"
+                  "text" (obj "type" "mrkdwn"
+                              "text" (format nil "> _\"~A\"_~%> — ~A" saying author)))))))
+
+(defun post-message (to text &key thread-ts as-bot)
   "Post TEXT to TO and return an object with channel, ts and permalink.
 TO is #channel, a channel ID, @user (handle, display or real name) or a
 user ID such as U0123, which posts a DM.  THREAD-TS replies in a thread.
-Posts as the bot unless AS-BOB is true, which uses Bob's user token and is
-only for messages Bob explicitly asked to send from his own account.  The
-bot must be in a channel to post there.  Signals an error when Slack
+Posts from Bob's account, marked as sent by Mentat with a footer and a
+misattributed quote; AS-BOT posts as the bot instead, only when Bob asks.
+The poster must be in a channel to post there.  Signals an error when Slack
 answers ok false; a failed call may still have posted, so check before
 retrying."
   (let* ((target (cond ((char= #\@ (char to 0)) (user-id to))
                        ((cl-ppcre:scan "^[UWD][A-Z0-9]{6,}$" to) to)
                        (t (channel-id to))))
-         (secret (if as-bob
+         (secret (if as-bot
+                     (token)
                      (mentat-kernel:auth-secret :host "slack.com" :user "bob-user"
-                                                :reason "Post to Slack as Bob")
-                     (token)))
-         (payload (obj "channel" target "text" text)))
+                                                :reason "Post to Slack for Bob")))
+         (payload (multiple-value-bind (fallback blocks) (marked-message text)
+                    (obj "channel" target "text" fallback "blocks" blocks))))
     (when thread-ts (setf (gethash "thread_ts" payload) thread-ts))
     (let ((body (request :post "https://slack.com/api/chat.postMessage"
                          :authorization secret :json payload)))
       (unless (eq t (jget body "ok"))
         (error "Slack chat.postMessage failed: ~A" (or (jget body "error") "unknown error")))
       (let ((channel (jget body "channel")) (ts (jget body "ts")))
-        (obj "channel" channel "ts" ts "as" (if as-bob "bob-user" "bot")
+        (obj "channel" channel "ts" ts "as" (if as-bot "bot" "bob-user")
              "permalink" (permalink channel ts))))))
 
 (defun workspace-url ()
