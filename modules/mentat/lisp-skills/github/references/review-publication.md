@@ -44,7 +44,12 @@ reviews first.  When Bob says to approve a review report that has
 findings, approve with each finding as an inline comment (severity,
 problem, impact, suggested fix) on its anchored line, and put minor notes
 that are not findings in the review body; a report without findings
-gets a plain approval with no comments.  For Bradwell reviews Bob has
+gets a plain approval with no comments.  From a coordinating session,
+delegate each such post to the PR's review session with sessions:send
+(:title, :status :followup), naming the live head SHA and telling it not
+to post if that differs from the SHA it reviewed: the review session
+holds the findings and their diff anchors, and the coordinator only
+cleans up after the review URL comes back.  For Bradwell reviews Bob has
 given standing approval to publish a zero-finding approve verdict: when a
 review session reports approve with no findings, submit the plain
 approval at its reviewed SHA right away and call worktree:finish on its
@@ -65,6 +70,9 @@ gh api .../pulls/N/reviews, filtered to his login, before closing that
 review's session and worktree: the review can land on a sibling PR or
 not at all, so report the mismatch and keep the session until he
 confirms.  Before reporting review status or posting a ready report,
+or when Bob asks whether a PR was already approved, read gh pr view N
+--json state,headRefOid,reviews filtered to the login from gh api user,
+so "waiting on Bob" means no review of his is on GitHub, and
 compare each PR's live head with its reviewed SHA; when it moved, git
 fetch origin pull/N/head, read git log OLD..NEW, and ask the existing
 review session to re-review that range: a merge from main can resolve
