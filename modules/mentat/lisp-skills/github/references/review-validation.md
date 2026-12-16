@@ -60,6 +60,17 @@ SHA --json databaseId,headSha,name,conclusion,url` with the full reviewed
 SHA instead: the PR may already point at a follow-up push. Inspect
 `gh run view RUN --json jobs` for the relevant jobs and steps. Report
 what ran at that SHA separately from any tests you ran locally.
+A green job does not mean the PR's tests ran: grep `gh run view --job
+JOB --log` for each changed test file and look for `s` marks, since
+DB-gated suites skip silently when CI never sets their env var (such as
+knowledge-py tests gated on UPLOAD_TEST_DATABASE_URL). Read the file's
+skip condition, then run the skipped tests locally against a disposable
+database: `docker run -d --rm --name NAME -p 127.0.0.1:PORT:5432` with
+the host, port and database name the guard demands, run the worktree's
+.venv/bin/python -m pytest -rs with the URL added to the
+pytest-environment below, confirm nothing skipped, then stop that
+container. Never point the tests at a container you did not start.
+Report the CI skip as a validation gap.
 
 For a scratch Python probe in a review checkout, run the worktree
 root's .venv/bin/python, where bradwell-dev:TEST syncs, from the service
