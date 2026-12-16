@@ -80,7 +80,8 @@ See references/tool-deferral.md for loading tool schemas on demand per
 provider and checking that the prompt cache survives.
 See references/prompt-cache-and-token-counting.md for turn-start cache
 misses, placing injected context such as pins and per-run goals,
-input-token estimates, subscription token burn, token jumps after
+input-token estimates, subscription token burn, compaction cost replay,
+token jumps after
 a Pi model switch, and sizing Bedrock TPM headroom before a model switch.
 See references/model-migration-audit.md to map a new model's prompting or
 migration guide onto Bradwell's call paths and measure stop reasons.

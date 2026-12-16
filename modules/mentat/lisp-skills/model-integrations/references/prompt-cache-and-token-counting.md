@@ -243,6 +243,30 @@ issue separately and leave the cache fix open with the measured cause.
 Mentat already receives per-message `cacheRead`/`cacheWrite` over Pi RPC
 (parsed in mentat-events.el), so live warnings can use the same split.
 
+## Comparing compaction thresholds offline
+
+1. Find the prior comparison in `todo.org` and saved sessions. Check which
+   thresholds it actually tested. A result against raising the threshold
+   doesn't rule out savings below it. Remeasure the first prompt and its
+   cache writes after a reset: smaller tails shorten the payback period.
+2. Use the deduplicated usage above. Preserve branch order, gaps and model
+   boundaries. Separate warm resets from idle, manual and unknown resets;
+   `tokensBefore` alone doesn't identify the trigger. Check which handlers
+   fire mid-run versus between prompts. Don't treat Pi's `keepRecentTokens`
+   as retained history when Ledger replaces the whole branch with a tail.
+3. Replay observed between-request growth at the current settings first.
+   At real resets the size drop isn't negative growth: estimate the missing
+   increment from comparable uninterrupted rounds. Model a simulated reset
+   using the measured next-prompt size and surviving prefix, not a full
+   rewrite. Compare simulated reset counts, reads and writes with actuals;
+   report the discrepancy before interpreting small differences.
+4. Sweep both sides of the effective threshold, holding idle policy fixed.
+   Test sensitivity to reset size, cache survival and unrelated writes.
+   Compare total cost including output, not just tokens removed. Report
+   extra resets alongside savings. Fixed-work replay can't predict extra
+   retrieval, repeated work or quality loss; recommend a reversible trial
+   rather than claiming an optimum or a subscription quota saving.
+
 ## Checking a bridge session's cache after compaction
 
 1. `cd` into `DIR/projects/-Users-...` before listing: project directories
@@ -327,17 +351,19 @@ context go in a Pi request.
 
 Measured on claude-bridge/claude-opus-5-5 vs openai-codex/gpt-6.3-astra:
 the same content costs 1.66x tokens on Claude; Claude Code's preset adds
-about 1.2k and the bridge about 0.9k more. Budgets and compaction
-thresholds therefore cover about 40% less text on Claude.
+about 1.2k and the bridge about 0.9k more. On this sample, equal provider-token
+limits cover about 40% less text on Claude. Ledger tail, pin and retrieval
+caps use `ceil(text.length / 4)` in `mentat-ledger-core.ts`: they preserve
+the same text across providers, though its token cost changes.
 
-To change where a model compacts, change both limits. Pi compacts at the
+Check both limits; change only those that block the intended threshold. Pi compacts at the
 context window minus the model's `reserveTokens` override in the profile's
 `settings.json`. The Ledger compacts at the smaller of
 `MENTAT_LEDGER_COMPACT_TOKENS` (default 150k) and 50% of the window, so a Pi
 threshold above 150k has no effect unless the variable rises too. Set it in
 Bob's Emacs config and with `setenv` in the running Emacs. Open sessions keep
 their spawn environment until they restart, and `mentat-reload-all` doesn't
-change it. Ledger text budgets count characters and need no per-model change.
+change it.
 
 ## Triaging a cache-break alert
 
