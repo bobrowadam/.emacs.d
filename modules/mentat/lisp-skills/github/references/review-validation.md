@@ -44,6 +44,11 @@ A service can allow specific writes even when the credential says
 stored action the service executes. Check whose approval the service
 requires. A prompt asking for consent does not enforce that decision.
 
+For revocation, distinguish unlinking an account from withdrawing an
+organization's grant. Trace each decision through cache expiry and
+invalidation before calling it immediate: a fresh link lookup can still
+use a cached grant. Check when queued and scheduled work rechecks access.
+
 For retention claims, follow one message into each copy, including retry
 records, attachments, derived memories and tool traces. Match each copy
 to its own deletion trigger. Clearing a worker's payload says nothing
