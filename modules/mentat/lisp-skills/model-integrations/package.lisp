@@ -79,7 +79,7 @@ See references/codex-app-server.md for Codex profiles and a turn probe.
 See references/tool-deferral.md for loading tool schemas on demand per
 provider and checking that the prompt cache survives.
 See references/prompt-cache-and-token-counting.md for turn-start cache
-misses, placing injected context such as pins in system messages,
+misses, placing injected context such as pins and per-run goals,
 input-token estimates, subscription token burn, token jumps after
 a Pi model switch, and sizing Bedrock TPM headroom before a model switch.
 See references/model-migration-audit.md to map a new model's prompting or

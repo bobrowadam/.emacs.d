@@ -269,13 +269,19 @@ Mentat already receives per-message `cacheRead`/`cacheWrite` over Pi RPC
 Use this when designing where pins, goals, reminders or other injected
 context go in a Pi request.
 
-1. Keep the system prompt static. Put content that changes rarely in a
-   separate system message after it, and change that content only at
-   compaction, when the prefix is rebuilt anyway. Content the user marks
-   while it is still in the history should take effect at the next
+1. Keep the system prompt static. Render content that changes rarely,
+   such as Ledger pins, at compaction, when the prefix is rebuilt anyway,
+   in user-side text such as the compaction summary. Content the user
+   marks while it is still in the history should take effect at the next
    compaction: injecting it earlier duplicates it and moves the cache
-   boundary.
-2. Check per model whether the installed Pi sends that message natively.
+   boundary. On Claude routes prefer this over a system message (step 3),
+   which costs a system-prompt cache write whenever the set changes.
+2. Know the two Pi message kinds. An extension's custom message
+   (`sendMessage`) always reaches the model as a user-role message on
+   every provider (`convertToLlm` in `pi-coding-agent/dist/core/messages.js`),
+   so it extends the history and keeps the cache, but needs a label saying
+   Mentat wrote it. Only system-role messages depend on the model; the
+   Anthropic API has no mid-conversation system role. Check per model whether the installed Pi sends that message natively.
    Read `compat.supportsMidConvoSystemMessages` from
    `pi-ai/dist/providers/data/<provider>.json` with a `node -e` script.
    When it is false, `utils/transcript.js` (`resolveTranscript`) merges
@@ -286,10 +292,13 @@ context go in a Pi request.
    changed set rewrites that cached block once. An unchanged set leaves
    it byte-identical.
 4. Put bounded per-turn content, such as runtime signals or a repeated
-   goal, next to the latest user message, once per prompt rather than
-   per tool round. The bridge expects earlier messages to stay
-   byte-identical. Probe before replacing an earlier copy, and otherwise
-   append and freeze each copy.
+   goal, next to the latest message, once per run rather than per tool
+   round. Append it and freeze each copy in a custom session entry keyed
+   to its anchor message, as `mentat-runtime-signals.ts` does: replacing an
+   earlier copy changes an earlier message, which breaks the cache and
+   the bridge's byte-identical history sync. The cost is one copy per run
+   kept until compaction, so repeat only short text, such as a goal, and
+   leave larger sets such as pins to compaction.
 
 ## Explaining a token jump after a Pi model switch
 
