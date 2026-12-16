@@ -31,6 +31,8 @@ directly, which skips the marking.
   (slack:post-message \"#eng\" \"text\" :thread-ts \"1797417769.148249\" :fake-quote ...)
 
 The result has the channel, ts and permalink; report them to Bob.
+Address people by their Slack name, such as @Shush or @tzuf, not a
+GitHub login such as gist-shush, which Slack does not know.
 
   (slack:subscribe session-id '(\"#production-alerts\" \"#deployment-notifications\"))
   (slack:unsubscribe session-id)            all channels, or pass a list
