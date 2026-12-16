@@ -47,7 +47,8 @@ related symptom just to pass the gate.
 CREATE-ISSUE makes a BRA issue assigned to Bob and changes nothing else.
 After a failed or canceled request, look for the approved issue before
 retrying. CREATE-ISSUE also refuses an exact title Bob used in the last day.
-Find label names with LINEAR:LIST-LABELS.
+Find label names with LINEAR:LIST-LABELS. Pass :PARENT \"BRA-123\" to create a
+sub-issue of that issue.
 
 START fetches or creates the issue, fetches origin/main, creates a worktree
 on a branch named from the issue, links shared files, starts dependency setup
@@ -177,18 +178,22 @@ npm install && npm run build:services-common"
   (unless (listp labels) (error "Labels must be a list of names, not ~S." labels))
   (dolist (label labels) (require-text label "Label name")))
 
-(defun create-issue (title description &key project labels)
+(defun create-issue (title description &key project labels parent)
   "Create an approved BRA issue assigned to Bob and return its details.
 PROJECT is an optional project name; LABELS an optional list of exact label
-names.  Refuse a title Bob already used for a BRA issue in the last day."
+names; PARENT an optional parent issue identifier, making it a sub-issue.
+Refuse a title Bob already used for a BRA issue in the last day."
   (check-issue-fields title description project labels)
+  (when parent (require-text parent "Parent issue"))
   (let ((duplicates (recent-duplicates title)))
     (when (plusp (length duplicates))
       (error "You created ~A with this title in the last day (~A); refusing to create a duplicate."
              (jget duplicates 0 "identifier") (jget duplicates 0 "url"))))
   (let* ((data (linear:graphql
-                "query ($team: String!, $project: String!, $labels: [String!]!, $byProject: Boolean!, $byLabel: Boolean!) {
+                "query ($team: String!, $project: String!, $labels: [String!]!, $parent: String!,
+                        $byProject: Boolean!, $byLabel: Boolean!, $byParent: Boolean!) {
                    viewer { id }
+                   issue(id: $parent) @include(if: $byParent) { id }
                    teams(first: 2, filter: { key: { eq: $team } }) { nodes { id } }
                    projects(first: 20, filter: { name: { eq: $project } }) @include(if: $byProject) {
                      nodes { id teams { nodes { id } } }
@@ -198,7 +203,8 @@ names.  Refuse a title Bob already used for a BRA issue in the last day."
                    }
                  }"
                 (obj "team" *team-key* "project" (or project "") "labels" (coerce labels 'vector)
-                     "byProject" (and project t) "byLabel" (and labels t))))
+                     "parent" (or parent "") "byProject" (and project t) "byLabel" (and labels t)
+                     "byParent" (and parent t))))
          (team-id (jget (one (jget data "teams" "nodes") "team" *team-key*) "id"))
          (input (obj "title" title "description" description "teamId" team-id
                      "assigneeId" (jget data "viewer" "id"))))
@@ -206,6 +212,8 @@ names.  Refuse a title Bob already used for a BRA issue in the last day."
       (setf (gethash "projectId" input) (project-id project team-id (jget data "projects" "nodes"))))
     (when labels
       (setf (gethash "labelIds" input) (label-ids labels team-id (jget data "issueLabels" "nodes"))))
+    (when parent
+      (setf (gethash "parentId" input) (jget data "issue" "id")))
     (let ((identifier (jget (linear:mutate "mutation ($input: IssueCreateInput!) {
                                               issueCreate(input: $input) { success issue { identifier } }
                                             }"

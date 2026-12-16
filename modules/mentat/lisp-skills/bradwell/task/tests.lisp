@@ -42,6 +42,7 @@
   ;; Invalid input fails before any request.
   (expect-error "Issue description" (lambda () (task:create-issue "Title" " ")))
   (expect-error "Label name" (lambda () (task:create-issue "Title" "Text" :labels '(""))))
+  (expect-error "Parent issue" (lambda () (task:create-issue "Title" "Text" :parent "")))
   (expect-error "Issue identifier" (lambda () (task:start :issue "")))
   ;; Starting a task forwards the caller's profile without touching Linear,
   ;; Git, or Emacs in this test.
