@@ -306,9 +306,10 @@ context go in a Pi request.
    JSONL (`select(.type=="message" and .message.role=="assistant")`,
    `.message.provider`, `.message.usage`). Compare the last request on the
    old provider with the first on the new one. If output is small, the
-   jump is a recount of the same context, not added content. Check for
-   `session_info` renames and forks separately: they cause full cache
-   writes, not larger counts.
+   jump is a recount of the same context, not added content. Check forks
+   separately: they cause full cache writes, not larger counts. Session
+   names travel in runtime signals, so a rename no longer rewrites the
+   system prompt.
 2. Measure the split with identical prompts through `pi -p --no-session
    --mode json --no-extensions -e BRIDGE/src/index.ts --no-tools
    --system-prompt '' --append-system-prompt FILE 'Reply with OK only.'`,
@@ -328,6 +329,27 @@ Measured on claude-bridge/claude-opus-5-5 vs openai-codex/gpt-6.3-astra:
 the same content costs 1.66x tokens on Claude; Claude Code's preset adds
 about 1.2k and the bridge about 0.9k more. Budgets and compaction
 thresholds therefore cover about 40% less text on Claude.
+
+To change where a model compacts, change both limits. Pi compacts at the
+context window minus the model's `reserveTokens` override in the profile's
+`settings.json`. The Ledger compacts at the smaller of
+`MENTAT_LEDGER_COMPACT_TOKENS` (default 150k) and 50% of the window, so a Pi
+threshold above 150k has no effect unless the variable rises too. Set it in
+Bob's Emacs config and with `setenv` in the running Emacs. Open sessions keep
+their spawn environment until they restart, and `mentat-reload-all` doesn't
+change it. Ledger text budgets count characters and need no per-model change.
+
+## Triaging a cache-break alert
+
+A "cache break ... (cause unknown)" inbox item can be a false positive.
+Print each assistant request's `cacheRead`, `cacheWrite` and `input` from the
+session JSONL, in order. It is a real break only if the flagged request's
+`cacheRead` falls short of the previous request's full prompt
+(input + read + write). If the read equals that prompt, the cache held and
+the write is new content: list the tool results between the two requests
+and their lengths, and expect a large one, such as a long `git diff`.
+`mentat-cache-health.el` flags a write that is a large share of the prompt
+without checking the read, so a big tool result early in a session trips it.
 
 ## Running probes against a service's settings
 
