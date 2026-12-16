@@ -73,7 +73,13 @@ When a child says its report was already sent but none reached you, read
 it with (agent-orchestrator:latest-reply ID) instead of asking for a
 resend: the final answer can stay in its transcript while only a later
 job notice is routed back. SESSIONS:SEND also needs :TITLE, a few words
-naming the message.
+naming the message, and :STATUS (:done, :followup or :blocked); without
+it SEND signals an error.
+In every Mentat handoff that changes Elisp, require make check-reload
+RELOAD_BASE=main before the final report: MENTAT-CHECKS:MERGE runs it
+and refuses a changed defstruct layout, which fresh-start tests miss.
+When merging several branches in one job, merge them in sequence and
+read which ones landed before reporting: a failure stops the rest.
 When another session asks to hear once work is merged and live, have the
 task end its final report with that notification line so the obligation
 survives compaction, then send it yourself after verifying activation.
