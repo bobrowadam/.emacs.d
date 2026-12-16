@@ -55,6 +55,10 @@ unrendered snapshots. Read Elasticsearch for backend traces.
 To triage a new-issue Slack post, find its events with
 toString(properties.$exception_values) LIKE '%text%' over a short window;
 $exception_message is often null and a new issue's name may not match yet.
+The new issue's own event can lag the Slack post by minutes, so when the
+LIKE finds nothing, read system.error_tracking_issues by created_at and
+list every $exception in the minutes around it: a sibling event from the
+same failure, such as axios_request_failed, is usually already there.
 Report count, distinct users, first and last time and $current_url.
 If the error blocked a user action, follow that browser's $session_id past
 the initial exception before classifying it as noise. Query a bounded
@@ -69,7 +73,10 @@ click records carry only node IDs.
 For axios_request_failed, also select properties.status, axios_code,
 method, request_path and online, then look for the matching server span
 in Elasticsearch traces: a 5xx with no server span never reached the pod
-(an ALB or ingress blip), and a 409 on a files-service Vault write is
+(an ALB or ingress blip); check whether the target service was rolling
+over then, with MIN and MAX @timestamp of its logs BY k8s.pod.name and its
+SIGTERM or draining log, since a request routed to the old pod as it
+exits is the usual cause, and a 409 on a files-service Vault write is
 VaultMutationGate's retryable busy response, not a server fault.
 The issue-spiking Hog Function watches only error-tracking issues:
 ordinary events, such as client diagnostic events, never spike-alert, so
