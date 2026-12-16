@@ -95,7 +95,13 @@ users per hour, not event count: one user's retries inflate counts.
 To find what reported an exception, read each $exception_list entry's
 mechanism.handled: true is a captureClientError or captureException call,
 false is autocapture of an uncaught error or unhandled rejection, so look
-for a missing catch at the top in-app stack frame.
+for a missing catch at the top in-app stack frame.  Parse $exception_list
+with JZON and list each in_app frame's resolved_name, source and line:
+those name the source-mapped client code path without opening bundles.
+An OfficeApiError whose value is in the user's Word language, such as a
+localized form of An internal error occurred, was thrown by Word itself in the
+add-in, not by a backend; confirm with no server 5xx and look for a later
+successful request from the same user.
 
 Read and show the exact change before approval. For flag filters pass the
 current filters as EXPECTED. To turn a Hog Function on or off, pass the Slack
