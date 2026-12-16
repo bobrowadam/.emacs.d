@@ -83,6 +83,11 @@ read which ones landed before reporting: a failure stops the rest.
 When another session asks to hear once work is merged and live, have the
 task end its final report with that notification line so the obligation
 survives compaction, then send it yourself after verifying activation.
+SESSIONS:REMIND reminds only the session that calls it, and feature or
+task sessions get closed. When Bob wants a delayed follow-up, such as a
+step due a week after a deploy, have the standing domain orchestrator
+(Gist Orchestrator for Bradwell) own it: send it the reminder text and
+due time to set in its own session, and cancel any local copy.
 For investigation-first work, ask for findings and a recommended plan,
 explicitly exclude implementation from the handoff, and report the plan
 before dispatching changes. When the plan or the resulting PR comes back,
