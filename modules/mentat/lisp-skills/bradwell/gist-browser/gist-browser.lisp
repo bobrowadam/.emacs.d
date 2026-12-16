@@ -25,8 +25,11 @@ dev. Confirm the authenticated app loaded before interaction checks or
 screenshots.
 
 To test a branch end to end, run it in its dev-mode environment on dev EKS
-(the local-dev skill's task preview:dev), not the old preview PR label, and
-log in there with the dev profile and --url <env-url>/login. Checking
+(the local-dev skill's task preview:dev), not the old preview PR label or a
+locally served client, and log in there with the dev profile and --url
+<env-url>/login. When reporting a UI check, name the environment and say
+whether the content came from the model or was mocked, and claim only what
+you saw: Bob asks, and a mocked check does not prove real output. Checking
 request bodies, simulating an older or failing API, and reading service
 logs are in references/branch-environments.md. Network request listings
 include Authorization headers, so return only the fields you need.

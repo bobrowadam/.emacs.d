@@ -3,8 +3,8 @@
 ## Start the environment
 
 - The worktree's branch must contain `task preview:dev`. If the branch is
-  older than that, merge `origin/main` into it (no force-push needed) and
-  push first.
+  older than that, merge `origin/main` into it locally. Skaffold builds from
+  the worktree, so don't push the merge unless asked: it would change the PR.
 - Check the role with
   `aws sts get-caller-identity --profile bradwell-dev`; it must be
   `AdministratorAccess`.
@@ -21,6 +21,9 @@
   `kubectl get pods -n <namespace> --no-headers` inside one Lisp call until
   every service pod is `1/1 Running`.
 - `task preview:info` gives the namespace and the URL.
+- The ingress serves 503 for a minute or two after the pods are running, and
+  `auth login` then fails with "Timed out waiting for username field". Check
+  the page snapshot for the 503, wait about a minute and log in again.
 - Leave the environment up when you finish. `task preview:down` deletes it
   and its database, so ask before running it.
 
@@ -32,6 +35,21 @@
 ```
 
 The environment uses the shared dev Cognito pool, so the dev profiles work.
+
+## Check file citations
+
+The environment has its own empty database, so upload a file first:
+
+1. Write a short `.txt` contract with numbered clauses to a temp directory.
+2. `(agent-browser:run "upload" "input[type=file]" PATH)`, fill the composer,
+   then `press Enter`: the send button can stay disabled after a `fill`.
+3. Wait about a minute for the answer, then screenshot it.
+
+The client replaces `<cite>` with numbered chip buttons, so a DOM query for
+`cite` finds nothing even when citations work; judge from the screenshot.
+`find text N click` can match a hidden copy of the number, so click a chip
+with `mouse move X Y`, `mouse down`, `mouse up` at its screenshot position.
+A working chip opens the file beside the chat with the passage highlighted.
 
 ## Check what the client sends
 
