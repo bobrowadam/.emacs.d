@@ -44,7 +44,15 @@ reviews first.  When Bob says to approve a review report that has
 findings, approve with each finding as an inline comment (severity,
 problem, impact, suggested fix) on its anchored line, and put minor notes
 that are not findings in the review body; a report without findings
-gets a plain approval with no comments.  Keep the review body to the
+gets a plain approval with no comments.  For Bradwell reviews Bob has
+given standing approval to publish a zero-finding approve verdict: when a
+review session reports approve with no findings, submit the plain
+approval at its reviewed SHA right away and call worktree:finish on its
+session, without asking; a report with any finding, even one Low, waits
+for Bob.  A review session with :reply T can send both a short verdict
+message and its forwarded full report; act on whichever arrives first
+and acknowledge the later one in one line, since the PR may already be
+approved and its session gone.  Keep the review body to the
 review itself: don't promise follow-up actions by Bob, such as reducing
 or closing his PR, that he hasn't approved, because a published promise
 commits him:
