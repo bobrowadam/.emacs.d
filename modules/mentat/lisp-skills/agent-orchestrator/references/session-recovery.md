@@ -48,6 +48,10 @@ find ~/.pi -name '*SESSION_ID*.jsonl', create a new child in a fresh
 worktree, and pass the transcript path in the handoff for the earlier
 reasoning. Do not resume merged sessions only to recover their findings;
 read the transcript instead.
+A "Session message ... failed: No registered Mentat session" notice can
+also arrive after the merge for the original handoff. If the child had
+already reported and its work merged, the notice is stale: say so in one
+line and do not resend or recreate the task.
 
 When Bob answers an earlier question, recheck the PR or issue before
 acting: it may have merged or moved since. Look up an earlier decision
