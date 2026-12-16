@@ -235,6 +235,8 @@ Read each applicable reference before the operation:
   handoff, integration or runtime compatibility: references/validation-and-integration.md.
   Check ancestry, dry merge, strict checks and reload compatibility before
   merging. Agree on a rollout first if mixed versions are unsafe.
+- Why a project's sessions have or lack a tool such as bash, or changing
+  it per project: references/session-tools.md.
 - Activation verification, recovery, worktree classification or cleanup:
   references/activation-and-cleanup.md. Check this before merging too,
   because merging can close sessions and remove worktrees."))
