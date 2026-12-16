@@ -193,6 +193,17 @@ actions and changed attributes, not just totals. Matching addresses alone
 don't establish identical changes. Report what predates the PR separately
 from what the deployment will apply: recurring changes still take effect.
 
+For a Terraform change, read the infra-check plan log at the SHA, piped
+through `sed 's/\x1b\[[0-9;]*m//g'` and grep for `Error:` and `on FILE
+line`: an author's `terraform validate` evaluates no real values, so a
+plan can still fail, such as `coalesce(x, "")` erroring when every
+argument is null or empty, on module instances the change never meant
+to touch.  When Terraform reads a file outside `infrastructure/`, such as
+`filebase64sha256` of a client file for a CSP hash, check that the
+deploy workflow's `infrastructure` paths filter (Bradwell's
+`.github/workflows/detect-deploy-changes.yml`) lists it: otherwise a PR
+changing only that file never re-applies Terraform and the two drift.
+
 Before reporting a watch failure, compare the watched SHA with
 `gh pr view N --json headRefOid,statusCheckRollup`. If the head moved,
 check `gh run list --commit NEW_SHA --json name,status,conclusion,url`.
