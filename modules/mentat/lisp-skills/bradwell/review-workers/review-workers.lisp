@@ -56,7 +56,16 @@ Workers use the calling Mentat session's model, (SESSION-MODEL), at *EFFORT*
 only claude-bridge or anthropic models and :CODEX only openai-codex or openai
 models; given another provider's model, that runner uses its CLI's default
 model, still at :EFFORT. Each record's \"model\" says which model ran, or
-\"default\".
+\"default\". An \"Astra high review\" is :RUNNERS '(:CODEX) with :MODEL
+\"openai-codex/gpt-6.3-astra\" and :EFFORT \"high\".
+
+To re-review a PR after new commits, pass the last reviewed head as :BASE
+and only the files changed since then. When those commits are only a merge
+of origin/main, first check that the PR's own patch is unchanged (compare
+the +/- lines of git diff MERGE-BASE OLD-HEAD with git diff
+origin/main...HEAD) and whether the merge touches any PR file. Then point
+:FOCUS at how main's changes interact with the PR, since a plain review
+of the merge diff only re-reviews main.
 
 Workers use the accounts of the Mentat profile *PROFILE* (Work), never the
 kernel's ambient logins. FAN-OUT reads the profile from Emacs at call time:
