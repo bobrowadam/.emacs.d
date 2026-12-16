@@ -1,6 +1,6 @@
 (defpackage #:agent-orchestrator
   (:use #:cl)
-  (:export #:latest-reply #:sweep-worktrees)
+  (:export #:latest-reply #:sweep-worktrees #:dispatch)
   (:documentation
    "Coordinate Mentat sessions within the focus Bob sets. Ask one focused
 question if the boundary is unclear. Keep the same focus until Bob changes it.
@@ -148,28 +148,18 @@ and, if untracked, give its absolute path in the main checkout. Bind the
 result of a task
 starter such as TASK:START-CHILD and read the child's session_id from it
 in the same form; calling it again to see the result fails on the
-worktree it already created. worktree:create returns a hash table,
-not a path or plist (GETF signals malformed property list), and
-sessions:create takes the directory first with the parent
-as a keyword:
-  (sessions:create (mentat-http:jget wt \"directory\")
-                   :parent (mentat-kernel:session-id) :name n
-                   :handoff p)
-The key is \"directory\"; any other key, such as \"path\", yields NIL and
-fails as an invalid pathname. Any other shape fails after the worktree
-exists; then retry with the existing worktree path instead of creating
-another. Before retrying any failed dispatch, check
-(sessions:list-children (mentat-kernel:session-id)) for the name: the
-kernel evaluates forms as it reads them, so an error such as a stray
-closing parenthesis can follow a sessions:create that already ran, and a
-retry starts a duplicate in the same worktree. To prevent it, bind a long
-handoff with DEFPARAMETER in its own top-level form, then pass the
-variable to a short CREATE form: unbalanced parentheses around an inline
-multi-line handoff string are the usual cause. Send the CREATE call only
-after the call binding the worktree returns, never in the same parallel
-batch: parallel calls run in separate threads, so CREATE sees the
-variable unbound. For a background merge, wait on the ID START-JOB
-returns, as in (let ((j (start-job ...))) (wait-job j ...)): other
+worktree it already created. Dispatch a worktree task with DISPATCH, not
+hand-composed WORKTREE:CREATE and SESSIONS:CREATE calls:
+  (agent-orchestrator:dispatch \"/Users/bob/source/mentat\" \"topic\"
+                               \"Topic Name\" handoff)
+It reuses an existing worktree and returns a live child of the same name
+in it instead of creating a duplicate, so retrying after any error is
+safe. Hand-composed dispatch fails partway: WORKTREE:CREATE returns a
+hash table, not a plist, and the kernel evaluates each top-level form as
+it reads it, so a stray parenthesis after a CREATE still starts the
+session and a retry duplicates it. Bind a long handoff with DEFPARAMETER
+in its own form and pass the variable. For a background merge, wait on
+the ID START-JOB returns, as in (let ((j (start-job ...))) (wait-job j ...)): other
 sessions start jobs too, so a guessed next ID can wait on theirs.
 
 Wait for Bob's choice before implementing an option. When Bob asks what
@@ -308,3 +298,31 @@ commits also reads :MERGED; a live session in :SESSIONS marks it active."
                                                (gethash "session_id" row)
                                                (gethash "live" row)))
                                        (sessions:list-sessions :directory dir))))))
+
+(defun worktree-directory (repository branch)
+  (uiop:native-namestring
+   (merge-pathnames (format nil ".worktrees/~A/" (substitute #\- #\/ branch))
+                    (uiop:ensure-directory-pathname repository))))
+
+(defun same-directory-p (a b)
+  (equal (string-right-trim "/" a) (string-right-trim "/" b)))
+
+(mentat-kernel:define-skill-helper dispatch (repository branch name handoff &key model thinking)
+  "Start task child NAME on BRANCH in a worktree of REPOSITORY's main checkout
+and send it HANDOFF, with MODEL and THINKING when given. Reuse the worktree
+if it exists. When a live child of this session named NAME already works in
+that directory, return its row instead of creating a duplicate, so a retry
+after an error is safe. Return the SESSIONS:CREATE result or the existing
+child row, both hash tables with session_id."
+  (let ((directory (worktree-directory repository branch)))
+    (unless (probe-file directory)
+      (worktree:create repository branch))
+    (or (find-if (lambda (row)
+                   (and (gethash "live" row)
+                        (equal name (gethash "name" row))
+                        (same-directory-p directory (gethash "directory" row))))
+                 (sessions:list-children (mentat-kernel:session-id)))
+        (apply #'sessions:create directory
+               :parent (mentat-kernel:session-id) :name name :handoff handoff
+               (append (and model (list :model model))
+                       (and thinking (list :thinking thinking)))))))
