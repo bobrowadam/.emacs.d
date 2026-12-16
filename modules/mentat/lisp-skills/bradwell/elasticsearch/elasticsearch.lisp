@@ -114,7 +114,9 @@ before changing alerting.  Design an on-call rule to fire only when a
 whole component fails, such as every route on a pod, because one slow
 route or flow is a bug to triage, not a page.  Bob wants such narrower,
 low-urgency signals triaged in PostHog error tracking, not posted to any
-Slack channel by Kibana.  Read dashboards and other saved objects with
+Slack channel by Kibana.  A Kibana rule sends them there through the
+PostHog Capture connector, so a warn-level log can reach PostHog without
+service code: read alerting.md before saying where a signal can alert.  Read dashboards and other saved objects with
 (es:saved-object \"dashboard\" ID). Parse attributes.panelsJSON to inspect
 panel titles, descriptions, positions, and section IDs.
 
