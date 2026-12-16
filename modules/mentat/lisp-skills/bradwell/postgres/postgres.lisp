@@ -37,7 +37,8 @@ RETURNING rows, is discarded.  On success it returns committed, the
 expected and changed counts per statement, and timings.
 
 SQL must start with SELECT or WITH and contain no semicolon, --, /*, */ or
-backslash anywhere, including string literals.  The query runs in a
+backslash anywhere, including string literals.  Write a regex escape as a
+bracket class instead, such as '[.]' for a literal dot.  The query runs in a
 read-only transaction with statement and lock timeouts, connecting as the
 environment's postgres credential, which must match Terraform's database
 user.  It is not a dedicated read-only role.
