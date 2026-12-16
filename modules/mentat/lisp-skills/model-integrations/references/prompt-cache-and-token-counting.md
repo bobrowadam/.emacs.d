@@ -246,12 +246,12 @@ Mentat already receives per-message `cacheRead`/`cacheWrite` over Pi RPC
 ## Comparing compaction thresholds offline
 
 1. Find the prior comparison in `todo.org` and saved sessions. Check which
-   thresholds it actually tested. A result against raising the threshold
+   thresholds it actually tested. Separate sessions that ran under differentn   settings from one trace replayed at several thresholds. Compare liken   workloads by model and profile, and flag changes in tail size or cachen   policy before attributing a historical difference to the threshold.n   A result against raising the threshold
    doesn't rule out savings below it. Remeasure the first prompt and its
    cache writes after a reset: smaller tails shorten the payback period.
 2. Use the deduplicated usage above. Preserve branch order, gaps and model
    boundaries. Separate warm resets from idle, manual and unknown resets;
-   `tokensBefore` alone doesn't identify the trigger. Check which handlers
+   `tokensBefore` alone doesn't identify the trigger. For suspected earlyn   resets compare it with the last successful same-branch assistant'sn   `input + cacheRead + cacheWrite + output`. Pi estimates trailing entriesn   such as tool results; inspect those before inferring an overcount. Don'tn   rescale SDK counts by a cross-tokenizer ratio. Measure idle time to then   compaction event, not the next reply, and check intervening model changesn   and `mentat-compaction-suggestion` events. A stale-cache reset isn't an   warm threshold crossing; leave ambiguous causes unclassified.n   Check which handlers
    fire mid-run versus between prompts. Don't treat Pi's `keepRecentTokens`
    as retained history when Ledger replaces the whole branch with a tail.
 3. Replay observed between-request growth at the current settings first.
@@ -356,7 +356,7 @@ limits cover about 40% less text on Claude. Ledger tail, pin and retrieval
 caps use `ceil(text.length / 4)` in `mentat-ledger-core.ts`: they preserve
 the same text across providers, though its token cost changes.
 
-Check both limits; change only those that block the intended threshold. Pi compacts at the
+Recheck both limits immediately before applying a trial. For each profilenload the installed Pi `SettingsManager.create(cwd, agentDir)` and calln`getCompactionSettings({provider, id})` before and after the edit for thentrial model and unchanged controls. Compare Bob's config with live Emacsn`(getenv "MENTAT_LEDGER_COMPACT_TOKENS")`. To lower one model's trigger,nprefer its Pi reserve over lowering a shared Ledger ceiling. Pi compacts at the
 context window minus the model's `reserveTokens` override in the profile's
 `settings.json`. The Ledger compacts at the smaller of
 `MENTAT_LEDGER_COMPACT_TOKENS` (default 150k) and 50% of the window, so a Pi
