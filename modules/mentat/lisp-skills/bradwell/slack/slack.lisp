@@ -15,12 +15,16 @@ Posting.  Send Slack messages only when Bob asks, with POST-MESSAGE.  It
 posts from Bob's account (login bob-user), so replies reach his own DMs,
 and always marks the message as Mentat's: a fallback prefix for
 notifications, a small footer saying Mentat sent it on Adam's behalf, and
-a misattributed quote.  Pass :AS-BOT T only when Bob asks for the bot;
+a fake quote.  Invent a fresh, funny quote for each message, a short
+engineering or office joke misattributed to a famous historical figure,
+such as (\"In the middle of every difficulty lies a merge conflict.\"
+\"Albert Einstein\"), and pass it as :FAKE-QUOTE.  Pass :AS-BOT T only when Bob asks for the bot;
 the bot cannot read DM replies.  Never post through REQUEST and a token
 directly, which skips the marking.
 
-  (slack:post-message \"@tzuf\" \"Is anyone using ...?\")  DM from Bob's account
-  (slack:post-message \"#eng\" \"text\" :thread-ts \"1797417769.148249\")
+  (slack:post-message \"@tzuf\" \"Is anyone using ...?\"
+                      :fake-quote '(\"It works on my machine.\" \"Aristotle\"))
+  (slack:post-message \"#eng\" \"text\" :thread-ts \"1797417769.148249\" :fake-quote ...)
 
 The result has the channel, ts and permalink; report them to Bob.
 
@@ -171,20 +175,10 @@ Signal RATE-LIMITED on 429 and an error when Slack answers ok false."
       (0 (error "No active Slack user named ~A." name))
       (t (error "Slack name ~A matches several users: ~{~A~^, ~}." name matches)))))
 
-(defparameter *fake-quotes*
-  '(("The problem with quotes on the internet is that you can never be sure they're genuine." . "Abraham Lincoln")
-    ("It works on my machine." . "Aristotle")
-    ("Have you tried turning it off and on again?" . "Socrates")
-    ("Never deploy on a Friday." . "Sun Tzu, The Art of War")
-    ("In the middle of every difficulty lies a merge conflict." . "Albert Einstein")
-    ("To be or not to be is a boolean." . "William Shakespeare")
-    ("I came, I saw, I opened a ticket." . "Julius Caesar"))
-  "Misattributed quotes POST-MESSAGE adds under each message.")
-
-(defun marked-message (text)
-  "Return the fallback text and blocks marking TEXT as sent by Mentat."
-  (destructuring-bind (saying . author)
-      (nth (random (length *fake-quotes*)) *fake-quotes*)
+(defun marked-message (text fake-quote)
+  "Return the fallback text and blocks marking TEXT as sent by Mentat.
+FAKE-QUOTE is a list (SAYING AUTHOR)."
+  (destructuring-bind (saying author) fake-quote
     (values
      (format nil "🤖 Mentat for Adam: ~A" text)
      (vector (obj "type" "section" "text" (obj "type" "mrkdwn" "text" text))
@@ -195,12 +189,14 @@ Signal RATE-LIMITED on 429 and an error when Slack answers ok false."
                   "text" (obj "type" "mrkdwn"
                               "text" (format nil "> _\"~A\"_~%> — ~A" saying author)))))))
 
-(defun post-message (to text &key thread-ts as-bot)
+(defun post-message (to text &key fake-quote thread-ts as-bot)
   "Post TEXT to TO and return an object with channel, ts and permalink.
 TO is #channel, a channel ID, @user (handle, display or real name) or a
 user ID such as U0123, which posts a DM.  THREAD-TS replies in a thread.
-Posts from Bob's account, marked as sent by Mentat with a footer and a
-misattributed quote; AS-BOT posts as the bot instead, only when Bob asks.
+FAKE-QUOTE, required, is a list (SAYING AUTHOR) of a freshly invented
+funny quote misattributed to a famous figure.
+Posts from Bob's account, marked as sent by Mentat with a footer and the
+quote; AS-BOT posts as the bot instead, only when Bob asks.
 The poster must be in a channel to post there.  Signals an error when Slack
 answers ok false; a failed call may still have posted, so check before
 retrying."
@@ -211,7 +207,8 @@ retrying."
                      (token)
                      (mentat-kernel:auth-secret :host "slack.com" :user "bob-user"
                                                 :reason "Post to Slack for Bob")))
-         (payload (multiple-value-bind (fallback blocks) (marked-message text)
+         (payload (multiple-value-bind (fallback blocks)
+                      (marked-message text (or fake-quote (error "POST-MESSAGE needs :FAKE-QUOTE.")))
                     (obj "channel" target "text" fallback "blocks" blocks))))
     (when thread-ts (setf (gethash "thread_ts" payload) thread-ts))
     (let ((body (request :post "https://slack.com/api/chat.postMessage"
