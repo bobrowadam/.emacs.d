@@ -65,6 +65,10 @@ the Pi directory, not the project, so a lookup by project path finds
 nothing. Ask for one final report or blocker as the final answer,
 not a second manual send: the runtime routes it to the requester, not the
 parent. A withheld-answer notice is not a completion report.
+A child's status: done means the child needs nothing, not that Bob has no
+decisions: when its findings imply changes, such as budgets to revisit or
+a fix it uncovered, list them as questions for Bob instead of saying
+nothing needs deciding.
 When a child says its report was already sent but none reached you, read
 it with (agent-orchestrator:latest-reply ID) instead of asking for a
 resend: the final answer can stay in its transcript while only a later
