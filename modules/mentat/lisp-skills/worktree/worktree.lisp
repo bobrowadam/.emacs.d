@@ -10,147 +10,22 @@
   (:import-from #:mentat-http #:obj #:jget)
   (:export #:create #:create-review #:finish #:clean #:clean-children #:*setup-functions* #:start-job)
   (:documentation
-   "Create Git worktrees under the main checkout's .worktrees directory and
-clean them up without losing commits.
+   "Use absolute paths under the main checkout's .worktrees/. Verify handed-off bases with git
+rev-list --left-right --count main...HEAD against the actual target. For deployed behavior
+fetch and inspect origin/main, not the topic. Setup runs asynchronously; report logs and
+inspect partial creations before retrying.
 
-  (worktree:create repo \"BRA-1-fix-login\")           from the main checkout's local branch
-  (worktree:create-review repo 2191)                  detached PR head in pr-review-2191
-  (worktree:finish session-id-or-dir)                clean up one approved item
-  (worktree:finish dir :remote :delete)              also delete origin's branch after approval
-  (worktree:clean-children parent-id :check)          sub-sessions and their worktrees
-  (worktree:clean-children parent-id :check :session-ids '(\"exact-id\"))
+Before offering cleanup read references/cleanup.md. Exclude open PRs, unfinished issues and
+live tasks. Only clean items Bob approved. Use :remote :check unless he confirmed keep or
+delete. Force needs explicit approval to discard dirt. Never interrupt sessions, change
+windows or bypass commit preservation.
 
-CREATE never reuses or overwrites a path or branch.  It adds the worktree
-to Emacs's projects and starts *SETUP-FUNCTIONS* in the background; report
-their log files, not that setup finished.  A failure after the worktree
-exists says so: inspect it, never recreate it.
+Use FINISH for one item, CLEAN for force or outside paths, CLEAN-CHILDREN only for
+requested subtree cleanup. A job is pending until verified. For failures or exceptions read
+references/blocked.md before acting.
 
-Before working in a handed-off topic worktree, check the intended merge
-base with git rev-list --left-right --count main...HEAD (substitute the
-actual target).  The first count is target-only commits.  If unexpectedly
-large, inspect the base before cherry-picking: origin/main can lag local
-main even when git status shows a current upstream.  After an approved
-rebase, use git diff --name-only main...HEAD to distinguish topic changes
-from files brought in by the rebase when triaging changed-file checks.
-
-To move uncommitted work onto a teammate's PR branch, commit it as a
-temporary WIP commit with --no-verify, git rebase origin/BRANCH, resolve
-any conflicts and git rebase --continue, then git reset BRANCH-HEAD-SHA
-so the work is uncommitted again on top of their commit.  Run the rebase
-as its own command and read its status: piping it into tail under set -e
-reports tail's status, so a following reset runs inside the stopped
-rebase.  If that happened, rebase --abort can fail on untracked files;
-resolve the conflict markers, then git rebase --quit and git reset
-BRANCH-HEAD-SHA, and grep for leftover markers.
-
-To carry part of a closed or superseded branch into a new one, run git
-switch -c NEW origin/main, then git checkout OLD-SHA -- PATHS.  That
-stages the files, so git add any later edits before committing and
-check git status is clean afterwards: commit takes only the index while
-tests ran on the working tree, and a leftover unstaged edit blocks the
-later rebase.  Hunks that a merged sibling PR also added drop out when
-the new branch is rebased onto main.
-
-To explain deployed behavior from a topic worktree, fetch and read the
-code with git show origin/main:PATH, not the worktree's files: the
-worktree is a snapshot from its creation, and fixes may have landed
-since.  Check that a recent fix is present with git merge-base
---is-ancestor SHA HEAD, and confirm a commit message's claim, such as a
-raised timeout, against the constant on origin/main before citing it.
-
-When Bob approves merging a Mentat topic but the current session must
-keep its worktree, verify the tree is clean and HEAD is the tested commit.
-Create an unchecked-out local branch with git branch UNIQUE-NAME HEAD,
-then run (mentat-checks:merge \"UNIQUE-NAME\").  Cleanup targets the merged
-branch, so the original branch, worktree and session remain.  Report that
-explicitly; this is not a substitute for requested cleanup.
-
-A Mentat worktree created from another project's session merges only from
-a session in the Mentat checkout, because MENTAT-CHECKS:MERGE uses the
-calling session's directory.  Once Bob approves the merge, start a
-sub-session there with (sessions:create MENTAT-DIR :parent
-(mentat-kernel:session-id) :reply t :handoff ...) whose only task is the
-merge, and report its reply.  When MERGE returns :STATUS :INCOMPLETE
-at :PHASE :CLEANUP, the merge landed but the worktree stayed: check it
-is clean, then remove it with (worktree:finish DIR), not raw git
-worktree remove --force, which skips its session and commit checks.
-
-CREATE-REVIEW checks out a PR head detached at .worktrees/pr-review-N and
-returns the directory and full SHA.  It runs no setup unless :SETUP is
-given, since reviews rarely need installs.  For a detached checkout of an
-unpushed commit, such as reviewing your own branch before its PR exists,
-run git worktree add --detach with the absolute path
-MAIN-CHECKOUT/.worktrees/review-NAME: a relative .worktrees path from a
-linked worktree nests the new one inside it.
-
-For old worktrees see references/triage.md. For rebase trials read
-references/rehearsal.md, for selective ports references/recovery.md,
-and for merged branch cleanup references/sweep.md.
-
-Cleanup rules, for every cleanup function:
-- Clean only items Bob approved.  Pass :REMOTE :CHECK, the default, unless
-  Bob confirmed :KEEP or :DELETE for the branch on origin; on
-  confirmation_required, ask him, then call again.  A job FINISH returns
-  for the calling session's own worktree can end at confirmation_required
-  after the turn, having removed nothing, so report it as pending, never
-  as done, and read (JOB-RESULT id) before saying it ran.  When offering cleanup
-  of a pushed branch, ask about origin's branch in the same question, so
-  his approval covers :REMOTE and needs no second round.  Before offering,
-  run git worktree list and git branch -a for every worktree in the
-  offer: each worktree's own branch may be on origin, not only the branch
-  a session named, and a worktree may sit nested in another worktree's
-  .worktrees, at a path FINISH must be given exactly.  Finish a nested
-  worktree before the one that contains it.
-- Offer only cleanup candidates.  Leave work with an open PR, an
-  unfinished issue or a live task session out of cleanup questions
-  entirely, not even as an exclusion or inside a delete-all choice: naming it
-  reads as a proposal to delete active work.  Report it as kept instead.
-  A merged PR does not make its worktree a candidate: read the task
-  issue named by the worktree directory and session, which can differ
-  from the checked-out branch, since a merged PR may be only a
-  prerequisite step of a still-open task.
-- Never force.  Only CLEAN takes :FORCE T, which discards uncommitted and
-  untracked changes; use it only when Bob explicitly authorizes it.
-  Before asking, classify the dirt with git status --porcelain and
-  git log origin/main..HEAD: a worktree with no commits ahead and only
-  deleted tracked files is an interrupted removal, not unfinished work,
-  so say that when asking for :FORCE T.
-- Never interrupt sessions or change Bob's windows.  Cleanup refuses the
-  main checkout, unsaved buffers, busy or displayed sessions, and branches
-  whose commits nothing else preserves.  Ask Bob to leave a buffer if needed.
-- When Bob approves dropping a branch whose unmerged commits are superseded,
-  no cleanup function will do it, by design.  First confirm no session is
-  registered in the worktree, then record each branch's short SHA, run
-  git worktree remove PATH (with --force only when its dirt is also
-  approved) and git branch -D BRANCH, and report the SHAs so the reflog
-  can recover them.
-- Cleanup preserves Pi history, not registration.  When Bob wants to keep
-  a session but remove its worktree, move it first with
-  (sessions:change-directory id main-dir).  Verify the ID appears in
-  (sessions:list-sessions :directory main-dir) and no longer under the
-  old directory before cleaning it: a queued move is not complete.
-- A failed cleanup may have changed state:
-  inspect the worktree, branches and sessions before retrying.
-
-Use FINISH for one approved session ID or .worktrees directory.  When
-sessions block it, FINISH returns a detached job ID that waits up to
-:TIMEOUT seconds; inspect it with (JOB-RESULT id) or stop it with
-(CANCEL-JOB id) from any kernel session, including one inside the worktree.
-A kernel restart drops these jobs, so check that an approved cleanup's
-.worktrees directory is gone before reporting it done; if not, call FINISH
-again, with the directory when its session is no longer registered.
-A review checkout re-reviewed at a newer PR head sits detached on a
-commit that refs/mentat/review/N does not hold, so FINISH refuses it as
-not preserved.  When the worktree is clean and HEAD equals the PR's head
-on GitHub, run git update-ref refs/mentat/review/N HEAD-SHA, then FINISH
-again.  A job that fails on an unsent prompt may be blocked by an empty
-draft: read the buffer's mentat--prompt-draft, and set it to nil only
-when it is the empty string; ask Bob about any real text.
-Use CLEAN only for :FORCE or a linked worktree outside .worktrees.  Use
-CLEAN-CHILDREN only when Bob asks to clean up an orchestrator's
-sub-sessions.  With :SESSION-IDS, clean finished grandchildren first by
-calling it with their own parent, deepest level first: selective cleanup
-refuses a kill that would cascade to an unselected descendant."))
+See references/triage.md for audits, references/integration.md for transfers or retaining a
+Mentat checkout."))
 
 (in-package #:worktree)
 
