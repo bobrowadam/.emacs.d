@@ -104,9 +104,16 @@ the next one.
 
 ## Native renderer crashes
 
-1. Identify the original fault below `_sigtramp`, not the later abort in
+1. First list the triggered thread's top frames for each recent
+   `~/Library/Logs/DiagnosticReports/Emacs-*.ips` (JSON after the first
+   line; the thread with `triggered`). A recurring signature with the same
+   Lisp caller narrows the cause and shows whether it predates recent fixes.
+   Identify the original fault below `_sigtramp`, not the later abort in
    Emacs shutdown. Match `dwarfdump --uuid "$exe"` to Binary Images before
-   using the executable. Find the method with `nm "$exe" | grep -F "$method"`,
+   using the executable. `lldb -b -o 'disassemble -n FUNC' "$exe"` shows
+   offsets with inlined source annotations. The frame directly below
+   `_sigtramp` is the faulting instruction itself, even when it follows a
+   `bl`; the return-address caveat applies to the frames above it. Find the method with `nm "$exe" | grep -F "$method"`,
    add the report's byte offset to that symbol address and inspect the
    surrounding `otool -tvV "$exe"` instructions. On arm64 a saved return
    address can point just after a `bl`; inspect the preceding call before
