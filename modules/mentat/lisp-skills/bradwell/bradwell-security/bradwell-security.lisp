@@ -14,7 +14,13 @@ Procedure:
    Terraform under infrastructure/, and live in AWS (read-only, with the
    bradwell-aws skill). Lead the report with controls and infrastructure
    that already exist and can be extended, because Bob asks about them
-   before reading the options.
+   before reading the options. Investigate on a checkout fast-forwarded
+   to origin/main, and recheck each gap there before drafting fix issues,
+   because a stale checkout reports controls that already landed.
+   For each attack path, confirm it is reachable: the auth model (bearer
+   tokens only means a browser cannot navigate to an API file URL) and
+   whether the risky code has any callers, because an unreachable path
+   turns a planned fix into dead-code removal.
 3. Size any new rule on prod with one aggregate read-only query (postgres
    skill), such as extension by mime_type counts before an allowlist.
    Never read file names, contents or other customer data.

@@ -48,12 +48,21 @@ a flagged file must also remove its extracted content and embeddings
 
 - Downloads use `Content-Disposition: attachment` (`content-disposition.ts`)
   with the stored content type; helmet and CloudFront add
-  `X-Content-Type-Options: nosniff`. Files are served from the app origin.
+  `X-Content-Type-Options: nosniff`; helmet's default CSP (`script-src
+  'self'`) is on every NestJS response via `services-common` bootstrap.
+  Files are served from the app origin.
+- APIs accept only `Authorization: Bearer` (no cookie or query-token auth,
+  no presigned URLs), so the browser never opens a file endpoint as a page;
+  the client fetches bytes with JS. Response headers such as
+  `CSP: sandbox` are defense in depth there, not the main control.
 - `preview.pdf` is inline only for PDFs the server converted itself.
 - Client viewers: react-pdf (pdf.js without a scripting sandbox, so PDF
-  JavaScript does not run), HTML in an iframe sandboxed without
-  `allow-scripts`, images through `<img>`. A blob URL opened with
-  `window.open` carries the app origin, so it is the riskiest pattern.
+  JavaScript does not run; `PdfViewer` passes `isEvalSupported: false`),
+  HTML in an iframe sandboxed without `allow-scripts`, images through
+  `<img>`. A blob URL opened with `window.open` or as a top-level page
+  carries the app origin, so it is the riskiest pattern: grep
+  `client/src` for `createObjectURL` and check that each use is an
+  `<a download>`, media element or sandboxed viewer.
 
 ## Limits
 
