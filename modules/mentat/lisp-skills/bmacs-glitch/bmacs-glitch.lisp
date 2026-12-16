@@ -88,7 +88,12 @@ registry before feeding events. The default MENTAT-INSTANCE only redirects
 the registry; use ISOLATED-BMACS and set up Mentat in its evaluator when
 full file isolation is required.
 Always STOP the daemon. Never install, replace or restart Bob's Bmacs
-without approval.
+without approval. Once approved, stage the merged fix from the kernel as a
+job: python3 admin/bmacs/manage.py prepare /Users/bob/source/emacs-build
+--signing-identity 'Bmacs Local Development' in /Users/bob/source/emacs.
+Give Bob the printed install command to run from Terminal: the installer
+refuses an ancestor Emacs and quits and reopens Bmacs at once, interrupting
+busy sessions, so never promise it waits for his next restart.
 
 Known issues and procedure selection
 

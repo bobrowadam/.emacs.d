@@ -113,13 +113,16 @@ the next one.
    using the executable. `lldb -b -o 'disassemble -n FUNC' "$exe"` shows
    offsets with inlined source annotations. The frame directly below
    `_sigtramp` is the faulting instruction itself, even when it follows a
-   `bl`; the return-address caveat applies to the frames above it. Find the method with `nm "$exe" | grep -F "$method"`,
+   `bl`; the return-address caveat applies to the frames above it.
+   A garbage register there does not prove Lisp data corruption: when the
+   preceding call messages an autoreleased object, test that object's
+   lifetime (steps 2 and 3) before blaming the Lisp caller. Find the method with `nm "$exe" | grep -F "$method"`,
    add the report's byte offset to that symbol address and inspect the
    surrounding `otool -tvV "$exe"` instructions. On arm64 a saved return
    address can point just after a `bl`; inspect the preceding call before
    attributing a crowded source line to a particular dereference.
 2. For an Objective-C message to a suspect receiver, trace ownership across
-   input boundaries. Even `macfont_encode_char` calls `unblock_input`:
+   input boundaries. Even `macfont_encode_char` and a cold `lookup_image` call `unblock_input`:
    dropping the nesting level to zero can service pending signals through
    `gobble_input` and `ns_read_socket_1`, draining the outer autorelease pool
    and running events while native code still holds temporary objects and
