@@ -136,7 +136,16 @@ missing value as a signal, such as showing formula text when a
 spreadsheet cell has no cached result, probe inputs where the same
 empty value is legitimate, such as an Excel formula that evaluated to
 an empty string, which openpyxl reads as None and ExcelJS as an
-undefined result: the fallback then fires on ordinary user files.  When a PR relies on a
+undefined result: the fallback then fires on ordinary user files.  When a PR rejects
+files on a value read from headers, such as audio duration, probe files
+whose header only lets readers estimate it: a VBR MP3 encoded with
+ffmpeg -write_xing 0 that opens with silence reads as twice its length
+in tinytag and ffprobe, which extrapolate from the first frames'
+bitrate, so an exact-source-only gate is the fix to suggest.  When a
+PR adds a pure-Python per-character loop, such as an encoding
+heuristic, time it at the upload size limit and check whether its
+caller runs on the event loop rather than in asyncio.to_thread: it
+stalls every request in the service.  When a PR relies on a
 pinned dependency's behavior, such as a vendored editor library
 round-tripping a new attribute, read its source at the pinned release
 tag with git show TAG:PATH in the library's repository rather than
