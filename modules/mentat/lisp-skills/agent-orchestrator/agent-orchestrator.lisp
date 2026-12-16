@@ -294,12 +294,15 @@ that moved checkouts has one transcript per directory."
 (mentat-kernel:define-skill-helper sweep-worktrees (repository &key (main "main"))
   "Classify every linked worktree of REPOSITORY against local branch MAIN.
 Read-only. Return a list of plists, one per worktree, with :PATH, :BRANCH,
-:CLASS, :UNMERGED (commits git cherry finds missing from MAIN), :DIRTY
-(changed or untracked paths), :AGE of the last commit and :SESSIONS, a list
+:CLASS, :UNMERGED (the count of commits git cherry finds missing from
+MAIN), :DIRTY (the count of changed or untracked paths), :AGE of the last commit and :SESSIONS, a list
 of (name session-id live) registered in that directory. :CLASS is :MERGED
 when nothing is unmerged or dirty, else :UNMERGED or :DIRTY (dirty wins).
 A fresh task branch with no
-commits also reads :MERGED; a live session in :SESSIONS marks it active."
+commits also reads :MERGED; a live session in :SESSIONS marks it active.
+A squash-merged branch still reads :UNMERGED, because git cherry can't
+match a squash commit: check the branch's PR state with gh pr list --head
+before calling it unfinished."
   (let ((worktrees '()) (path nil))
     (dolist (line (git-lines repository "worktree" "list" "--porcelain"))
       (cond ((uiop:string-prefix-p "worktree " line)

@@ -39,7 +39,16 @@ Status sweep, in order; batch independent reads into one Lisp call:
    sit undone in an idle session. If the event happened, tell the child
    to carry out the steps it listed.
 5. The reminders file and (sessions:reminders).
-6. Write the report in the row format at the end of this file.
+   For a reminder that points to a review or follow-up session, read that
+   session's LATEST-REPLY: the work is often done, so ask whether to mark
+   it DONE instead of reporting it overdue.
+6. The previous status card and Bob's answers to it, so skipped and
+   unanswered questions come back. After compaction, find them with
+   (nth-value 1 (ledger:retrieve "the last status report questions card
+   and Bob's answers")); keyword LEDGER:SEARCH rarely matches card JSON.
+   Re-ask skipped items. Don't re-ask items Bob answered "I'll decide in
+   the session"; list them in prose unless that session's state changed.
+7. Write the report in the row format at the end of this file.
 
 Unqualified status, report, and start report mean a read-only report on every
 registered sub-session's task, not just the last topic. Walk
