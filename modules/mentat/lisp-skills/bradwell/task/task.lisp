@@ -15,6 +15,12 @@ LINEAR:SEARCH-ISSUES before assuming none exists. Do not route ordinary tasks
 through issue decomposition. Create issues only with these functions, never
 with ad hoc GraphQL.
 
+Before proposing fixes, check for open issues and live sessions already
+changing the same code: LINEAR:SEARCH-ISSUES on the component and
+SESSIONS:SEARCH-SESSIONS on its key symbols, then read that session's
+latest report and worktree diff.  Hand overlapping fixes to that work and
+flag any fix that pulls the other way, rather than proposing it twice.
+
 Drafting a new issue: write a short title and description. Do not add
 acceptance criteria, requirements, plans or scope Bob did not state. Ask a
 focused question if an unknown fact affects the meaning. Show the draft and
