@@ -1,5 +1,10 @@
-Review validation: read (doc 'bradwell-dev) before validating, and run
-a review checkout's tests through the repository's dev skill when one
+For a source-only review, verify the requested revision first. Skip the
+live checks, setup and probes below. Cite the code that enforces each
+claim. Report checked-in deployment settings separately from runtime
+behavior: a manifest does not establish what is running.
+
+Before running tests, read (doc 'bradwell-dev). Run a review checkout's
+tests through the repository's dev skill when one
 exists, such as bradwell-dev:TEST with SERVICE "client" for client-only
 Vitest changes, rather than hand-rolled npm ci, vitest, pytest or jest
 jobs: a fresh review worktree lacks node_modules, the built @bradwell/*
@@ -31,7 +36,20 @@ event, grep the test tree for the old value and the spied function and
 add those test files to the paths: tests in files the PR left untouched
 still assert the old behavior and fail on a CI shard.
 
-Scope the review from GitHub, not a local base ref: take the file list
+When reviewing agent permissions, follow one turn per channel from the
+stored session source through tool selection, execution and service
+permissions. Record reads, saved changes and external sends separately.
+A service can allow specific writes even when the credential says
+`read-only`. For actions that need consent, compare the preview with the
+stored action the service executes. Check whose approval the service
+requires. A prompt asking for consent does not enforce that decision.
+
+For retention claims, follow one message into each copy, including retry
+records, attachments, derived memories and tool traces. Match each copy
+to its own deletion trigger. Clearing a worker's payload says nothing
+about how long a trace provider keeps the same text.
+
+Scope a PR review from GitHub, not a local base ref: take the file list
 from `gh pr view PR --json files` and the diff from `gh pr diff PR`,
 since `git diff origin/main...HEAD` in a review checkout counts commits
 merged to main after the last fetch when origin/main is stale.
