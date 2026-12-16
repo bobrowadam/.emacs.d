@@ -36,6 +36,15 @@ event, grep the test tree for the old value and the spied function and
 add those test files to the paths: tests in files the PR left untouched
 still assert the old behavior and fail on a CI shard.
 
+When a PR makes a request field required or drops a server-side
+default, find every caller with git grep on the endpoint path across
+services, clients and eval scripts, then check rollout skew: Bradwell's
+deploy-services-prod.yml rolls services out in parallel from a matrix
+and the client after them, and open tabs and Office add-ins keep the old
+bundle with no forced reload, so old callers get a 400 or 422 until they
+upgrade.  Suggest staging it: accept and default the missing field
+first, and require it in a later release.
+
 When reviewing agent permissions, follow one turn per channel from the
 stored session source through tool selection, execution and service
 permissions. Record reads, saved changes and external sends separately.
