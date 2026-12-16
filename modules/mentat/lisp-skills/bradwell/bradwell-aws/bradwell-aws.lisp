@@ -3,8 +3,8 @@
   (:documentation
    "Read and change the AWS configuration of Bradwell's deployed services:
 service settings in SSM Parameter Store, GuardDuty malware scanning and the
-WhatsApp Business account in AWS End User Messaging Social. Use the aws CLI
-through bash.
+WhatsApp Business account in AWS End User Messaging Social. Run the aws CLI
+with run-command. Pass environment overrides only to the child process.
 
 Accounts and login:
 - Use the CLI profiles bradwell-dev (account 334602726925, us-east-1) and
