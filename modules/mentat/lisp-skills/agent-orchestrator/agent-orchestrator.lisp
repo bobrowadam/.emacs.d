@@ -6,6 +6,8 @@
 question if the boundary is unclear. Keep the same focus until Bob changes it.
 
 Read (doc 'sessions) and the applicable project workflow before dispatch.
+Start every worktree task with (agent-orchestrator:dispatch ...), never
+hand-composed WORKTREE:CREATE and SESSIONS:CREATE: see below for why.
 Coordinate rather than implement. Keep implementation, debugging, detailed
 reviews, and substantial validation in separate task sessions and checkouts.
 Confirm each tracked issue or backlog item before handing off work. Include
@@ -119,12 +121,13 @@ child's report as a question to Bob, such as whether to merge, call
 (agent-orchestrator:latest-reply ID) and check its state: Bob often answers
 in the session directly, and a queued report can arrive after he decided,
 so the question would already be stale. In a turn started by a session
-message, Mentat folds the reply into one row that opens by itself only
-for a questions card or a reply whose last paragraph ends in a question mark. Ask
-Bob every question, even a lone yes/no such as whether to start the next
-phase, as a card: a question earlier in the reply stays hidden. End
-that reply with a mentat-outcome block of a few words, which
-the folded row shows instead of the first line. Do not steer busy
+message, Mentat folds the reply into one row and keeps it open only
+when its mentat-outcome block starts with status: blocked or status:
+followup; a missing status counts as followup. Give done when Bob need
+not act, so routine reports stay folded. Ask Bob every question, even a
+lone yes/no such as whether to start the next phase, as a card and mark
+the reply followup or blocked. Follow the status line with a few words,
+which the folded row shows instead of the first line. Do not steer busy
 sessions or start duplicates. A message to a busy child is queued until
 its turn ends, so it may push, rebase or report before reading it. Put
 foreseeable follow-ups, such as re-requesting review after green CI, in
