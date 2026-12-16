@@ -248,7 +248,14 @@ patch IDs ignore whitespace.
 Read a failed check's assertions
 with gh run view --job JOB_ID --log-failed, piped through grep for FAIL
 and AssertionError; gh api .../actions/jobs/ID/logs refuses colored
-output unless you pass --allow-escape-sequences.  When a PR changes a
+output unless you pass --allow-escape-sequences.  When the failing step
+is a script rather than a test runner, strip ANSI codes and read the
+lines before each marker with grep -B14 '##\[error\]': the cause is in
+the failed command's stderr.  A Docker Hub `429 Too Many Requests` from
+auth.docker.io, or `failed to resolve reference "docker.io/..."`, is a
+registry rate limit, not the PR: rerun with gh run rerun RUN --failed
+once the run completes, and tell Bob that the merge queue runs the same
+jobs, so a lasting limit stalls queued PRs too.  When a PR changes a
 function's arguments, grep the whole test tree for exact-argument
 assertions on it, such as toHaveBeenCalledWith: tests in other suites
 that the author didn't run fail only on a CI shard.  After rebasing a
