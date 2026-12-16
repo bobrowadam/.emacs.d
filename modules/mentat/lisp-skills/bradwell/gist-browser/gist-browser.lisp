@@ -45,4 +45,14 @@ gist-agent-browser-admin or gist-agent-browser-prod-admin, login the
 account's address. Never put it in files, arguments, output or replies.
 
 Cognito group changes take effect at the next login, so log in again after
-changing an account's groups."))
+changing an account's groups.
+
+A dev account whose trial has ended is read-only and can't send chats; use
+the admin profile for chat checks then. To switch accounts in one browser,
+clear localStorage first: auth login waits for a login form that a signed-in
+session never shows.
+
+To render exact assistant text without the model (for example security
+payloads the agent refuses to repeat), or to serve a worktree's client
+against the dev API, follow references/rendering-tests.md. It also covers
+keeping tokens out of arguments and output."))
