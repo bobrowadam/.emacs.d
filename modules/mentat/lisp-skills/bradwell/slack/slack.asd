@@ -1,5 +1,5 @@
 (defsystem "slack"
-  :description "Use when watching Bradwell Slack. Relay alerts to sessions."
+  :description "Use when watching or posting to Bradwell Slack. Bot posts."
   :depends-on ("mentat-http" "str" "cl-ppcre" "sb-posix")
   :components ((:file "slack"))
   :in-order-to ((test-op (test-op "slack/tests"))))

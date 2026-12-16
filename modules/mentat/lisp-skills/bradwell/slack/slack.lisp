@@ -4,13 +4,23 @@
   (:use #:cl)
   (:import-from #:mentat-http #:request #:jget #:obj #:parse-json #:to-json
                 #:http-error #:http-error-status)
-  (:export #:subscribe #:unsubscribe #:subscriptions #:history
+  (:export #:subscribe #:unsubscribe #:subscriptions #:history #:post-message
            #:start-poller #:stop-poller #:poll-once #:poller-status)
-  (:documentation "Forward new messages from Bradwell Slack channels to Mentat sessions.
+  (:documentation "Read and post Bradwell Slack messages, and forward channel messages to Mentat sessions.
 
 Bob's bot, bob, reads channels it has been invited to.  Its token is
-in authinfo as machine slack.com login bob.  The skill
-never posts to Slack.
+in authinfo as machine slack.com login bob.
+
+Posting.  Send Slack messages only when Bob asks, with POST-MESSAGE.  It
+posts as the bot by default.  Pass :AS-BOB T, which uses Bob's user token,
+only when Bob explicitly asks for the message to come from his own
+account; a plain request to send or ask someone something is not that.
+Never post through REQUEST and a token directly.
+
+  (slack:post-message \"@tzuf\" \"Is anyone using ...?\")  DM from the bot
+  (slack:post-message \"#eng\" \"text\" :thread-ts \"1797417769.148249\")
+
+The result has the channel, ts and permalink; report them to Bob.
 
   (slack:subscribe session-id '(\"#production-alerts\" \"#deployment-notifications\"))
   (slack:unsubscribe session-id)            all channels, or pass a list
@@ -137,6 +147,53 @@ Signal RATE-LIMITED on 429 and an error when Slack answers ok false."
     (unless (eq t (jget body "ok"))
       (error "Slack ~A failed: ~A" method (or (jget body "error") "unknown error")))
     body))
+
+(defun user-id (name)
+  "Return the ID of the active user whose handle, display or real name is NAME."
+  (let ((name (string-left-trim "@" name)) (matches '()))
+    (loop for cursor = nil then (jget page "response_metadata" "next_cursor")
+          for page = (api "users.list" :limit 1000 :cursor cursor)
+          do (loop for user across (jget page "members")
+                   unless (or (eq t (jget user "deleted")) (eq t (jget user "is_bot")))
+                     do (when (some (lambda (field)
+                                      (let ((value (jget user field)))
+                                        (and (stringp value) (string-equal value name))))
+                                    '("name" "real_name"))
+                          (pushnew (jget user "id") matches :test #'equal))
+                        (let ((display (jget user "profile" "display_name")))
+                          (when (and (stringp display) (string-equal display name))
+                            (pushnew (jget user "id") matches :test #'equal))))
+          while (plusp (length (or (jget page "response_metadata" "next_cursor") ""))))
+    (case (length matches)
+      (1 (first matches))
+      (0 (error "No active Slack user named ~A." name))
+      (t (error "Slack name ~A matches several users: ~{~A~^, ~}." name matches)))))
+
+(defun post-message (to text &key thread-ts as-bob)
+  "Post TEXT to TO and return an object with channel, ts and permalink.
+TO is #channel, a channel ID, @user (handle, display or real name) or a
+user ID such as U0123, which posts a DM.  THREAD-TS replies in a thread.
+Posts as the bot unless AS-BOB is true, which uses Bob's user token and is
+only for messages Bob explicitly asked to send from his own account.  The
+bot must be in a channel to post there.  Signals an error when Slack
+answers ok false; a failed call may still have posted, so check before
+retrying."
+  (let* ((target (cond ((char= #\@ (char to 0)) (user-id to))
+                       ((cl-ppcre:scan "^[UWD][A-Z0-9]{6,}$" to) to)
+                       (t (channel-id to))))
+         (secret (if as-bob
+                     (mentat-kernel:auth-secret :host "slack.com" :user "bob-user"
+                                                :reason "Post to Slack as Bob")
+                     (token)))
+         (payload (obj "channel" target "text" text)))
+    (when thread-ts (setf (gethash "thread_ts" payload) thread-ts))
+    (let ((body (request :post "https://slack.com/api/chat.postMessage"
+                         :authorization secret :json payload)))
+      (unless (eq t (jget body "ok"))
+        (error "Slack chat.postMessage failed: ~A" (or (jget body "error") "unknown error")))
+      (let ((channel (jget body "channel")) (ts (jget body "ts")))
+        (obj "channel" channel "ts" ts "as" (if as-bob "bob-user" "bot")
+             "permalink" (permalink channel ts))))))
 
 (defun workspace-url ()
   (or *workspace-url* (setf *workspace-url* (jget (api "auth.test") "url"))))
