@@ -66,6 +66,11 @@ and look for the Linear integration's comment before proposing another.
 The check needs a comment with a linear.app/.../issue/ URL. A review URL
 or an issue ID in the branch, title or body does not count. Confirm the
 check passed with `gh pr checks PR` before reporting readiness.
+To move a PR to another issue, put the new ID in the title and the new
+issue URL in the body; the Linear integration edits its existing comment
+to add the new issue within about 20 seconds and the check reruns on the
+edit. The comment keeps an issue still named in the branch; report that
+rather than renaming a pushed branch unasked.
 
 For an unspecified reviewer, use git log -L on changed lines, then recent
 file authors. Confirm the login via gh pr list --search \"author:LOGIN\"
