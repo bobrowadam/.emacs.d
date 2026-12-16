@@ -117,6 +117,8 @@ Before calling a PR ready, verify its live head, relevant approvals,
 unresolved feedback (including inline comments) and checks. Read:
 - references/review-validation.md before reviewing code, validating fixes,
   investigating CI failures or comparing overlapping PRs.
+- references/merge-risk-review.md before judging what an infra, tooling or
+  dependency PR can damage outside its own feature.
 - references/review-feedback.md before triaging feedback, planning fixes,
   merging or reporting readiness on Bob's PRs. Account for every thread.
 - references/review-publication.md before starting review sessions,
