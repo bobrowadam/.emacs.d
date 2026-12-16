@@ -225,7 +225,10 @@ the newest user message, like the working-context block, costs only its
 own uncached tokens, while unsaved text spliced into earlier history
 changes the prefix the next turn reuses and loses that cache.
 
-For deeper troubleshooting see Bradwell's .agents/skills/local-dev/SKILL.md."))
+For deeper troubleshooting see Bradwell's .agents/skills/local-dev/SKILL.md.
+Before starting a dev-mode environment on dev EKS (task preview:dev), read
+references/dev-mode-environments.md: environments share preview-node memory
+and the shared dev ALB's 100-rule quota, and exceeding it breaks shared dev."))
 
 (in-package #:bradwell-dev)
 
