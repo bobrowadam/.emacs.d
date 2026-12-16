@@ -118,12 +118,27 @@ Dev EKS cluster health:
   main-ingress). A new ALB reconciles in about 2 minutes and external-dns
   repoints the host's Route 53 record, so no script handles DNS. Check /
   returns 200 over Twingate, /internal 404, /api 401 without a token, and
-  curl --resolve HOST:443:ALB-IP from outside Twingate 403.
+  curl --resolve HOST:443:ALB-IP from outside Twingate 403. Once previews
+  have their own ALB, a CI preview slug (the branch name) equal to a
+  develop external-dns host such as alb or dex gives external-dns two
+  targets for develop's record, so preview-deploy.yml must reject those
+  slugs.
 - Raise the quota with aws service-quotas
   request-service-quota-increase; it is free, but a large jump opens an
   AWS support case (status CASE_OPENED) that takes hours to days. Size
   the value for the planned number of concurrent previews, and watch
   get-requested-service-quota-change --request-id ID in a kernel job.
+  The quota is per ALB but set account-wide, so it also lifts a separate
+  preview ALB.
+- Size preview nodes by CPU requests as well as memory: sum one running
+  environment's container requests (kubectl get pods -o json), and
+  subtract the DaemonSet requests on an empty node from its allocatable,
+  because requests, not usage, decide scheduling and CPU can cap the
+  count before memory does.
+- When scheduled ASG actions own a node group's size (Terraform
+  ignore_changes on desired_size), applying a new size leaves the
+  current count until the next scheduled action fires, so set it once at
+  cutover with aws eks update-nodegroup-config --scaling-config.
 
 Malware scanning:
 - GuardDuty Malware Protection for S3 scans new objects per bucket and
