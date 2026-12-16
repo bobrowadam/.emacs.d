@@ -7,6 +7,9 @@ packages and CI's dummy settings, and the dev skill also gives the
 type-check step that follows.  Pass the checkout's absolute path as the
 first argument to `bradwell-dev:test`. `uiop:getcwd` returns the kernel
 process directory, which can differ from the session worktree.
+On a checkout without node_modules, start one TEST job and wait for it
+before starting a second: each job runs npm ci, and two at once fail
+with EEXIST on workspace symlinks, leaving a broken node_modules.
 Run that type-check as a kernel job too;
 START-JOB takes a job name before the function, so a one-argument call
 fails:
@@ -22,7 +25,11 @@ call at 600 seconds.  When a PR adds an entry to a registry, such as a
 new agent tool, add the repository's catalog-wide invariant tests to the
 paths, such as Bradwell research-py's webapp_agent/security_test.py,
 which fails on any tool not classified as read-only or an allowed
-mutation: the tool's own test file passes without it.
+mutation: the tool's own test file passes without it.  When a PR
+changes a shared default, such as a concurrency limit, or emits a new
+event, grep the test tree for the old value and the spied function and
+add those test files to the paths: tests in files the PR left untouched
+still assert the old behavior and fail on a CI shard.
 
 Scope the review from GitHub, not a local base ref: take the file list
 from `gh pr view PR --json files` and the diff from `gh pr diff PR`,
