@@ -52,6 +52,11 @@ owns the PR if it is still registered; it may already have queued the PR
 and started a watch, so a second watch duplicates reports. If the owner
 is no longer registered, call MERGE-DEPLOY:INSPECT-PULL before SUBMIT:
 the PR may already be queued or merged, and then only WATCH remains.
+Whoever submits, compare the live head from INSPECT-PULL with the SHA
+Bob approved from the child's report: children can push after
+reporting. If it moved, read `git diff -w OLD NEW` and its CI; submit
+only a small in-scope change with green CI and name the new SHA and
+change to Bob, otherwise ask him to approve the new head.
 
 When a task branch contains both ready changes and unfinished follow-up,
 ask the task session for a separate integration branch from current main
