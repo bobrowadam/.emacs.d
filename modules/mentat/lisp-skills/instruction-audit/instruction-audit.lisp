@@ -73,7 +73,16 @@ For a broad audit:
      monorepo, which times out.
    - Tool names: Pi skills shared with Hermes may name Hermes-only tools
      such as script_save; flag them only where Mentat agents would follow
-     them.
+     them. Distinguish a native Pi tool from an executable: a bash code
+     fence or a script run with bash does not require Pi's bash tool.
+     Check symlinked project skills and prompts at their targets, since
+     ordinary recursive searches can skip them.
+   - Before removing a tool, check actual use across current and former
+     checkout paths. Filter JSONL entries by timestamp, deduplicate
+     assistant toolCall blocks by ID across copied history, and match
+     toolResult messages by toolCallId. Use durationMs and isError, not
+     gaps between turns. Report unmatched calls separately and redact
+     command examples before printing them.
 
 3. Read the corpus whole for meaning.  Grep commit, merge, approval,
    subagent and sub-session rules across all files and compare them side
