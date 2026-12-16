@@ -24,6 +24,13 @@ self-signed certificate. Dev is https://dev.gist.legal. Default to local or
 dev. Confirm the authenticated app loaded before interaction checks or
 screenshots.
 
+To test a branch end to end, run it in its dev-mode environment on dev EKS
+(the local-dev skill's task preview:dev), not the old preview PR label, and
+log in there with the dev profile and --url <env-url>/login. Checking
+request bodies, simulating an older or failing API, and reading service
+logs are in references/branch-environments.md. Network request listings
+include Authorization headers, so return only the fields you need.
+
 Accounts:
 - Regular user: adam+agent-browser@gist.legal, Cognito users group, profiles
   gist-local-agent-browser and gist-dev-agent-browser. Use it for non-admin
