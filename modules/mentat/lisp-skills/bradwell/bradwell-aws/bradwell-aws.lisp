@@ -89,6 +89,30 @@ Monitoring and alarms:
   route53 get-health-check-last-failure-reason shows each region's
   checker result.
 
+Dev EKS cluster health:
+- Use kubectl --context arn:aws:eks:us-east-1:334602726925:cluster/
+  bradwell-dev-eks, not a short alias that may point elsewhere. The shared
+  develop environment is the bradwell namespace on the main-node-group;
+  previews are preview-* namespaces, dev-mode ones on the tainted
+  preview-node-group. A broken develop also blocks production builds.
+- Check: kubectl get nodes -L eks.amazonaws.com/nodegroup, top nodes,
+  pods -A not Running or Completed, bradwell deployments whose ready
+  count differs, and Warning events. Readiness failures on pods only
+  minutes old are a rollout starting up, not a fault.
+- Check the shared ALB too: every ingress with annotation
+  alb.ingress.kubernetes.io/group.name main-group, develop's and every
+  preview's, lands on one ALB whose listener allows 100 rules (quota
+  L-7EED9B64). Count with elbv2 describe-rules per listener, and per
+  namespace by summing spec.rules[].http.paths in kubectl get ingress -A
+  -o json. Develop takes about 28 and each preview about 17, so a few
+  concurrent previews fill it. Past the limit the controller applies no
+  change to any ingress in the group, develop's included.
+- Raise the quota with aws service-quotas
+  request-service-quota-increase; it is free, but a large jump opens an
+  AWS support case (status CASE_OPENED) that takes hours to days. Size
+  the value for the planned number of concurrent previews, and watch
+  get-requested-service-quota-change --request-id ID in a kernel job.
+
 Malware scanning:
 - GuardDuty Malware Protection for S3 scans new objects per bucket and
   writes the verdict to the GuardDutyMalwareScanStatus object tag. Before
