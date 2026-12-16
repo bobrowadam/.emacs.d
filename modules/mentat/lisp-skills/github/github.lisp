@@ -119,7 +119,8 @@ unresolved feedback (including inline comments) and checks. Read:
   investigating CI failures or comparing overlapping PRs.
 - references/review-feedback.md before triaging feedback, planning fixes,
   merging or reporting readiness on Bob's PRs. Account for every thread.
-- references/review-publication.md before presenting findings, submitting
+- references/review-publication.md before starting review sessions,
+  sweeping for unhandled review requests, presenting findings, submitting
   reviews, reporting review status, recovering reviews or closing review
   worktrees. PRESENT-REVIEW is local only; SUBMIT-INLINE-REVIEW publishes
   only explicitly authorized comments and decisions at the reviewed SHA."))

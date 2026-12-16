@@ -1,3 +1,21 @@
+Starting reviews: for each requested PR, check for an existing session with
+(sessions:search-sessions "pull/N"), then call (worktree:create-review
+REPO N) and sessions:create on its directory with :parent, :reply T and
+:subjects ("github-pr:OWNER/REPO#N"), and a handoff naming the PR, the
+pinned SHA and the reporting rules.  Start several PRs from one lisp call
+through a small helper, but define it in that same call: a defun in the
+session package is gone after an extension reload, and the batch then
+fails with an undefined function.  Re-review requests through
+sessions:send need both :title and :status (:followup), or the send is
+refused.  Mark the PRs' inbox items read in the same call.
+
+When Bob asks what's unhandled, sweep both sources in one step:
+(inbox:items :unread t) and gh pr list --search "review-requested:@me"
+--json number,headRefOid.  Compare each listed head with the SHA its
+session reviewed: a moved head needs a re-review, a PR without a session
+needs a new review, and a reviewed PR missing from the list may be merged,
+so check gh pr view N --json state and offer to clean up its session.
+
 Review findings: present completed findings locally in Bob's Emacs with
 PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
 :SPEAK T only when Bob asks for narration.  Presenting never submits
