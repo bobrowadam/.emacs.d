@@ -24,6 +24,11 @@ paths, such as Bradwell research-py's webapp_agent/security_test.py,
 which fails on any tool not classified as read-only or an allowed
 mutation: the tool's own test file passes without it.
 
+Scope the review from GitHub, not a local base ref: take the file list
+from `gh pr view PR --json files` and the diff from `gh pr diff PR`,
+since `git diff origin/main...HEAD` in a review checkout counts commits
+merged to main after the last fetch when origin/main is stale.
+
 Check CI before writing findings. Use `gh pr checks PR` for the live
 head. For a review pinned to a specific commit, use `gh run list --commit
 SHA --json databaseId,headSha,name,conclusion,url` with the full reviewed
