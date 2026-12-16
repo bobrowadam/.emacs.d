@@ -52,7 +52,9 @@ name: in @Column) before writing a query, not from guesses.  The skill needs
 terraform, aws, session-manager-plugin and psql on PATH.
 
 Before querying chat history, read references/chat-messages.md for how
-sessions, messages, their parts and compaction checkpoints are stored."))
+sessions, messages, their parts and compaction checkpoints are stored.
+To time a service query on prod data while returning only counts, follow
+references/query-timing.md."))
 
 (in-package #:postgres)
 
