@@ -2,8 +2,9 @@
   (:use #:cl)
   (:documentation
    "Read and change the AWS configuration of Bradwell's deployed services:
-service settings in SSM Parameter Store and the WhatsApp Business account
-in AWS End User Messaging Social. Use the aws CLI through bash.
+service settings in SSM Parameter Store, GuardDuty malware scanning and the
+WhatsApp Business account in AWS End User Messaging Social. Use the aws CLI
+through bash.
 
 Accounts and login:
 - Use the CLI profiles bradwell-dev (account 334602726925, us-east-1) and
@@ -87,6 +88,15 @@ Monitoring and alarms:
   finds the change that created it. For a Route 53 health-check alarm,
   route53 get-health-check-last-failure-reason shows each region's
   checker result.
+
+Malware scanning:
+- GuardDuty Malware Protection for S3 scans new objects per bucket and
+  writes the verdict to the GuardDutyMalwareScanStatus object tag. Before
+  proposing scanning, list which buckets are covered in each profile:
+  aws guardduty list-malware-protection-plans, then
+  get-malware-protection-plan --malware-protection-plan-id ID --query
+  ProtectedResource.S3Bucket, in us-east-1. Terraform defines the plans in
+  infrastructure/modules/storage/*-malware-protection.tf.
 
 WhatsApp message templates:
 - aws socialmessaging list-linked-whatsapp-business-accounts gives the
