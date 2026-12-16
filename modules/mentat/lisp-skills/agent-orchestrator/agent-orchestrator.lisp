@@ -125,9 +125,11 @@ Before triage, check whether Bob already ruled on the same finding in an
 earlier review (ledger:search if compacted): carry his decision forward,
 exclude it from the fix handoff, and draft a thread reply explaining it
 for his approval instead of re-asking.
-Verify any instruction a child attributes to Bob before relaying it as
-his: children can misremember, such as claiming he said not to wait for
-CI.
+Verify any instruction or plan a child attributes to Bob before relaying
+it as his: children misremember and turn your suggestions into his plans.
+Check in code any product claim from a child that frames a decision for
+Bob, such as which clients lack a control, before relaying it: children
+state such claims confidently from a partial search, and Bob catches them.
 Do not cite existing infrastructure, such as alerts or dashboards, from a
 Done issue's title: verify the artifact first or hedge, because Done issues
 often shipped less than their title claims.
