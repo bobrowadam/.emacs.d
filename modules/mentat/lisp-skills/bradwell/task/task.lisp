@@ -48,7 +48,8 @@ CREATE-ISSUE makes a BRA issue assigned to Bob and changes nothing else.
 After a failed or canceled request, look for the approved issue before
 retrying. CREATE-ISSUE also refuses an exact title Bob used in the last day.
 Find label names with LINEAR:LIST-LABELS. Pass :PARENT \"BRA-123\" to create a
-sub-issue of that issue.
+sub-issue of that issue. LINEAR:ISSUE omits parent and children, so verify
+the link with a read-only LINEAR:GRAPHQL query for parent { identifier }.
 
 START fetches or creates the issue, fetches origin/main, creates a worktree
 on a branch named from the issue, links shared files, starts dependency setup
