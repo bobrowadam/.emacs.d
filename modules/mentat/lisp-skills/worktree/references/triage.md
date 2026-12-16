@@ -1,17 +1,11 @@
-# Audit old worktrees
+# Audit old worktrees without changing them
 
-1. Match `git worktree list` against `(sessions:list-sessions :directory dir)` for each checkout. An empty session list does not imply finished work. Record `git status --porcelain`, `git log --oneline main..HEAD` and `git diff --stat main...HEAD` separately: the last two omit uncommitted work. Substitute the intended local target for `main` throughout.
-2. Check unique changes against current code and tests, not just commit subjects. From the worktree root, use `git log --find-object="$(git hash-object -- "$file")" main -- "$file"` for a modified or untracked file. A hit traces identical content into or out of history; verify the current behavior before calling it superseded. Inspect deletions and unmatched diffs separately. Another local topic containing the commits does not by itself satisfy CLEAN's preservation check.
-3. To test rebases without changing the originals, run `git clone --local --no-checkout . "$scratch"` from the main checkout into a fresh directory under `.worktrees/`. In that clone, `origin` is the local source repository. For each topic, run `git checkout --detach "origin/$topic"` then `git rebase origin/main`. Record the first conflict and abort a stopped rebase before switching topics. A clean merge preview does not prove each commit replays cleanly.
-4. On success, inspect `git diff --stat origin/main HEAD`. Run focused checks on nonempty changes in the clone, not the original checkout. Report empty rebases, blocked checks, and passing checks distinctly. Uncommitted changes in the source worktree were not tested. Remove only the disposable clone when done.
-5. Separate recommendations from approvals. For approved cleanup, recheck the worktree list, branches and session IDs afterward. A merge in the reflog proves integration, not which cleanup path ran.
+Match `git worktree list` to `(sessions:list-sessions :directory dir)` per checkout. No sessions doesn't mean finished. Record `git status --porcelain`, `git log --oneline main..HEAD` and `git diff --stat main...HEAD` separately. Substitute the intended target for `main`. Only status includes uncommitted work.
 
-## Sweep merged branches
+Check behavior against current code and tests. For modified or untracked files run from the root:
 
-After `git fetch --prune`, a branch counts as merged when its tip is an ancestor of `origin/main` or equals a merged PR's `headRefOid` (squash merges leave no ancestry). Delete an origin branch only when its tip equals the merged head and no open PR uses it. Delete a local branch only when its tip is in `origin/main` or is an ancestor of the merged head; a local tip that diverged from the merged head holds commits nothing preserves. Skip branches checked out in any worktree. Standalone clones under `.worktrees/` (own `.git` directory) are not worktrees: check each with `git status --porcelain` and `git log --branches --not --remotes` before offering removal.
+    git log --find-object="$(git hash-object -- "$file")" main -- "$file"
 
-## Recover selected behavior from a superseded topic
+A hit can mean addition or removal. Verify current content; inspect deletions and unmatched diffs separately. Another local topic containing the commits doesn't satisfy CLEAN's preservation check.
 
-1. Work in a fresh worktree based on the intended target. Read `git -C "$old" diff main...HEAD` and `git -C "$old" diff HEAD` separately. The latter includes staged and unstaged changes; inspect untracked files from step 1 above separately. A regression test can exist only in the working tree.
-2. Adapt the old test to the current API before porting the fix. Run it against the unmodified implementation and identify the first failing assertion. For a race, block the operation at the disputed boundary, trigger the competing event, then release it and check both the new and old recipients. Successful delivery to the new one does not rule out a stale write to the old one.
-3. Skip behavior already covered and cite the evidence. For a demonstrated gap, port the smallest fix that makes the same test pass. Keep unrelated styling and superseded machinery out of the recovery. Report each decision separately; recovering code does not authorize removing its source worktree.
+See references/rehearsal.md for rebase trials and references/recovery.md for selective ports. For merged branches see references/sweep.md. Recommendations aren't approval. After authorized cleanup recheck worktrees, branches and session IDs. Reflog merges prove integration, not cleanup.

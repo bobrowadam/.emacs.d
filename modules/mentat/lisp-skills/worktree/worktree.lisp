@@ -83,8 +83,9 @@ run git worktree add --detach with the absolute path
 MAIN-CHECKOUT/.worktrees/review-NAME: a relative .worktrees path from a
 linked worktree nests the new one inside it.
 
-See references/triage.md to audit old worktrees, rehearse rebases or
-recover selected behavior without changing the original worktrees.
+For old worktrees see references/triage.md. For rebase trials read
+references/rehearsal.md, for selective ports references/recovery.md,
+and for merged branch cleanup references/sweep.md.
 
 Cleanup rules, for every cleanup function:
 - Clean only items Bob approved.  Pass :REMOTE :CHECK, the default, unless
