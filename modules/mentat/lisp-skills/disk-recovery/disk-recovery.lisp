@@ -5,27 +5,17 @@
   (:export #:inspect #:recover)
   (:shadow #:inspect)
   (:documentation
-   "Diagnose local macOS disk pressure, then clean only approved targets.
+   "Inspect first. Bob must explicitly approve exact irreversible RECOVER targets:
+:MENTAT-DIAGNOSTICS (regular inactive captures older than 48h), :NEOMACS-BUILD (preserve
+verified installed runtimes), :HUGGINGFACE-MODEL (named cache only), :MINIKUBE-IMAGES or
+:MINIKUBE-CACHE (inside existing Minikube container only). No volumes, host Docker prunes,
+service restarts or personal files. Allow 600s per call, one slow prune at a time. Inspect
+after partial failure or timeout before retrying.
 
-  (disk-recovery:inspect)
-  (disk-recovery:recover '(:mentat-diagnostics))
-  (disk-recovery:recover '(:huggingface-model) :model \"Org/Repo\")
-
-Inspect first. Bob must explicitly approve the exact irreversible targets before
-calling RECOVER. Targets: :MENTAT-DIAGNOSTICS (regular inactive captures older
-than 48 hours), :NEOMACS-BUILD (preserve verified installed runtimes),
-:HUGGINGFACE-MODEL (only the named cache), :MINIKUBE-IMAGES and :MINIKUBE-CACHE
-(prune inside the existing Minikube container only). No volumes, host Docker
-prunes, service restarts or personal files. Use a 600-second tool timeout for
-recovery and select one slow prune per call. A timeout or failed step can leave
-partial effects; inspect again before retrying.
-
-Docker reclaimable space may include shared layers. Distinguish missing CLI,
-paused Docker Desktop (even exit 0 can report a pause on stderr), and unhealthy
-daemon. Ask Bob to resume a paused daemon; recover host space first if APFS
-exhaustion prevents startup. Diagnose before any separately approved restart.
-Inspect the live Minikube BuildKit GC configuration instead of assuming a
-worktree setting is active."))
+Docker reclaimable space may include shared layers. Distinguish missing CLI, paused Desktop
+(check stderr even on success) and unhealthy daemon. Ask Bob to resume; recover host space
+first if APFS exhaustion blocks startup. Diagnose before separately approved restarts.
+Check live Minikube BuildKit GC, not worktree settings."))
 
 (in-package #:disk-recovery)
 
