@@ -80,6 +80,12 @@ and log each case's outcome; the client's Vitest hides console.log, so
 run it with npx vitest run FILE --silent=false. When a PR routes inputs
 around a fail-closed check, probe the kinds of input that check guarded,
 such as markup the engine might drop: a later check may still catch them.
+When a PR sends a file to a different reader than its name or MIME type
+implies, such as content sniffing after an Office reader fails, check
+any per-type cost settings keyed by the declared type, such as Bradwell
+knowledge-py's FILE_PROCESSING_EXTRACTION_MEMORY_FACTORS in the prod
+k8s overlay: admission still charges the declared type, so a costlier
+reader can run under a smaller reservation.
 Also check what the old code ignored that the new code now reads, such
 as text inside tracked deletions: widening a reader is a common source
 of regressions the author's tests never cover.  Likewise, when a PR
