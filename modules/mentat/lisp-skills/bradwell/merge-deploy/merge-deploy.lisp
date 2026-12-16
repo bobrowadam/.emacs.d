@@ -15,6 +15,9 @@
    review, gh pr edit PR --add-reviewer tbradwell: a workflow approves
    when tbradwell is requested.
 2. With Bob's exact merge approval, SUBMIT uses the approved full head SHA.
+   Compare INSPECT-PULL's head with the head the last report named: a
+   child can push after reporting. If it moved, read git diff -w of the
+   new commits and tell Bob what changed with the merge result.
    Queue admission or auto-merge is not a merge. Never bypass the queue,
    rebase just for queue freshness, or delete branches without approval.
    Auto-merge enters the queue only after CI passes on the head, so read
