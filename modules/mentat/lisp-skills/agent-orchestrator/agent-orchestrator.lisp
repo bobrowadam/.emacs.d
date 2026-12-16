@@ -130,6 +130,11 @@ it as his: children misremember and turn your suggestions into his plans.
 Check in code any product claim from a child that frames a decision for
 Bob, such as which clients lack a control, before relaying it: children
 state such claims confidently from a partial search, and Bob catches them.
+Hold your own causal claims to the same bar before telling Bob or putting
+them in a handoff as evidence: before saying a write applied unattended,
+read the live gate, such as pending-writes:*require-approval*, because Bob
+may have approved it himself and a fix built on the wrong cause changes
+nothing.
 Do not cite existing infrastructure, such as alerts or dashboards, from a
 Done issue's title: verify the artifact first or hedge, because Done issues
 often shipped less than their title claims.
