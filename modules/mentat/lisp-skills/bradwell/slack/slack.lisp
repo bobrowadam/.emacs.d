@@ -14,7 +14,7 @@ in authinfo as machine slack.com login bob.
 Posting.  Send Slack messages only when Bob asks, with POST-MESSAGE.  It
 posts from Bob's account (login bob-user), so replies reach his own DMs,
 and always marks the message as Mentat's: a fallback prefix for
-notifications, a small footer saying Mentat sent it on Bob's behalf, and
+notifications, a small footer saying Mentat sent it on Adam's behalf, and
 a fake quote.  Invent a fresh, funny quote for each message, a short
 engineering or office joke misattributed to a famous historical figure,
 such as (\"In the middle of every difficulty lies a merge conflict.\"
@@ -180,11 +180,11 @@ Signal RATE-LIMITED on 429 and an error when Slack answers ok false."
 FAKE-QUOTE is a list (SAYING AUTHOR)."
   (destructuring-bind (saying author) fake-quote
     (values
-     (format nil "🤖 Mentat for Bob: ~A" text)
+     (format nil "🤖 Mentat for Adam: ~A" text)
      (vector (obj "type" "section" "text" (obj "type" "mrkdwn" "text" text))
              (obj "type" "context"
                   "elements" (vector (obj "type" "mrkdwn"
-                                          "text" "🤖 Sent by Mentat, Bob's AI agent, on his behalf")))
+                                          "text" "🤖 Sent by Mentat, Adam's AI agent, on his behalf")))
              (obj "type" "section"
                   "text" (obj "type" "mrkdwn"
                               "text" (format nil "> _\"~A\"_~%> — ~A" saying author)))))))
