@@ -1,5 +1,6 @@
 Starting reviews: for each requested PR, check for an existing session with
-(sessions:search-sessions "pull/N"), then call (worktree:create-review
+(sessions:search-sessions "pull/N"), ignoring the coordinating session
+itself, which matches because Bob pasted the URL there, then call (worktree:create-review
 REPO N) and sessions:create on its directory with :parent, :reply T and
 :subjects ("github-pr:OWNER/REPO#N"), and a handoff naming the PR, the
 pinned SHA and the reporting rules.  Start several PRs from one lisp call
@@ -15,6 +16,13 @@ When Bob asks what's unhandled, sweep both sources in one step:
 session reviewed: a moved head needs a re-review, a PR without a session
 needs a new review, and a reviewed PR missing from the list may be merged,
 so check gh pr view N --json state and offer to clean up its session.
+
+When Bob asks what needs his attention, list only the judgment calls, not
+the findings to post: a verdict you would change (a reviewer's "approve"
+over a Medium that reaches users on deploy, even behind an off flag),
+product trade-offs or questions for the author, post-deploy steps nobody
+tracks, unverified fixes on merged PRs, and sessions awaiting cleanup.
+Give each one sentence of mechanism and the choice he must make.
 
 Review findings: present completed findings locally in Bob's Emacs with
 PRESENT-REVIEW, using paths and line numbers from inspected source.  Pass
