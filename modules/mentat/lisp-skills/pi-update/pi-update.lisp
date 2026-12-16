@@ -8,14 +8,9 @@
 Preserve credentials, session history, memory, and unrelated edits. Reading
 this skill does not authorize changes. A review-only request is read-only.
 
-Establish the baseline first: the Mentat checkout and exact Pi executable
-live Emacs uses, each process's profile and settings, the relevant Emacs
-configuration, and Git status, package versions and active sessions.
-Follow the checklist in references/baseline.md in this skill's directory,
-~/.emacs.d/modules/mentat/lisp-skills/pi-update/. For a missing update
-notice, use its read-only diagnostic before considering an update.
-When one profile's npm extension or provider is missing at startup, follow
-references/extension-packages.md to locate and repair its install.
+Before updating, inventory the live setup with references/baseline.md.
+For missing notices use references/notices.md without changing state.
+For missing npm extensions or providers use references/extension-packages.md.
 
 Read the official Pi changelog across all intervening releases:
 https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md
