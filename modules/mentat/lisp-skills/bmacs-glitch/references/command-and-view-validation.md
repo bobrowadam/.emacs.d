@@ -141,6 +141,30 @@ without restricting the eligible recipients.
   transient-get-suffix returns a layout list, not an object, so read
   its command with (plist-get (cdr SUFFIX) :command), not oref.
 
+## GPU errors during buffer switches
+
+1. In `MENTAT-INSTANCE`, show the target conversation in two frames.
+   Keep it visible in the second frame so Mentat does not stop its
+   animations when the first switches away. In the first frame, run
+   `(mentat--buffer-set-activity view "Working")`, `(redisplay t)` and
+   `(mentat--buffer-refresh-activity view)`. Run
+   `(mentat-animation--native-redisplay (selected-window))` and record the
+   label's handle for that window from `:handles` in `mentat-animation--native`.
+2. In one evaluator call, switch the first window to the origin, run
+   `(gpu--decoration-window-change (selected-frame))` and activate the
+   session button back to the target. This forces pruning before another
+   redisplay can refresh the cache. Stub registry lookup and
+   `mentat--open-entry-for-visit` for fixtures, not the display path.
+3. Trace `gpu-decoration-anchor` with temporary `:before` advice. Record
+   `(mapcar #'cadr (backtrace-frames))`, the handle ID and both frames.
+   A nil `gpu--decoration-id` means Bmacs released the handle even if the
+   window now shows its owner again. Check `window-scroll-functions`:
+   `switch-to-buffer` runs them before the navigation command returns.
+4. Verify the command returns normally, the window shows the target and
+   the replacement handle has a live ID. Repeat with the anchor forced to
+   signal. Check navigation still completes without the decoration. The
+   window can already show the target when the command aborts.
+
 ## Transcript jumps and xref returns
 
 1. Trace the binding through button dispatch to the actual visit. Check
