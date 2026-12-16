@@ -80,7 +80,10 @@ also how an old client or a rollback looks to the server:
 ## Read service logs
 
 Verify server-side behavior (served model, the mode used, warn logs) from
-the pods rather than assuming it from the request:
+the pods rather than assuming it from the request. The namespace is on dev
+EKS, so pass `--context` with the name from
+`kubectl config get-contexts -o name | grep bradwell-dev-eks`; the default
+context may be minikube.
 
 ```sh
 kubectl logs -n <namespace> deploy/research-service --since=10m | grep '"response_mode"'
@@ -89,3 +92,10 @@ kubectl logs -n <namespace> deploy/chats-service --since=10m | grep -A12 '<log m
 
 chats logs in multi-line pretty format: the fields follow the message line
 on indented lines. Filter out headers and tokens before printing.
+
+When a chat shows its typing dots after the answer text, check whether the
+turn is slow or stuck before blaming the environment: filter research-service
+JSON logs by the user's `user_id` and read `llm_call_timing` and
+`webapp_agent_model_stream_timing` durations, then find chats-service
+`request completed` for `/webapp-agent/<chat-id>/send`. A long final model
+call keeps the dots up after a short visible answer.

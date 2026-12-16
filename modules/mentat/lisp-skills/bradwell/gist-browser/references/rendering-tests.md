@@ -32,6 +32,12 @@ chat's messages response instead of prompting for it.
    `document.title`, image `naturalWidth`) and take a screenshot.
 4. Run `network unroute` when done.
 
+When reporting, say the answer was mocked. A mock proves only how the
+client renders that text, not features that depend on real model output
+or stored data, such as citation chips opening a file. Check those with a
+real chat in the branch's dev-mode environment
+(references/branch-environments.md) before claiming them.
+
 ## Serve a worktree's client against the dev API
 
 Run Vite in production mode from `client/` on a free port, with the
