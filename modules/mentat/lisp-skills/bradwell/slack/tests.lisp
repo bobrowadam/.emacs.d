@@ -110,8 +110,21 @@ Pod down" (slack::message-text (parse-json "{\"text\":\"Alert fired\",\"attachme
                                   (parse-json "{\"text\":\"\",\"blocks\":[{\"type\":\"section\",\"text\":{\"text\":\"From blocks\"}}]}"))))
     (assert (search " […]" (slack::message-text (obj "text" (make-string 30 :initial-element #\x)))))))
 
+(defun test-dm-history ()
+  (with-fixture
+    (let ((logins '()))
+      (setf (gethash "D0DIRECT1" slack::*channel-names*) "D0DIRECT1"
+            (symbol-function 'slack::api)
+            (let ((api (fake-api (list (list "D0DIRECT1" (message "101.000001" "reply"))))))
+              (lambda (method &rest query)
+                (push slack::*login* logins)
+                (apply api method query))))
+      (assert (search "reply" (slack:history "D0DIRECT1" :as-user t)))
+      (assert (every (lambda (login) (equal "bob-user" login)) logins)))))
+
 (defun run-tests ()
   (test-subscriptions)
+  (test-dm-history)
   (test-poll-once)
   (test-message-text)
   (format t "Slack skill tests passed.~%"))

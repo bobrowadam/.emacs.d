@@ -34,8 +34,10 @@ directly, which skips the marking.
   (slack:post-message \"#eng\" \"text\" :thread-ts \"1797417769.148249\" :fake-quote ...)
 
 The result has the channel, ts and permalink; report them to Bob.
-Address people by their Slack name, such as @Shush or @tzuf, not a
-GitHub login such as gist-shush, which Slack does not know.
+To read replies to a DM, pass that channel ID, a D... ID, to HISTORY with
+:AS-USER T, which reads with Bob's user token; the bot sees no DMs.
+
+  (slack:history \"D0BC2S4UURG\" :limit 5 :as-user t)
 
   (slack:subscribe session-id '(\"#production-alerts\" \"#deployment-notifications\"))
   (slack:unsubscribe session-id)            all channels, or pass a list
@@ -136,7 +138,9 @@ posts and reads as Bob; keep it under its own login, bob-user.
 
 ;;; Slack Web API
 
-(defun token () (mentat-kernel:auth-secret :host "slack.com" :user "bob"))
+(defvar *login* "bob" "The authinfo login whose Slack token API calls use.")
+
+(defun token () (mentat-kernel:auth-secret :host "slack.com" :user *login*))
 
 (define-condition rate-limited (error)
   ((retry-after :initarg :retry-after :reader retry-after))
@@ -234,7 +238,7 @@ retrying."
 (defun channel-id (channel)
   "Return the ID of CHANNEL, a name with or without # or an ID such as C0123."
   (let ((name (string-left-trim "#" channel)))
-    (when (cl-ppcre:scan "^[CG][A-Z0-9]{6,}$" name)
+    (when (cl-ppcre:scan "^[CGD][A-Z0-9]{6,}$" name)
       (return-from channel-id name))
     (loop for cursor = nil then (jget page "response_metadata" "next_cursor")
           for page = (api "conversations.list" :types "public_channel,private_channel"
@@ -391,9 +395,12 @@ Return the session's channel IDs.  New channels start from now."
              (jget (sb-thread:with-recursive-lock (*state-lock*) (read-state)) "subscriptions"))
     result))
 
-(defun history (channel &key (limit 10))
-  "Return CHANNEL's last LIMIT top-level messages, oldest first, as text."
-  (let* ((id (channel-id channel))
+(defun history (channel &key (limit 10) as-user)
+  "Return CHANNEL's last LIMIT top-level messages, oldest first, as text.
+CHANNEL is a name or an ID, including a DM's D... ID.  AS-USER reads with
+Bob's user token, which sees his DMs; the bot token does not."
+  (let* ((*login* (if as-user "bob-user" *login*))
+         (id (channel-id channel))
          (messages (remove-if (lambda (message)
                                 (member (jget message "subtype") *skipped-subtypes* :test #'equal))
                               (coerce (jget (api "conversations.history" :channel id
