@@ -57,7 +57,8 @@ for Bob's job runs in his Work profile even when the recipient's own work
 does not. Pass any model or thinking level Bob names as :model and
 :thinking for sessions:create, which refuses models the profile does not
 allow. A family name such as Astra maps to a versioned ID; read the
-profile's allowlist first instead of guessing versions: through
+profile's allowlist first instead of guessing versions or copying an
+ID from Pi's settings.json, which can list models the profile refuses: through
 EMACS-EVAL, take the :enabled-models plist value of the profile's entry
 in mentat-pi-profiles, found with ASSOC on its name. Its :directory is
 the Pi directory, not the project, so a lookup by project path finds
@@ -87,6 +88,12 @@ When Bob asks a task session to develop options independently, hand off the
 problem, evidence, and constraints without including your own candidates;
 sharing them up front biases the exploration. Ask for several distinct
 options and their trade-offs, with comparable mockups when appearance matters.
+The same holds for an independent review panel of existing code, such as
+a security audit of a subsystem on main: REVIEW-WORKERS:FAN-OUT needs a
+diff, so write the method guide, pinned to one commit, under the
+checkout's gitignored tmp/ and leave your own findings out of it. Start
+one fresh sub-session per reviewer with :parent, :model and :thinking and
+the same handoff naming the guide, so reports compare like for like.
 
 When the role assigns PR reviews to another session, leave reviews and
 review requests to it: do not start, track or report them. Otherwise,
