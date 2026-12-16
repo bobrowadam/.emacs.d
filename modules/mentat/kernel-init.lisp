@@ -2,7 +2,7 @@
 
 (push #p"~/.emacs.d/modules/mentat/lisp-skills/" *skill-roots*)
 ;; Bradwell's skills are listed only in its repository and worktrees.
-(push (list #p"~/dotfiles/bradwell/lisp-skills/"
+(push (list #p"~/.emacs.d/modules/mentat/lisp-skills/bradwell/"
             :when (within-directory "~/source/gist/bradwell-monorepo/"))
       *skill-roots*)
 

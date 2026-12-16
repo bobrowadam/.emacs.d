@@ -148,6 +148,11 @@ Include material caveats and blockers. Give fuller answers when asked.")
     :tools ("read" "edit" "write" "bash" "lisp"))
   "Runtime shared by the Work and Private profiles.")
 
+;; Trial from 2026-12-16: let the Ledger compact Opus at 210k, matching
+;; the Opus reserveTokens of 790k in ~/.pi/agent/settings.json.  Codex
+;; models stay capped by the Ledger's 50%-of-window ratio.
+(setenv "MENTAT_LEDGER_COMPACT_TOKENS" "210000")
+
 (defconst bob/mentat-work-environment
   `(("CLAUDE_CONFIG_DIR" . ,(expand-file-name "~/.claude-work-2"))
     ("CODEX_HOME" . ,(expand-file-name "~/.codex-work")))
@@ -273,11 +278,6 @@ Include material caveats and blockers. Give fuller answers when asked.")
                              user-emacs-directory))
   (advice-add 'mentat-prompt-show-completions :before-until
               #'bob/prose-correct-marked-word)
-  ;; Learning receipts carry commit IDs, not the worker's repository paths.
-  (add-to-list 'mentat-learning-skill-roots
-               (expand-file-name "~/dotfiles/bradwell/lisp-skills/"))
-  (add-to-list 'mentat-learning-skill-roots
-               (expand-file-name "modules/mentat/lisp-skills/" user-emacs-directory))
   (require 'worktree-session
            (expand-file-name "modules/mentat/mentat-tools/worktree-session"
                              user-emacs-directory))

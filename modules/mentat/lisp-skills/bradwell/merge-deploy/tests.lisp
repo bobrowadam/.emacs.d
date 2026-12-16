@@ -1,0 +1,98 @@
+(defpackage #:merge-deploy-tests
+  (:use #:cl)
+  (:import-from #:mentat-http #:jget #:obj))
+
+(in-package #:merge-deploy-tests)
+
+(defmacro with-replaced (bindings &body body)
+  (if bindings
+      (destructuring-bind (name function) (first bindings)
+        (let ((old (gensym)))
+          `(let ((,old (symbol-function ',name)))
+             (unwind-protect
+                  (progn (setf (symbol-function ',name) ,function)
+                         (with-replaced ,(rest bindings) ,@body))
+               (setf (symbol-function ',name) ,old)))))
+      `(progn ,@body)))
+
+(defparameter *approved* "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+(defparameter *candidate* "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+(defparameter *merge* "cccccccccccccccccccccccccccccccccccccccc")
+
+(defun checkout-log (sha)
+  (format nil "2026-11-27T21:42:40.6287521Z [command]/usr/bin/git log -1 --format=%H~%2026-11-27T21:42:40.6326299Z ~A~%" sha))
+
+(defun test-monitor-progress ()
+  (let* ((terminal (obj "phase" "merged-no-deploy-expected" "merge_sha" *merge*))
+         (samples (list (obj "phase" "queued" "candidate_sha" *candidate* "queue_position" 2)
+                        (obj "phase" "queued" "candidate_sha" *candidate* "queue_position" 1)
+                        (obj "phase" "queued" "candidate_sha" *approved* "queue_position" 1)
+                        terminal)))
+    (with-replaced
+        ((merge-deploy::watch-step (lambda (&rest args)
+                                     (declare (ignore args))
+                                     (let ((state (or (pop samples) (error "Unexpected extra poll."))))
+                                       (values state (eq terminal state))))))
+      (let ((report (with-output-to-string (*standard-output*)
+                      (assert (eq terminal (merge-deploy::monitor 42 *approved* 0 5 nil nil))))))
+        (assert (null samples))
+        (assert (equal (format nil "PR #42: queued · candidate ~A~%PR #42: queued · candidate ~A~%PR #42: merged-no-deploy-expected · merge ~A~%"
+                               *candidate* *approved* *merge*)
+                       report))))))
+
+(defun run ()
+  (assert (equal *merge* (merge-deploy::checkout-source (checkout-log *merge*))))
+  (assert (not (merge-deploy::checkout-source (format nil "head_sha=~A" *merge*))))
+  (assert (not (merge-deploy::checkout-source (concatenate 'string (checkout-log *merge*)
+                                                                  (checkout-log *candidate*)))))
+  (let ((head *candidate*) (submissions 0))
+    (with-replaced
+        ((merge-deploy::pull-request (lambda (pr) (assert (= pr 42))
+                                       (obj "state" "OPEN" "baseRefName" "main" "headRefOid" head
+                                            "reviewDecision" "APPROVED")))
+         (merge-deploy::main-rules (lambda () (vector (obj "type" "merge_queue")
+                                                       (obj "type" "pull_request" "parameters"
+                                                            (obj "required_approving_review_count" 1)))))
+         (merge-deploy::queue-state (lambda (_pr) (declare (ignore _pr))
+                                      (obj "state" "OPEN" "baseRefName" "main" "headRefOid" head "mergeQueueEntry"
+                                           (when (plusp submissions) (obj "position" 1)))))
+         (merge-deploy::gh (lambda (operation &rest arguments)
+                             (assert (equal operation "merge submission"))
+                             (assert (equal arguments (list "pr" "merge" "42" "--repo" merge-deploy::*repository*
+                                                             "--match-head-commit" *approved*)))
+                             (incf submissions))))
+      (assert (handler-case (progn (merge-deploy:submit 42 *approved* :approved t) nil)
+                (error () t)))
+      (assert (zerop submissions))
+      (setf head *approved*)
+      (assert (equal "queued" (jget (merge-deploy:submit 42 *approved* :approved t) "phase")))
+      (assert (equal "queued" (jget (merge-deploy:submit 42 *approved* :approved t) "phase")))
+      (assert (= 1 submissions))))
+  (let ((pull (obj "state" "OPEN" "headRefOid" *approved* "mergeQueueEntry"
+                   (obj "headCommit" (obj "oid" *candidate*))))
+        (dev (obj "status" "completed" "conclusion" "success" "createdAt" "2026-11-27T21:37:00Z"))
+        (prod (obj "databaseId" 271 "status" "completed" "conclusion" "success" "headSha" *candidate*)))
+    (with-replaced
+        ((merge-deploy::queue-state (lambda (_pr) (declare (ignore _pr)) pull))
+         (merge-deploy::candidate-runs (lambda (_pr sha) (declare (ignore _pr))
+                                          (assert (equal sha *candidate*)) #()))
+         (merge-deploy::runs (lambda (&rest args)
+                               (cond ((member merge-deploy::*dev-workflow* args :test #'equal)
+                                      (assert (member *merge* args :test #'equal)) (vector dev))
+                                     ((member merge-deploy::*prod-workflow* args :test #'equal)
+                                      (assert (not (member "--commit" args :test #'equal))) (vector prod))
+                                     (t (error "Unexpected workflow query.")))))
+         (merge-deploy::jobs (lambda (run) (assert (eq run prod))
+                               (vector (obj "name" "compute-tag" "status" "completed" "conclusion" "success"))))
+         (merge-deploy::job-log (lambda (_job) (declare (ignore _job)) (checkout-log *merge*))))
+      (multiple-value-bind (state done) (merge-deploy::watch-step 42 *approved* t (make-hash-table))
+        (assert (equal "queued" (jget state "phase")))
+        (assert (not done)))
+      (setf pull (obj "state" "MERGED" "headRefOid" *approved* "mergeCommit" (obj "oid" *merge*)))
+      (multiple-value-bind (state done) (merge-deploy::watch-step 42 *approved* t (make-hash-table))
+        (assert done)
+        (assert (equal "production-completed" (jget state "phase")))
+        (assert (equal *merge* (jget state "merge_sha")))
+        (assert (equal *candidate* (jget state "production" "headSha"))))))
+  (test-monitor-progress)
+  (format t "Merge Deploy skill tests passed.~%"))
