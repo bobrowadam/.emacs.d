@@ -181,6 +181,12 @@ session and a retry duplicates it. Bind a long handoff with DEFPARAMETER
 in its own form and pass the variable. For a background merge, wait on
 the ID START-JOB returns, as in (let ((j (start-job ...))) (wait-job j ...)): other
 sessions start jobs too, so a guessed next ID can wait on theirs.
+When Bob splits an open PR out to a new issue and owner, create the
+issue, then SESSIONS:CREATE with :PARENT in the PR's existing worktree,
+not DISPATCH or TASK:START, which make a new branch. Have the new owner
+retitle the PR with the new issue ID so Require Linear Issue links it.
+TASK:CREATE-ISSUE sets no priority: set it with LINEAR:MUTATE issueUpdate
+when Bob names one, then read the issue to confirm.
 
 Wait for Bob's choice before implementing an option. When Bob asks what
 an earlier unanswered item is about, explain the problem it raised and
