@@ -21,6 +21,11 @@ check it before tracing extension code.
 3. **Per-session changes:** the tools view (`mentat-tools.el`) can change the
    active set of a live session, and that set survives a reload.
 
+When Bob asks to compare or explain a difference, report the cause and
+propose the change; do not create or edit `.mentat/exclude-tools` until he
+asks, since he may first want the kernel's fit for that project's shell work
+audited.
+
 To route shell work through the Lisp kernel, where Bob can background it, add
 `bash` to the project's `.mentat/exclude-tools`. Add `edit` only for Lisp or
 Elisp projects, which use `lisp-forms` for edits. The exclusion applies to new
