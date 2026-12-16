@@ -60,8 +60,13 @@ SHA --json databaseId,headSha,name,conclusion,url` with the full reviewed
 SHA instead: the PR may already point at a follow-up push. Inspect
 `gh run view RUN --json jobs` for the relevant jobs and steps. Report
 what ran at that SHA separately from any tests you ran locally.
-A green job does not mean the PR's tests ran: grep `gh run view --job
-JOB --log` for each changed test file and look for `s` marks, since
+A green job does not mean the PR's tests ran: grep the test job's log
+for each changed test file, picking the job by its full name (such as
+`TypeScript Unit Tests / services/files`, not the first job matching the
+workspace, which can be its Docker build), and run gh from the checkout
+or pass -R, since outside a repository it fails silently. Look for
+pytest `s` marks or Jest `PASS FILE` lines and the suite skip count,
+since
 DB-gated suites skip silently when CI never sets their env var (such as
 knowledge-py tests gated on UPLOAD_TEST_DATABASE_URL). Read the file's
 skip condition, then run the skipped tests locally against a disposable
