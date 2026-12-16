@@ -8,14 +8,24 @@ before starting a new profile. Report recovery separately from cause:
 thread, not proof of a loop. The backtrace shows where SIGUSR2 landed
 later, not necessarily what blocked the ping.
 
-For an existing profiler report, read the saved data without expanding the
+For a saved `.prof`, load `profiler` in a separate Emacs and inspect
+`(profiler-profile-log (profiler-read-profile file))`. Use `maphash` to
+sum the sample weights of stacks containing each suspect symbol, once
+per stack. Check that callers actually appear together before attributing
+costs: depth-limited stacks can end inside a helper, and inclusive counts
+overlap. For an existing profiler report, read the data without expanding the
 live buffer: use WITH-CURRENT-BUFFER, then PROFILER-PROFILE-LOG on
 PROFILER-REPORT-PROFILE. Build both caller and leaf views with
 PROFILER-CALLTREE-BUILD (normal and :REVERSE T), and return names and
 counts for hot branches, not the tree objects, which link back to parents.
-Convert each entry inside Emacs: SYMBOL-NAME for a symbol and a fixed
-placeholder for anything else. Entries can be closures, and printing one
-dumps its captured data, which can hang Bob's Emacs. Keep a new profile's
+Convert each entry inside Emacs: SYMBOL-NAME for a symbol; for a
+byte-code closure, a label built from the few package symbols (names
+containing --) in its constants vector, (aref fn 2), which usually names
+the function it wraps; a fixed placeholder for anything else. Never print
+an entry: closures dump their captured data, which can hang Bob's Emacs.
+To hand a report to a task session, save it with (profiler-write-profile
+profiler-report-profile FILE) under /tmp and give the path; the child
+loads it with profiler-find-profile. Keep a new profile's
 tree in a global variable before summarizing it, so a timed-out read can
 be retried without profiling again.
 Inspect calls below COMMAND-EXECUTE and REDISPLAY_INTERNAL before assigning
@@ -55,6 +65,24 @@ buffers. A fixture several times smaller can show a large speedup that
 Bob does not feel. Then reproduce at that size and event cadence, and time
 event handling and redisplay separately before attributing the pauses or
 changing the renderer.
+
+For assistant streaming, replay recorded `text_delta` events into one growing
+reply. Time equal-sized groups at the beginning and end; count paints and
+GCs. To exercise live batching, call `(mentat--buffer-handle-event view raw
+(mentat--event-normalize raw))` for each raw event. Passing just the raw
+or just the normalized event exercises synchronous rendering. For a fixed
+batch size, call `mentat--buffer-flush-assistant-text` at each frame boundary
+and after the last delta. Label this a simulated cadence and check actual
+timer delivery separately. Compare transcript text hashes before `message_end`
+with the synchronous run: completion can repair missing streamed text and
+make a dropped batch look like a speedup.
+
+Verify suspected cache misses separately: seed completed Markdown rows,
+reset a counter on `mentat--buffer-markdown-fragment-string-uncached`, then
+force `(vui-rerender vui--mounted-root)` in the isolated conversation.
+Count `vui--rerender-buffer` during streaming too, separating initial row
+creation from subsequent deltas. A hot fragment renderer alone does not
+identify which rows missed the cache.
 
 When a stream stalls in `mentat--gpu-card-response-chrome`, keep the
 recorded edit diffs expanded and match the reader's follow state. Bob
