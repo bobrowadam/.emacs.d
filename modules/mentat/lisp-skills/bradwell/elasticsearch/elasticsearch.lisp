@@ -116,8 +116,8 @@ route or flow is a bug to triage, not a page.  Bob wants such narrower,
 low-urgency signals triaged in PostHog error tracking, not posted to any
 Slack channel by Kibana.  A Kibana rule sends them there through the
 PostHog Capture connector, so a warn-level log can reach PostHog without
-service code: read alerting.md before saying where a signal can alert.  Read dashboards and other saved objects with
-(es:saved-object \"dashboard\" ID). Parse attributes.panelsJSON to inspect
+service code: read alerting.md before saying where a signal can alert.
+Read dashboards and other saved objects with (es:saved-object \"dashboard\" ID). Parse attributes.panelsJSON to inspect
 panel titles, descriptions, positions, and section IDs.
 
 Read only the services, environments and time windows the task needs.
