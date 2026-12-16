@@ -5,7 +5,7 @@
   (:export #:urgent #:*quiet-period*)
   (:documentation "Call Bob's attention to a Mentat session during a confirmed production incident.
 
-  (attention:urgent session-id \"Prod 5xx at 40% since 11:42; files-service down\")
+  (attention:urgent (session-id) \"Files: 9 of 23 requests failed in 5m\")
 
 URGENT adds an urgent item to the Mentat inbox, which plays the urgent
 sound, shows a macOS notification, and shows the session in a window beside
@@ -19,10 +19,8 @@ single blip, a warning, or a failure that has already recovered.  Repeat
 calls for the same session within *QUIET-PERIOD* seconds do nothing and
 return :QUIET.  Each call is logged to the kernel's error output.
 
-Pass the calling session's own ID.  The kernel is shared by every
-session, so (uiop:getenv \"PI_SESSION_ID\") in it returns NIL; read the ID
-with echo $PI_SESSION_ID through the session's bash tool instead.  Give
-rates in MESSAGE as failures out of all requests in the window, such as
+Use (session-id) in the calling session, not the shared kernel's process
+environment. Give rates in MESSAGE as failures out of all requests in the window, such as
 \"9 of 23 failed\", not failures against successes."))
 
 (in-package #:attention)
