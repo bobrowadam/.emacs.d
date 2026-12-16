@@ -4,6 +4,23 @@ Edit worktree Elisp with :LOAD NIL and start a fresh MENTAT-INSTANCE
 with TITLE. Send all probes to its returned evaluator, not EMACS-EVAL.
 Capture the frame by that title when appearance matters beyond state.
 
+To compare a view's footer with a conversation footer:
+
+1. Split the isolated frame side by side before enabling either footer.
+   Show the view and a conversation at equal widths. For the Sessions list,
+   set `mentat-session-filters-file` to a disposable path before loading
+   Mentat. Use a conversation with a session attached, since the dashboard
+   excludes unattached views. Include a cache warning to check its face.
+2. Enable the footers, run `(mentat--footer-reconcile)` and `(redisplay t)`.
+   For each main window `w`, find `(cadr (assq w mentat--footer-pairs))`.
+   Compare the footer windows' `window-total-height`. Check that both main
+   windows have `(window-mode-line-height w)` zero and `(window-parameter w
+   'mode-line-format)` equal to `none`. The buffer's `mode-line-format`
+   alone cannot tell you whether the window displays it.
+3. Capture both views in one frame. Compare padding, alignment and warning
+   colors. Toggle the footer off and check that the original mode line
+   returns without disturbing the other window.
+
 For a missing Mentat footer indicator, check the affected conversation's
 buffer-local status and element visibility before debugging its producer
 or the renderer. For voice, inspect (mentat-extension-status "mentat-voice")

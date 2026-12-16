@@ -1,5 +1,5 @@
 (defsystem "bmacs-glitch"
-  :description "Use when Bmacs or Mentat misrenders, jumps or crashes."
+  :description "Use when checking Bmacs or Mentat UI, glitches or crashes."
   :serial t
   :components ((:file "bmacs-glitch") (:file "isolated"))
   :in-order-to ((test-op (test-op "bmacs-glitch/tests"))))

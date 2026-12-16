@@ -1,8 +1,10 @@
 (defpackage #:bmacs-glitch
   (:use #:cl)
   (:export #:replay-history #:isolated-bmacs #:capture-frame #:mentat-instance #:run-ert #:capture-rpc-fixture)
-  (:documentation "Investigate rendering crashes and visual or scrolling glitches in Bmacs or Mentat. Use this skill
-when Bob reports a glitch, sends a screenshot or video, or gives a
+  (:documentation "Validate Bmacs and Mentat UI changes and investigate rendering glitches,
+scroll jumps and crashes. For a visual check of a new Mentat view, use
+MENTAT-INSTANCE and CAPTURE-FRAME as in references/isolated-bmacs.md.
+Also use this skill when Bob sends a screenshot or video or gives a
 /tmp/gpu-glitch/ capture path. For a scroll recording, start with the video
 procedure under Scroll jumps and stalls in references/known-issues.md.
 
