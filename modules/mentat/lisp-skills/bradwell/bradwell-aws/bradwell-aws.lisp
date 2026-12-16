@@ -106,7 +106,19 @@ Dev EKS cluster health:
   namespace by summing spec.rules[].http.paths in kubectl get ingress -A
   -o json. Develop takes about 28 and each preview about 17, so a few
   concurrent previews fill it. Past the limit the controller applies no
-  change to any ingress in the group, develop's included.
+  change to any ingress in the group, develop's included. To isolate
+  develop, previews can use their own group (preview-group) instead.
+- An ALB in any group must carry the wafv2-acl-arn annotation with the
+  dev public-alb-access Web ACL (Terraform output alb_web_acl_arn),
+  because that ACL, not the security group, keeps previews behind
+  Twingate. Verify with aws wafv2 get-web-acl-for-resource
+  --resource-arn ALB-ARN (it takes no --scope).
+- Try a group move on one preview before a PR: kubectl annotate its four
+  ingresses --overwrite with the new group.name (plus the Web ACL on
+  main-ingress). A new ALB reconciles in about 2 minutes and external-dns
+  repoints the host's Route 53 record, so no script handles DNS. Check /
+  returns 200 over Twingate, /internal 404, /api 401 without a token, and
+  curl --resolve HOST:443:ALB-IP from outside Twingate 403.
 - Raise the quota with aws service-quotas
   request-service-quota-increase; it is free, but a large jump opens an
   AWS support case (status CASE_OPENED) that takes hours to days. Size
