@@ -13,7 +13,9 @@
    CI Status, Require Linear Issue and Integration Tests are required.
    Preview publishing is optional and PR-only. When Bob accepts a bot
    review, gh pr edit PR --add-reviewer tbradwell: a workflow approves
-   when tbradwell is requested.
+   when tbradwell is requested. A conditional approval such as \"merge if
+   an agent reviewed it\" counts once a review session reports the current
+   head clean: request tbradwell, wait for APPROVED, then SUBMIT.
 2. With Bob's exact merge approval, SUBMIT uses the approved full head SHA.
    Compare INSPECT-PULL's head with the head the last report named: a
    child can push after reporting. If it moved, read git diff -w of the
@@ -42,7 +44,9 @@ The job checks Slack notification warnings. A successful notification job
 does not prove delivery. Do not send test messages without approval.
 Pass affected SERVICES for Production error counts. They are log
 service.name values, such as golem-service, not service directory names:
-an unknown name counts zero errors. Check them with es:values-of. Use the Elasticsearch
+an unknown name counts zero errors. List them with
+(es:values-of \"logs-*\" \"service.name\" :since \"6h\" :n 40); the index and
+:since are required. Use the Elasticsearch
 skill to check for startup and recurring failures from deployment start and
 distinguish existing noise from regressions. Report unavailable logs as an
 incomplete runtime check. A failed Production run can deploy partially;
