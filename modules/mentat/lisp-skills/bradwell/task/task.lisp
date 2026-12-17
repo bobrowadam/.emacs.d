@@ -109,7 +109,10 @@ npm install && npm run build:services-common"
   "Create an approved BRA issue assigned to Bob and return its details.
 PROJECT is an optional project name; LABELS an optional list of exact label
 names; PARENT an optional parent issue identifier, making it a sub-issue.
-Refuse a title Bob already used for a BRA issue in the last day."
+Refuse a title Bob already used for a BRA issue in the last day.
+A cancelled or timed-out call may still have created the issue: look for it
+in LINEAR:ASSIGNED-ISSUES before retrying, because search indexes new issues
+late."
   (check-issue-fields title description project labels)
   (when parent (require-text parent "Parent issue"))
   (let ((duplicates (recent-duplicates title)))
