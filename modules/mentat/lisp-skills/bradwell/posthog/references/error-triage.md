@@ -9,7 +9,11 @@
 3. No $exception at all means a backend logger reported an error log. Find it
    in Elasticsearch: severity_number >= 17 around created_at, with message,
    service.name, attributes.userId and attributes.err.message, then read that
-   user's logs for the turn and pods involved.
+   user's logs for the turn and pods involved. Python services put the
+   event name in message (file_processing_stage_failed has
+   attributes.stage, file_id, user_id, attempt, error_type) but no stack:
+   take it from $exception_list frames. A permanent input error retried
+   to exhaustion is an error-mapping gap.
 4. Report count, distinct users, first and last time and $current_url.
 5. If it blocked a user action, follow that $session_id past the exception
    before calling it noise: list related exceptions and completion events
