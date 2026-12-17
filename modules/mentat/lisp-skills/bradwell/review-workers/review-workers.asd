@@ -1,6 +1,6 @@
 (defsystem "review-workers"
   :description "Use when a PR review is large. Fan out read-only workers."
-  :depends-on ("mentat-http" "cl-ppcre" "alexandria")
+  :depends-on ("mentat-http" "cl-ppcre" "alexandria" "worktree" "sessions")
   :components ((:file "review-workers"))
   :in-order-to ((test-op (test-op "review-workers/tests"))))
 

@@ -4,7 +4,7 @@
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command #:start-job #:job-result #:emacs-eval #:session-id)
   (:import-from #:mentat-http #:jget #:obj #:parse-json)
-  (:export #:fan-out #:collect #:accounts #:session-model
+  (:export #:fan-out #:collect #:accounts #:session-model #:start-pr-review
            #:*max-parallel* #:*timeout* #:*effort* #:*profile* #:*codex-home*)
   (:documentation "Split a large PR review across parallel read-only CLI workers.
 
@@ -507,3 +507,42 @@ has an error instead. Leads are unverified."
                      (setf (gethash "leads" result) leads)))))
            result))
        ids))
+
+(mentat-kernel:define-skill-helper start-pr-review
+    (number &key (repository "bradwell-ai/bradwell-monorepo")
+                 (checkout "/Users/bob/source/gist/bradwell-monorepo")
+                 (model "claude-bridge/claude-opus-5-5"))
+  "Start a review sub-session of the calling session for PR NUMBER.
+Check the PR head out detached with WORKTREE:CREATE-REVIEW in CHECKOUT, a
+clone of REPOSITORY, and start a MODEL session there that claims
+github-pr:REPOSITORY#NUMBER and replies to the caller.  Its handoff points
+to the repository's pr-review skill and, for large changes,
+parallel-pr-review with FAN-OUT on :CLAUDE; asks for permalinks at the
+reviewed SHA anchored on diff lines; and forbids GitHub posts, code
+changes, merges and cleanup.  Return (NUMBER SHA SESSION-ID).  Callers
+mark inbox items read themselves."
+  (let* ((pr (multiple-value-bind (output errors status)
+                 (run-command (list "gh" "pr" "view" (princ-to-string number) "--repo" repository
+                                    "--json" "title,author,changedFiles,additions,deletions"))
+               (unless (zerop status) (error "gh pr view ~A failed: ~A" number errors))
+               (parse-json output)))
+         (review (worktree:create-review checkout number))
+         (directory (jget review "directory"))
+         (sha (jget review "sha"))
+         (session
+           (sessions:create
+            directory :name (format nil "Review PR ~A" number) :parent (session-id) :reply t
+            :model model
+            :subjects (list (format nil "github-pr:~A#~A" (string-downcase repository) number))
+            :handoff (format nil "Review https://github.com/~A/pull/~A (~S by ~A; ~A files, +~A/-~A). Your cwd ~A is a detached checkout of the PR head ~A.
+
+- Read and follow .agents/skills/pr-review/SKILL.md for the report format and what counts as a finding. If the change is large, follow .agents/skills/parallel-pr-review/SKILL.md to slice it, but run slices with review-workers:fan-out using :runners '(:claude) (read (doc 'review-workers)); no subagents, no confirmation needed.
+- Name the full reviewed SHA; confirm the live head still matches before reporting.
+- Link findings as GitHub permalinks at the reviewed SHA, anchored on new-file lines inside the diff (the nearest changed line if the cause is outside, linking the outside location).
+- Run long validation (tests, type checks, read-only queries) as kernel jobs and wait for them; see (doc 'github) for review validation. Run only the smallest covering tests; write no committed tests.
+- Write the full report, overview first, as your own final reply. Then send me one peer message with only the verdict, finding counts by severity and any decision Bob must make. No progress messages.
+- Post nothing to GitHub, and make no code changes, merges, deployments or cleanup."
+                             repository number (jget pr "title") (jget pr "author" "login")
+                             (jget pr "changedFiles") (jget pr "additions") (jget pr "deletions")
+                             directory sha))))
+    (list number sha (jget session "session_id"))))
