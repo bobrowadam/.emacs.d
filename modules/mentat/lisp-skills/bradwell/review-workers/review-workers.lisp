@@ -520,7 +520,10 @@ to the repository's pr-review skill and, for large changes,
 parallel-pr-review with FAN-OUT on :CLAUDE; asks for permalinks at the
 reviewed SHA anchored on diff lines; and forbids GitHub posts, code
 changes, merges and cleanup.  Return (NUMBER SHA SESSION-ID).  Callers
-mark inbox items read themselves."
+mark inbox items read themselves.  Other sessions start reviews too, such
+as a task session reviewing Bob's own PR: find a PR's review session with
+(SESSIONS:SEARCH-SESSIONS \"NUMBER\") and reuse or clean up only those
+whose parent_id is the caller."
   (let* ((pr (multiple-value-bind (output errors status)
                  (run-command (list "gh" "pr" "view" (princ-to-string number) "--repo" repository
                                     "--json" "title,author,changedFiles,additions,deletions"))
