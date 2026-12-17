@@ -1,44 +1,41 @@
 # Dev-mode environments on dev EKS
 
-`task preview:dev NAME=x` runs a branch on dev EKS with Skaffold syncing
-edits. The repository's local-dev skill covers the commands; this file
-covers running one from Mentat and the shared limits it can break.
+`task preview:dev NAME=x` runs a branch on dev EKS with Skaffold sync.
 
 ## Start and watch
 
-- Run it as an owned kernel job, so Bob can keep working:
-  `(start-job "task preview:dev NAME=x" (lambda () (run-command '("task" "preview:dev" "NAME=x") :stream t)) :notify '("Syncing into" "Deployments stabilized"))`.
-  `job-result` returns NIL while the job runs, so check progress with
-  kubectl instead.
+- Run it as an owned kernel job with `:stream t` and
+  `:notify '("Syncing into" "Deployments stabilized")`. `job-result` is
+  NIL while it runs, so check progress with kubectl.
 - Use the ARN context, never minikube's:
-  `kubectl --context arn:aws:eks:us-east-1:334602726925:cluster/bradwell-dev-eks -n NAMESPACE get pods`.
+  `--context arn:aws:eks:us-east-1:334602726925:cluster/bradwell-dev-eks`.
   The namespace is printed as `preview-dev-OWNER-NAME--HASH`.
-- A first run builds every image locally, which takes about 15 minutes;
-  reruns with cached images take 2–3.
-- Delete a temporary environment with `task preview:down NAME=x`.
-  Scaling its deployments to zero frees memory but not its ALB rules.
+- A first run builds every image, about 15 minutes; cached reruns take 2–3.
+- Remove one with `task preview:down NAME=x`. Scaling to zero frees memory
+  but not load balancer rules or target groups.
 
 ## Check shared capacity before adding an environment
 
-Both limits are shared with other developers, and the ALB one with shared
-dev itself, so check them before starting an extra environment.
-
-- **Node memory.** Preview pods run only on nodes labelled
-  `workload=preview`. An environment requests about 6 GiB. Check
-  `kubectl describe nodes -l workload=preview | grep -E '^Name:|memory +[0-9]'`;
-  pods stay Pending when requests are full, because the group has no
-  autoscaler.
-- **ALB rules.** Every dev-mode environment, PR preview and shared dev's
-  `bradwell` ingresses join the ALB group `main-group`, whose quota is 100
-  rules (L-7EED9B64, adjustable). Shared dev uses about 28 and each
-  environment 17 path rules. Count them with
-  `kubectl get ingress -A -o json | jq -r '.items[] | select(.metadata.annotations["alb.ingress.kubernetes.io/group.name"]=="main-group") | [.metadata.namespace, ([.spec.rules[]?.http.paths[]?]|length)] | @tsv'`.
-  Going over makes the controller fail every ingress in the group with
-  FailedDeployModel "too many attached", including shared dev's, until an
-  environment is removed.
-- **Disk.** Read node disk and image use from
-  `kubectl get --raw /api/v1/nodes/NODE/proxy/stats/summary`
+- **Node memory.** Preview pods run only on `workload=preview` nodes, with
+  no autoscaler, so pods stay Pending when requests are full. Check
+  `kubectl describe nodes -l workload=preview | grep -E '^Name:|memory +[0-9]'`.
+- **ALB.** Previews join the ALB group `preview-group`; older ones may
+  still sit in `main-group` with shared dev. Each ALB allows 100 rules
+  (L-7EED9B64, adjustable, no published maximum) and 100 target groups
+  (not adjustable); count with `aws elbv2 describe-rules` and
+  `describe-target-groups`. Going over fails
+  every ingress in the group with FailedDeployModel "too many attached".
+  Per-path ingresses cost 17 rules and 10 target groups an environment;
+  the per-environment Envoy router in `k8s/overlays/dev-env/router.yaml`
+  cuts that to one of each.
+- **Disk.** Read `kubectl get --raw /api/v1/nodes/NODE/proxy/stats/summary`
   (`.node.fs`, `.node.runtime.imageFs`).
 
-Measure an environment's real use with `kubectl top pods -n NAMESPACE`
-before sizing nodes: some requests sit far below use.
+Size nodes from `kubectl top pods -n NAMESPACE`, not requests.
+
+## Testing the router locally
+
+Check its config with `envoy --mode validate` in the Envoy image. A
+running Envoy accepts connections only after fetching the JWKS, so use
+the real dev Cognito issuer and wait a few seconds before requests; 503
+on a routed path means the JWT check passed and no upstream runs.
