@@ -15,8 +15,15 @@
   "Cross-region model inference tokens per minute for MODEL", not the
   [bedrock-mantle endpoint] input/output quotas or the Global ones.
 - Before choosing an alarm threshold, find each model's peak: get-metric-data
-  with Stat Sum and Period 60 over 14 days (follow NextToken). A model
-  already near its quota fires as soon as the alarm exists.
+  with Stat Sum and Period 60 over 14 days (follow NextToken). The metric
+  is one datapoint per request, so only a per-minute Sum is tokens per
+  minute; Maximum shows one request and understates the load many times.
+  get-metric-statistics allows 1,440 datapoints, so at Period 60 query a
+  day at a time.
+- A model already near its quota fires as soon as the alarm exists. Check
+  when the peak happened before calling a breach imminent: daily Maximum
+  over 14 days shows the last day the model had traffic, and a model prod
+  stopped calling won't fire.
 
 ## Local prod plan
 - The S3 backend has no bucket in backend.tf. Read it from the main
