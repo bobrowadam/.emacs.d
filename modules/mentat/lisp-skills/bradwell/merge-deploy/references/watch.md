@@ -7,8 +7,8 @@
   inspect workflow definitions if they changed.
 - Production's run head can be newer than the deployed source, so WATCH
   verifies the compute-tag checkout and says so when logs cannot.
-- A successful Slack notification job does not prove delivery. Send no
-  test messages without approval.
+- A green Slack notification job does not prove delivery. Send no test
+  messages without approval.
 - SERVICES are log service.name values such as golem-service; an unknown
   name counts zero. List them with
   (es:values-of "logs-*" "service.name" :since "6h" :n 40). Use the
