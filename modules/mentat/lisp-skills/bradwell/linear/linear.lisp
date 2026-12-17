@@ -10,43 +10,30 @@
            #:query-field #:mutate #:connection-nodes)
   (:documentation "Read Bradwell Linear issues, and comment, edit descriptions or change status when Bob approves.
 
-  (linear:issue \"BRA-123\")              issue details and the team's workflow states
-  (linear:search-issues \"search term\")   full-text search across assignees in BRA
-  (linear:assigned-issues :limit 20)      my open issues
-  (linear:list-labels)                   BRA and workspace labels
+Results are JSON objects or vectors; extract fields with MENTAT-HTTP:JGET.
+SEARCH-ISSUES takes :TEAM-KEY NIL for all teams and :INCLUDE-COMMENTS T.
+ASSIGNED-ISSUES takes :state-types '(\"unstarted\") or :cycle t.
 
-Results are JSON objects or vectors; use MENTAT-HTTP:JGET to extract
-fields. Search accepts :TEAM-KEY NIL for all teams and :INCLUDE-COMMENTS T
-for comment matches. For my unstarted issues, pass ASSIGNED-ISSUES
-:state-types '(\"unstarted\"); for my issues in the active cycle, in any
-state, pass :cycle t.
+LINEAR:GRAPHQL is a read-only escape hatch; never send ad hoc mutations
+through it. QUERY-FIELD, MUTATE and CONNECTION-NODES are building blocks
+for the TASK skill.
 
-LINEAR:GRAPHQL is a read-only escape hatch for queries no function covers;
-never send ad hoc mutations through it. QUERY-FIELD, MUTATE and
-CONNECTION-NODES are the building blocks of the TASK skill's issue
-functions.
+Changes need Bob's approval of the exact action and text:
+- SET-STATE: read the issue first and take EXPECTED and TARGET from its
+  team's states; ask when the target is ambiguous.
+- ADD-COMMENT refuses text you already posted on that issue.
+- SET-DESCRIPTION: show Bob the whole new text; pass the description you
+  read as OLD-DESCRIPTION (NIL when empty).
+- A failed or timed-out change may still have happened: read the issue
+  before retrying.
+- Create issues only with TASK:CREATE-ISSUE or TASK:START.
+- No function creates Linear documents. Put a delivery plan or other
+  long-lived doc in the parent issue's description or a comment, and
+  show Bob the draft first.
 
-Changes, only after Bob approves the exact action:
-
-  (linear:set-state \"BRA-123\" \"Todo\" \"In Progress\")   EXPECTED then TARGET
-  (linear:add-comment \"BRA-123\" \"Comment text\")
-  (linear:set-description \"BRA-123\" old-description \"New description\")
-
-Read the issue first and take state names or IDs from its team's states;
-ask when the target is ambiguous, such as two completed states. SET-STATE
-refuses when the issue is no longer in the EXPECTED state, and ADD-COMMENT
-refuses a comment you already posted on that issue.  For a description
-edit, show Bob the whole new text and pass the description you read as
-OLD-DESCRIPTION (NIL when empty); SET-DESCRIPTION refuses when it changed.  A failed or timed-out
-change may still have happened: read the issue before retrying.
-
-Create issues only with TASK:CREATE-ISSUE or TASK:START.
-
-  (linear:download-attachment \"https://uploads.linear.app/...\")
-
-Use only a Linear upload URL from an issue or comment. The result contains
-a private temporary file path and byte count. For an image, pass the path to
-MENTAT-KERNEL:SHOW-IMAGE. Delete the file when done. Never expose credentials."))
+DOWNLOAD-ATTACHMENT takes only a Linear upload URL from an issue or
+comment. Show images with MENTAT-KERNEL:SHOW-IMAGE, delete the file when
+done and never expose credentials."))
 
 (in-package #:linear)
 
