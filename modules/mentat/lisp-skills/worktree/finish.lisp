@@ -163,14 +163,14 @@
         (when (and main (same-directory-p main candidate))
           (values main number))))))
 
-(defun verify-finished (result directory worktree session-id)
+(defun verify-finished (result worktree session-id)
   "Return RESULT, or signal an error naming what cleanup left behind."
   (unless (jget result "confirmation_required")
     (let ((leftovers
             (append (when (and worktree (path-exists-p worktree))
                       (list (format nil "worktree directory ~A remains" worktree)))
                     (when (and session-id
-                               (find session-id (sessions:list-sessions :directory directory)
+                               (find session-id (sessions:list-sessions)
                                      :test #'equal :key (lambda (row) (jget row "session_id"))))
                       (list (format nil "session ~A is still registered" session-id))))))
       (when leftovers
@@ -251,5 +251,5 @@ returned unverified, since nothing was removed."
                                (handler-case (complete snapshot)
                                  (blocked-cleanup () (queue-cleanup))))))
               (if wait
-                  (verify-finished result directory worktree session-id)
+                  (verify-finished result worktree session-id)
                   result))))))))

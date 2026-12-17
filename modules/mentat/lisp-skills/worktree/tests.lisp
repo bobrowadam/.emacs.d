@@ -296,8 +296,9 @@
                                   (declare (ignore report-blockers))
                                   (mentat-http:obj "killed_session_ids" (vector id))))
                  (sessions:list-sessions
+                   ;; A :directory filter signals once cleanup removed it.
                    (lambda (&key directory)
-                     (assert (equal (truename directory) (truename main)))
+                     (assert (null directory))
                      (vector (mentat-http:obj "session_id" "lingering"))))
                  (sessions:claimed-sessions (constantly #()))
                  (mentat-kernel:start-job (lambda (&rest args) (error "Queued a job: ~S" args))))
