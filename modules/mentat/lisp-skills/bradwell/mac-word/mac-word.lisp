@@ -2,7 +2,8 @@
   (:use #:cl)
   (:import-from #:mentat-kernel #:run-command)
   (:export #:workspace #:tell #:open-doc #:close-doc #:paragraphs
-           #:revisions #:comments #:select-text #:export-pdf)
+           #:revisions #:comments #:select-text #:export-pdf
+           #:start-trace #:trace-calls #:stop-trace)
   (:documentation
    "Bob approved full AppleScript control of Mac Word under these rules;
 no allowlists or per-operation approvals:
@@ -178,3 +179,161 @@ end tell
 end timeout
 end run" path pdf)
   pdf)
+
+(defvar *trace-lock* (sb-thread:make-mutex :name "mac-word trace")
+  "Guards *TRACE-CALLS* and *TRACE-SERVER*.")
+
+(defvar *trace-calls* (make-hash-table :test 'equal)
+  "Label to the list of trace call plists received, newest first.")
+
+(defvar *trace-server* nil
+  "The collector's listening socket and thread, as (SOCKET THREAD PORT), or NIL.")
+
+(defun read-http-request (stream)
+  "Read one HTTP request from octet STREAM and return its method, path and
+body as strings."
+  (let ((head (make-array 0 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
+    (loop for byte = (read-byte stream nil)
+          while byte
+          do (vector-push-extend byte head)
+          until (and (>= (length head) 4)
+                     (equalp (subseq head (- (length head) 4)) #(13 10 13 10)))
+          when (> (length head) 16384) do (error "HTTP header too long"))
+    (let* ((lines (cl-ppcre:split "\\r\\n" (sb-ext:octets-to-string head :external-format :latin-1)))
+           (request (cl-ppcre:split " " (first lines)))
+           (length (loop for line in (rest lines)
+                         for (match groups) = (multiple-value-list
+                                                (cl-ppcre:scan-to-strings "(?i)^content-length:\\s*(\\d+)" line))
+                         when match return (parse-integer (aref groups 0))
+                         finally (return 0)))
+           (body (make-array (min length 1000000) :element-type '(unsigned-byte 8))))
+      (read-sequence body stream)
+      (values (first request) (second request)
+              (sb-ext:octets-to-string body :external-format :utf-8)))))
+
+(defun record-trace-lines (label body)
+  "Store the tab-separated trace lines in BODY under LABEL."
+  (let ((calls (loop for line in (cl-ppcre:split "\\n" body)
+                     for (seq at ms call) = (cl-ppcre:split "\\t" line :limit 4)
+                     when (and call (every #'digit-char-p seq))
+                       collect (list :seq (parse-integer seq)
+                                     :at-ms (parse-integer at :junk-allowed t)
+                                     :ms (parse-integer ms :junk-allowed t)
+                                     :call call))))
+    (sb-thread:with-mutex (*trace-lock*)
+      (setf (gethash label *trace-calls*)
+            (append (reverse calls) (gethash label *trace-calls*))))))
+
+(defun serve-trace-connection (socket)
+  "Answer one collector request on SOCKET and close it."
+  (unwind-protect
+       (let ((stream (usocket:socket-stream socket)))
+         (multiple-value-bind (method path body) (read-http-request stream)
+           (when (and (equal method "POST") path (cl-ppcre:scan "^/[A-Za-z0-9_-]+$" path))
+             (record-trace-lines (subseq path 1) body)))
+         (write-sequence
+          (sb-ext:string-to-octets
+           (format nil "HTTP/1.1 204 No Content~c~cAccess-Control-Allow-Origin: *~c~cAccess-Control-Allow-Headers: *~c~cConnection: close~c~c~c~c"
+                   #\Return #\Newline #\Return #\Newline #\Return #\Newline
+                   #\Return #\Newline #\Return #\Newline)
+           :external-format :latin-1)
+          stream)
+         (force-output stream))
+    (usocket:socket-close socket)))
+
+(defun ensure-trace-server ()
+  "Start the loopback trace collector unless it runs, and return its port."
+  (sb-thread:with-mutex (*trace-lock*)
+    (or (third *trace-server*)
+        (let* ((socket (usocket:socket-listen "127.0.0.1" 0 :reuse-address t
+                                                            :element-type '(unsigned-byte 8)))
+               (thread (sb-thread:make-thread
+                        (lambda ()
+                          ;; STOP-TRACE closes SOCKET, which ends the accept loop.
+                          (handler-case
+                              (loop (let ((client (usocket:socket-accept socket)))
+                                      (handler-case (serve-trace-connection client)
+                                        (error () nil))))
+                            (error () nil)))
+                        :name "mac-word trace collector")))
+          (setf *trace-server* (list socket thread (usocket:get-local-port socket)))
+          (third *trace-server*)))))
+
+(defparameter *trace-script* "(() => {
+  window.wordTrace?.stop();
+  const url = 'http://127.0.0.1:~d/~a';
+  const t0 = performance.now(), lines = [], restore = [];
+  let queue = [], seq = 0;
+  const send = () => {
+    if (!queue.length) return;
+    const body = queue.join('\\n'); queue = [];
+    fetch(url, { method: 'POST', mode: 'no-cors', body })
+      .catch(e => console.warn('wordTrace send failed', e));
+  };
+  const log = (n, at, ms) => {
+    const line = `${n}\\t${Math.round(at - t0)}\\t${ms ?? ''}\\t`;
+    return name => { lines.push(line + name); queue.push(line + name); };
+  };
+  const wrapFn = (obj, key, name) => {
+    const original = obj[key];
+    obj[key] = function (...args) {
+      const at = performance.now(), n = ++seq;
+      const result = original.apply(this, args);
+      const done = suffix => log(n, at, Math.round(performance.now() - at))(name + suffix);
+      if (result && typeof result.then === 'function') result.then(() => done(''), () => done(' (failed)'));
+      else log(n, at)(name);
+      return result;
+    };
+    restore.push(() => { obj[key] = original; });
+  };
+  const wrapSetter = (obj, key, d, name) => {
+    Object.defineProperty(obj, key, { ...d, set(v) { log(++seq, performance.now())(name); d.set.call(this, v); } });
+    restore.push(() => Object.defineProperty(obj, key, d));
+  };
+  wrapFn(Word, 'run', 'Word.run');
+  wrapFn(Word.RequestContext.prototype, 'sync', 'Context.sync');
+  for (const [cls, C] of Object.entries(Word)) {
+    const p = C?.prototype;
+    if (!p || !(p instanceof OfficeExtension.ClientObject)) continue;
+    for (const key of Object.getOwnPropertyNames(p)) {
+      if (key.startsWith('_') || key === 'constructor' || key === 'toJSON') continue;
+      const d = Object.getOwnPropertyDescriptor(p, key);
+      if (typeof d.value === 'function') wrapFn(p, key, `${cls}.${key}`);
+      else if (d.set) wrapSetter(p, key, d, `set ${cls}.${key}`);
+    }
+  }
+  const timer = setInterval(send, 500);
+  window.wordTrace = { lines, stop() { clearInterval(timer); send(); restore.reverse().forEach(f => f()); } };
+  console.log(`wordTrace: ${restore.length} methods traced as ~a`);
+})();"
+  "Office.js tracing script, a FORMAT control taking the port and label twice.")
+
+(mentat-kernel:define-skill-helper start-trace (label)
+  "Start the loopback collector, copy to the clipboard a Console script that
+streams LABEL's Office.js calls to it, and return the script.  LABEL is
+letters, digits, hyphens or underscores, such as \"claude\".  The script
+records method and setter names with timings, never arguments or values.
+Running it again replaces the pane's tracing; wordTrace.stop() ends it."
+  (unless (cl-ppcre:scan "^[A-Za-z0-9_-]+$" label)
+    (error "Invalid trace label: ~s" label))
+  (let ((script (format nil *trace-script* (ensure-trace-server) label label)))
+    (run-command '("pbcopy") :input script)
+    script))
+
+(mentat-kernel:define-skill-helper trace-calls (label &key clear)
+  "Return LABEL's traced calls in call order as plists with :SEQ, :AT-MS
+since tracing started, :MS for async calls once they settle, and :CALL, such
+as \"Range.insertText\".  CLEAR discards them after reading."
+  (sb-thread:with-mutex (*trace-lock*)
+    (prog1 (sort (copy-list (gethash label *trace-calls*)) #'< :key (lambda (c) (getf c :seq)))
+      (when clear (remhash label *trace-calls*)))))
+
+(mentat-kernel:define-skill-helper stop-trace ()
+  "Stop the trace collector and discard all traced calls.  Panes still
+tracing log send failures to their Console."
+  (sb-thread:with-mutex (*trace-lock*)
+    (when *trace-server*
+      (usocket:socket-close (first *trace-server*))
+      (setf *trace-server* nil))
+    (clrhash *trace-calls*))
+  nil)

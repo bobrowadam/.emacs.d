@@ -13,9 +13,11 @@
    ```
 
    Two `function` results confirm API access, not which calls the pane uses.
-   If tracing, collect method names only, not arguments or document text.
-   Start before Bob submits the prompt. A partial trace
-   cannot rule out calls through other frames or previously bound methods.
+   To trace, START-TRACE with a label per add-in; Bob pastes the copied
+   script into that pane's Console before submitting the prompt. Read with
+   TRACE-CALLS. A `send failed` warning means the pane's CSP blocks the
+   collector; have Bob run `copy(wordTrace.lines.join('\n'))` instead.
+   A trace misses calls through other frames or previously bound methods.
 4. Use the same selection, tracking setting and prompt on each fresh copy.
    Verify revision boundaries and rendered formatting independently of the
    trace; identical final text can hide a whole-paragraph replacement.
