@@ -2,11 +2,11 @@
 
 ## Adding a role
 
-1. Write the role prompt as `~/.emacs.d/modules/mentat/NAME-role.md`
-   (Bradwell roles live in `~/dotfiles/bradwell/`).
+1. Write the role prompt as `~/.emacs.d/modules/mentat/roles/NAME-role.md`
+   (Bradwell roles in `roles/bradwell/`), with its guide beside it.
 2. Register it in `bob-mentat.el` beside the other roles:
    `(mentat-define-extension NAME :prompt-file (expand-file-name
-   "modules/mentat/NAME-role.md" user-emacs-directory))`. The path must be
+   "modules/mentat/roles/NAME-role.md" user-emacs-directory))`. The path must be
    absolute.
 3. Evaluate that form in live Emacs (see step 4 of the package docs), then
    verify with `(sessions:check-role "NAME")`.
