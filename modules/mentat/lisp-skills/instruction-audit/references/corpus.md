@@ -2,7 +2,7 @@
 
 Group by source under /tmp/instr-audit/ with skill and path headers. Include DOC output and
 references from bundled, dev and private roots, ~/.pi/agent/skills, ~/.agents/skills,
-~/dotfiles/bradwell and ~/.emacs.d/modules/mentat roles/guides, loaded AGENTS.md and
+~/.emacs.d/modules/mentat/roles (with bradwell/) roles/guides, loaded AGENTS.md and
 ~/.mentat/memories/{MEMORY,USER}.md. Include memory:prompt-section, SKILLS_HEADER and
 learning prompts. Check profile :agent-features, :extensions and recorded prompt. Separate
 background from foreground.
