@@ -301,6 +301,10 @@ Include material caveats and blockers. Give fuller answers when asked.")
             emacs_eval_elisp emacs_eval_async emacs_elisp_call))
   (mentat-inbox-mode 1)
   (mentat-usage-mode 1)
+  ;; Subscription usage warnings belong in the footer, not the inbox.
+  (with-eval-after-load 'mentat-errors
+    (add-to-list 'mentat-error-inbox-blocklist
+                 '(pi-notify . "rate limit warning: ")))
   (mentat-define-extension codex
     :source "/Users/bob/.pi/agent/extensions/src/codex/controls.ts")
   (mentat-define-extension worktree-skills
