@@ -1,7 +1,8 @@
 # Refresh task status and render the exact report format
 
-Status is read-only. Batch role-required unread inbox, recursive list-children and
-latest-reply for every registered descendant including idle and closed. A named topic or
+Status is read-only. Batch role-required unread inbox, list-children walked recursively (it
+takes only a parent ID) and latest-reply for every registered descendant including idle
+and closed. A named topic or
 recheck narrows scope. Verify actual task state; elapsed time and closed buffers aren't
 blockers. Sweep worktrees and read references/reconciliation.md for PRs, tracker, reminders
 and earlier answers. Poll only if requested: send each registered child a short request

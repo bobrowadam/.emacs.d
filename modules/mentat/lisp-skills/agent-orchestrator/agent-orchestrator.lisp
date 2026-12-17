@@ -37,8 +37,10 @@ means live."))
           text)))))
 
 (defun latest-reply (source &key (max-chars 1500))
-  "Return the last non-empty assistant text in SOURCE's transcript, cut to
-MAX-CHARS, prefixed with its timestamp, or NIL when there is none.
+  "Return the last non-empty assistant text in SOURCE's transcript, prefixed
+with its timestamp, or NIL when there is none. Text longer than MAX-CHARS
+keeps its first and last halves around a [...] line, because replies end
+with their questions and outcome.
 SOURCE is a session ID or an absolute JSONL path. When SESSIONS:READ-TRANSCRIPT
 reports an ambiguous transcript, pass one of the paths it lists: a session
 that moved checkouts has one transcript per directory."
@@ -58,7 +60,12 @@ that moved checkouts has one transcript per directory."
     (when latest
       (destructuring-bind (time . text) latest
         (format nil "[~a] ~a" time
-                (subseq text 0 (min max-chars (length text))))))))
+                (if (<= (length text) max-chars)
+                    text
+                    (let ((half (floor max-chars 2)))
+                      (concatenate 'string (subseq text 0 half)
+                                   (format nil "~%[...]~%")
+                                   (subseq text (- (length text) half))))))))))
 
 (defun git-lines (directory &rest args)
   "Return the output lines of git ARGS run in DIRECTORY, or NIL on failure."
