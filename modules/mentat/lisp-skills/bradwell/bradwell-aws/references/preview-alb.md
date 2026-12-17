@@ -15,5 +15,8 @@
 - Move one preview first: kubectl annotate --overwrite its ingresses'
   group.name and Web ACL. Within about 2 minutes, expect / 200 over
   Twingate, /internal 404, /api 401 without a token, 403 from outside.
+- If every *.dev.gist.legal host times out, DNS gives a 100.9x Twingate
+  address and curl --resolve HOST:443:ALB_IP returns 403, the ALB is fine:
+  Bob's Twingate session expired. Ask him to re-authenticate.
 - Skaffold and kubectl apply never delete an ingress dropped from the
   manifests, so delete it in the deploy script.
