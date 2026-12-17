@@ -1,6 +1,6 @@
 # Verify a report before requesting decisions
 
-Check latest-reply before asking: Bob may already have answered directly. Verify attributed decisions against his words and causal claims against code, live gates and artifacts. Base claims about latency, cost or size on the implementation and measured runs, not a skill doc: a documented timeout is a ceiling, not typical behavior, so measure saved transcripts before using it to argue for a design. Compare the result to the approved plan; list deviations, recommendations and unresolved choices even if the child reports done. Answer every part of Bob's request. Separate checked, dispatched, verified, merged, live, user-accessible and cleaned up. Check release flags.
+Check latest-reply before asking: Bob may already have answered directly. Verify attributed decisions against his words and causal claims against code, live gates and artifacts. Measure latency or cost claims from saved runs; a documented timeout is a ceiling, not typical. Compare the result to the approved plan; list deviations, recommendations and unresolved choices even if the child reports done. Answer every part of Bob's request. Separate checked, dispatched, verified, merged, live, user-accessible and cleaned up. Check release flags.
 
 For session messages use mentat-outcome with status: done if Bob needn't act, followup if work can continue, blocked otherwise. Add a short summary after status. Use cards even for a single yes/no. If asked to explain an old decision, explain the problem and open choice without repeating the card.
 
