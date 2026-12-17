@@ -49,6 +49,11 @@
     (assert (linear::posted-before-p comments "  Fixed in #12"))
     (assert (not (linear::posted-before-p comments "Thanks")))
     (assert (not (linear::posted-before-p comments "Fixed in #13"))))
+  ;; A document title already on the issue blocks a duplicate.
+  (let ((documents (parse-json "[{\"title\":\"Delivery plan \"}]")))
+    (assert (linear::titled-before-p documents "delivery plan"))
+    (assert (not (linear::titled-before-p documents "Rollout"))))
+  (expect-error "document content" (lambda () (linear:create-document "BRA-1" "Plan" " ")))
   ;; HTTP errors carry Linear's GraphQL message.
   (assert (equal "Entity not found" (linear::error-message "{\"errors\":[{\"message\":\"Entity not found\"}]}")))
   (assert (null (linear::error-message "<html>bad gateway</html>")))

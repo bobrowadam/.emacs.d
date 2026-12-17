@@ -6,7 +6,8 @@
   (:import-from #:mentat-http #:request #:obj #:jget #:parse-json
                 #:http-error #:http-error-status #:http-error-body)
   (:export #:issue #:search-issues #:assigned-issues #:list-labels
-           #:set-state #:set-description #:add-comment #:download-attachment #:graphql
+           #:set-state #:set-description #:add-comment #:create-document
+           #:download-attachment #:graphql
            #:query-field #:mutate #:connection-nodes)
   (:documentation "Read Bradwell Linear issues, and comment, edit descriptions or change status when Bob approves.
 
@@ -27,9 +28,8 @@ Changes need Bob's approval of the exact action and text:
 - A failed or timed-out change may still have happened: read the issue
   before retrying.
 - Create issues only with TASK:CREATE-ISSUE or TASK:START.
-- No function creates Linear documents. Put a delivery plan or other
-  long-lived doc in the parent issue's description or a comment, and
-  show Bob the draft first.
+- CREATE-DOCUMENT attaches a long-lived doc, such as a delivery plan, to
+  its issue; show Bob the whole draft first.
 
 DOWNLOAD-ATTACHMENT takes only a Linear upload URL from an issue or
 comment. Show images with MENTAT-KERNEL:SHOW-IMAGE, delete the file when
@@ -287,6 +287,34 @@ Refuse when the issue's description no longer matches it.  Return the issue."
           (and (eq (jget comment "user" "isMe") t)
                (string= (str:trim (or (jget comment "body") "")) (str:trim body))))
         comments))
+
+(defun titled-before-p (documents title)
+  "True when DOCUMENTS holds one titled TITLE, ignoring case and spacing."
+  (some (lambda (document)
+          (string-equal (str:trim (or (jget document "title") "")) (str:trim title)))
+        documents))
+
+(defun create-document (identifier title content)
+  "Create a Linear document titled TITLE with Markdown CONTENT on issue
+IDENTIFIER and return it. Refuse when the issue already has a document
+with that title."
+  (require-text identifier "issue identifier")
+  (require-text title "document title")
+  (require-text content "document content")
+  (let ((issue (query-field "query ($id: String!) {
+                               issue(id: $id) { id documents(first: 250) { nodes { title } } }
+                             }"
+                            (obj "id" identifier) "issue")))
+    (when (titled-before-p (connection-nodes (jget issue "documents")) title)
+      (error "~A already has a document titled ~S; refusing to create another."
+             identifier title))
+    (jget (mutate "mutation ($input: DocumentCreateInput!) {
+                     documentCreate(input: $input) { success document { id title url } }
+                   }"
+                  (obj "input" (obj "issueId" (jget issue "id") "title" title
+                                    "content" content))
+                  "documentCreate")
+          "document")))
 
 (defun add-comment (identifier body)
   "Post BODY as a comment on issue IDENTIFIER and return the comment.
