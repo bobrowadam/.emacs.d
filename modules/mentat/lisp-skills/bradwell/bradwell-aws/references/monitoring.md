@@ -14,6 +14,12 @@
   Kibana and PostHog post in the private #production-alerts. Before
   pointing Chatbot there, ask Bob to /invite the Amazon Q Developer app,
   because Chatbot cannot post to a private channel it is not in.
+- Metrics Insights alarms take WHERE with = / != joined by AND, and
+  evaluate only the last 3 hours. Test the query first with get-metric-data
+  --metric-data-queries file://q.json: label values need single quotes,
+  which shell quoting strips inline.
+- PostHog alarms: names starting posthog- go through EventBridge to
+  PostHog error tracking, set no alarm actions, and never reach Slack.
 - Better Stack watches only the marketing site. An outside probe can
   check the SPA but not /api, where the ALB validates a JWT.
 - To triage an alarm's post, read describe-alarm-history
