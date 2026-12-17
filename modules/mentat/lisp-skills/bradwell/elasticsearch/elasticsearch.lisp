@@ -15,113 +15,29 @@
            #:result-columns #:result-rows #:column)
   (:documentation "Bradwell's Elasticsearch logs and Kibana, through the direct APIs.
 
-Write ES|QL yourself and run it with QUERY; do not use the MCP
-generate_esql tool.  It is slow and mishandles time ranges and field
-values.  Check field names with FIELDS and actual values with VALUES-OF
-before filtering on them.  Every query needs a time window: SINCE is a
-duration such as \"30m\", \"6h\" or \"7d\", or an ISO time; UNTIL defaults to
-now.  Pass :since :all only for indices without @timestamp.
+Write ES|QL yourself and run it with QUERY, never MCP generate_esql. Check
+names with FIELDS and values with VALUES-OF before filtering. Every query
+needs SINCE (\"30m\", \"7d\" or ISO); :since :all only without @timestamp.
+For prod triage use TRIAGE then TIMELINE (:env \"prod\" default, NIL both).
 
-  (es:indices \"logs-*\")                          list data streams and indices
-  (es:fields \"logs-generic.otel-default\" \"sever\")  fields matching a regex
-  (es:values-of \"logs-generic.otel-default\" \"service.name\" :since \"24h\")
-  (es:query \"FROM logs-generic.otel-default
-             | WHERE severity_number >= 17
-             | STATS n = COUNT(*) BY service.name | SORT n DESC\" :since \"24h\")
-  (es:documents \"logs-generic.otel-default\" :since \"1h\"
-                :where '((\"service.name\" . \"files-service\"))
-                :fields '(\"@timestamp\" \"body.text\" \"attributes\"))
+Before filtering logs-generic.otel-default read logs: dev and prod share
+the cluster and most errors are expected. Zero rows means a wrong filter
+value until STATS BY that field shows its values.
 
-For prod triage, summarize warnings and errors, then drill in:
+Multi-week queries take minutes: run them in START-JOB and compute inside
+the job. Long scans stall Kibana alerting, so narrow by service, severity
+and window first. Read esql-results for rows, limits and DOCUMENTS.
 
-  (es:triage :since \"12h\")                          per service, prod, 13+
-  (es:triage :since \"12h\" :service \"files-service\" :by \"k8s.pod.name\")
-  (es:triage :since \"12h\" :service \"files-service\" :by \"body.text\")
-  (es:timeline :pod \"files-service-8478d6b764-4wbjg\" :since \"3h\" :bucket \"5m\")
+MCP tools outside es:*read-only-tools* change state: call them only with
+Bob's approval for the exact call (:approved t). Read incident-impact
+before sizing an incident.
 
-TRIAGE and TIMELINE take :env (\"prod\" by default, NIL for both) and
-:where, an extra ES|QL condition.  For message categories, a per-minute
-histogram and samples in one call, use
-(es:mcp \"observability_get_logs\" \"start\" \"now-3h\" \"end\" \"now\" \"index\"
-\"logs-generic.otel-default\" \"kqlFilter\" \"k8s.pod.name : \\\"POD\\\"\").
+Read alerting before changing rules or saying where a signal can alert:
+read the live rule and get approval for the exact change; after a failed
+update inspect remote state; page only on whole-component failure.
 
-Before filtering logs-generic.otel-default, read its conventions in
-(asdf:system-relative-pathname \"elasticsearch\" \"references/logs.md\"):
-dev and prod share the cluster, most error documents are expected, and it
-records the fields and value ranges of known events.  Treat zero rows from
-a filtered query as a wrong filter value, not as no data, until a STATS
-BY the filtered field shows the values it actually holds: counters such
-as iteration may start at 1.
-
-A QUERY over logs-generic.otel-default spanning weeks takes one to two
-minutes, so run such queries inside (start-job NAME (lambda () ...)),
-one job for several, rather than in a direct lisp call: two in one call
-exceed the call's timeout and are cancelled.  A long scan, such as LIKE
-on body.text over hours, saturates the cluster and stalls every Kibana
-alert rule run until it ends, so narrow it first by service, severity and
-the shortest window that answers the question.
-
-QUERY prints a table and returns a RESULT; read its rows with RESULT-ROWS,
-each row a vector (use AREF, not DESTRUCTURING-BIND), and a column's
-values with (es:column result \"name\").  Queries over weeks of logs can
-outlast an evaluation's timeout, so run them in START-JOB; a job keeps
-only printed text, so compute inside the job or save the rows in a
-DEFVAR rather than reading the RESULT back with JOB-RESULT.  ES|QL caps results
-at 1000 rows unless the query has its own LIMIT.  FIRST and LAST are
-reserved words in ES|QL and fail as aliases (STATS first = MIN(@timestamp)
-gives \"no viable alternative at input first =\"); use names such as t0
-and t1.
-
-DOCUMENTS reads _source fields that ES|QL leaves out, such as flattened
-objects like attributes; it needs explicit field names.  Its WHERE is an
-alist of (field . value) term filters or a Query DSL object.  It prints the
-documents, keeps them in es:*last* and returns their count.  _source keeps
-the original OpenTelemetry names, such as
-resource.attributes.service.name, where ES|QL also offers aliases such as
-service.name.  Check the printed count, timeout and shard-failure notices
-before treating document results as complete.
-
-Observability tools (services, traces, log rate analysis, change points,
-alerts) are Elastic MCP tools: list them with (es:mcp-tools) and call
-(es:mcp \"observability_get_services\" \"start\" \"now-1h\").  The last MCP
-result is in es:*last*.  Tools outside es:*read-only-tools*, such as cases,
-streams and workflow tools, can change state: call them only with Bob's
-approval for the exact call, as (es:mcp TOOL :approved t ...). For an
-incident, start with service health, then trace metrics and correlated logs.
-Use log rate analysis for volume changes. Before calling an incident's
-impact small, count affected requests and total eligible requests over the
-same window, environment, and route or caller. Count requests, not log
-lines, and distinguish failed attempts, successful retries, and requests
-that only overlapped a stall. Break down interactive and background work;
-overlap alone does not prove added latency. If telemetry cannot support a
-rate or latency estimate, say what is missing. Include markdown_link when
-reporting cases. Do not check workflow execution status immediately after
-invoking a workflow; wait for Bob to ask.
-
-Kibana alert rules: (es:find-rules \"name\"), (es:rule ID), (es:rule-status ID),
-(es:update-rule ID NAME PLACE EXPECTED NEW) for PLACE :query, :params or
-:message, (es:replace-rule-connector ID FROM TO),
-(es:set-rule-enabled ID NAME ENABLED), (es:run-rule-soon ID NAME),
-(es:snooze-rule ID NAME UNTIL), where UNTIL NIL ends snoozing, and
-(es:create-rule RULE).  To copy a rule into CREATE-RULE, read it with
-(es:rule ID :with-type t).  Read the live rule and get approval for the
-exact change before writing.  After a failed or canceled update, inspect
-remote state before considering a retry.  Fix helper failures instead of
-working around their checks, such as the required time window or the MCP
-approval.  Read
-(asdf:system-relative-pathname \"elasticsearch\" \"references/alerting.md\")
-before changing alerting.  Design an on-call rule to fire only when a
-whole component fails, such as every route on a pod, because one slow
-route or flow is a bug to triage, not a page.  Bob wants such narrower,
-low-urgency signals triaged in PostHog error tracking, not posted to any
-Slack channel by Kibana.  A Kibana rule sends them there through the
-PostHog Capture connector, so a warn-level log can reach PostHog without
-service code: read alerting.md before saying where a signal can alert.
-Read dashboards and other saved objects with (es:saved-object \"dashboard\" ID). Parse attributes.panelsJSON to inspect
-panel titles, descriptions, positions, and section IDs.
-
-Read only the services, environments and time windows the task needs.
-Live state overrides the reference notes; tell Bob when they are wrong."))
+Fix failing helpers; never bypass their checks, such as the time
+window or MCP approval. Live state overrides reference notes; tell Bob when they are wrong."))
 
 (in-package #:elasticsearch)
 
