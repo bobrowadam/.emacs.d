@@ -10,6 +10,7 @@ integration comment and checks before proposing another. Moving? Change title ID
 URL; recheck after ~20s. Report retained branch issue; don't rename unasked.
 
 Unspecified reviewer: git log -L then recent authors, confirm login via PR author search,
-never Bob. Explain choice. Bradwell teamgist/auto approval = tbradwell, not human review.
+never Bob. Weigh only authors active in the repo in the last ~month (git log --since on
+the area and the service) — file history names people who have left. Explain choice. Bradwell teamgist/auto approval = tbradwell, not human review.
 Replacing reviewer leaves CHANGES_REQUESTED; obtain dismissal approval and recheck
 reviewDecision.
