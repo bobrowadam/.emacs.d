@@ -5,5 +5,7 @@ another. Prefer actual drawn glyph positions and baseline over second layout or 
 offset. Start patched bundle Contents/MacOS/Emacs -Q on private socket (helper uses installed
 app). Verify capability, native fixture and Mentat replay handle spanning label with visible
 sampled rect. Compare fixed-scale crop without shimmer vs full sweep: require highlight,
-check spill outside glyphs allowing antialiasing. Separate mask creation timing from
+check spill outside glyphs allowing antialiasing. Before asking Bob to confirm live, compare the
+band's fill with the label's drawn foreground: the band paints over text Emacs already drew, so
+equal colors hide both the sweep and any misplaced copy, and "no doubling" proves nothing. Separate mask creation timing from
 redisplay and scroll.
