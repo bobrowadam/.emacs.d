@@ -19,4 +19,5 @@ messaging real numbers need Bob's approval.
 Dev EKS: use kubectl --context arn:aws:eks:us-east-1:334602726925:cluster/
 bradwell-dev-eks, not a short alias that may point elsewhere.
 
+Before assessing a Cognito sign-in change, read (doc 'bradwell-aws \"cognito\").
 Read the matching reference below before acting."))
