@@ -147,7 +147,8 @@ new directory.  Return its directory, branch and setup jobs."
 Fetch its head into refs/mentat/review/NUMBER and add a detached worktree at
 .worktrees/pr-review-NUMBER under the main checkout.  Refuse an existing
 path.  Call SETUP functions, none by default, with the new directory.
-Return its directory, full SHA, ref and setup jobs."
+Return a JSON object (hash table) with keys "directory", "sha" (full),
+"ref" and "setup" (a vector of setup jobs), read with GETHASH."
   (check-type number (integer 1 *))
   (unless (uiop:directory-exists-p repository)
     (error "Worktree source must be an existing directory, not ~S." repository))
