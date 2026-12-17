@@ -51,3 +51,7 @@
                                               (uiop:temporary-directory))))
   (error (condition)
     (format *error-output* "~&Emacs watchdog did not start: ~A~%" condition)))
+
+(load-skill "session-index")
+
+(session-index:configure (* 512 1024 1024))
