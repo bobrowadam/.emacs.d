@@ -2,17 +2,8 @@
 
 `task preview:dev NAME=x` runs a branch on dev EKS with Skaffold sync.
 
-## Start and watch
-
-- Run it as an owned kernel job with `:stream t` and
-  `:notify '("Syncing into" "Deployments stabilized")`. `job-result` is
-  NIL while it runs, so check progress with kubectl.
-- Use the ARN context, never minikube's:
-  `--context arn:aws:eks:us-east-1:334602726925:cluster/bradwell-dev-eks`.
-  The namespace is printed as `preview-dev-OWNER-NAME--HASH`.
-- A first run builds every image, about 15 minutes; cached reruns take 2–3.
-- Remove one with `task preview:down NAME=x`. Scaling to zero frees memory
-  but not load balancer rules or target groups.
+Before starting, reaching or removing one, read
+(doc 'bradwell-dev "dev-mode-lifecycle").
 
 ## Check shared capacity before adding an environment
 
