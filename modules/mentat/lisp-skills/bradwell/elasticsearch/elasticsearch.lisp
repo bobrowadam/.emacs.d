@@ -370,9 +370,9 @@ the RESULT.  WHERE adds an ES|QL condition; ENV NIL covers dev and prod."
           (setf (gethash index *field-cache*) (cons (get-universal-time) fields))
           fields))))
 
-(defun fields (index &optional regex &key (limit 200))
-  "Print the fields of INDEX whose names match REGEX, case-insensitively, with
-their types.  Return the number of matches.  Field lists are cached for ten
+(defun fields (index &optional regex (limit 200))
+  "Print up to LIMIT fields of INDEX whose names match REGEX, case-insensitively,
+with their types.  Return the number of matches.  Field lists are cached for ten
 minutes."
   (let* ((all (field-list index))
          (scanner (and regex (cl-ppcre:create-scanner regex :case-insensitive-mode t)))
