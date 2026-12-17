@@ -11,4 +11,5 @@ read full report and recheck tip. Merge closes sessions. For standing owners mer
 branch at verified tip instead, never move owner; notify them. From main defer
 mentat-checks:merge in START-JOB lambda. Bind returned ID and wait sequentially, never guess.
 Use its validation, activation and cleanup results; on failure check ancestry and live state
-before retry. Follow activation-and-cleanup.md.
+before retry. Scan its output for compiler warnings in files the branch touched and send them
+to the owner: checks pass despite style warnings. Follow activation-and-cleanup.md.
