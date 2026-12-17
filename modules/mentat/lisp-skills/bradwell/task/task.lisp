@@ -6,101 +6,27 @@
   (:import-from #:mentat-http #:obj #:jget)
   (:export #:create-issue #:start #:start-child #:*repository*)
   (:documentation
-   "Start Bradwell tasks from Linear issues in new worktrees and sessions.
+   "Confirm a Linear issue per implementation scope, including additions.
+Before fixes search LINEAR:SEARCH-ISSUES by component and
+SESSIONS:SEARCH-SESSIONS by symbol. Read matching reports and worktree
+diffs. Reuse existing work and flag conflicts.
 
-Every implementation task needs a confirmed Linear issue before work starts,
-including added scope in an existing session. Include each applicable issue
-ID and URL in the handoff. Reuse existing issues; search with
-LINEAR:SEARCH-ISSUES before assuming none exists. Do not route ordinary tasks
-through issue decomposition. Create issues only with these functions, never
-with ad hoc GraphQL.
+Before drafting or filing read (doc 'task \"issues\"). Show concise drafts;
+get approval for each revision. File only approved text via TASK, never
+ad hoc GraphQL. Filing doesn't authorize starting; starting doesn't authorize
+edits, comments, commits, pushes, PRs or status changes.
 
-Before proposing fixes, check for open issues and live sessions already
-changing the same code: LINEAR:SEARCH-ISSUES on the component and
-SESSIONS:SEARCH-SESSIONS on its key symbols, then read that session's
-latest report and worktree diff.  Hand overlapping fixes to that work and
-flag any fix that pulls the other way, rather than proposing it twice.
+Include issue IDs and URLs in handoffs. Authorized read-only incident checks
+can precede filing. Specify checks and defer edits until issue and handoff
+are approved. Reuse suitable sessions or use WORKTREE:CREATE (:SETUP NIL
+if appropriate) and SESSIONS:CREATE. Never borrow closed issues.
 
-Drafting a new issue: write a short title and description. Do not add
-acceptance criteria, requirements, plans or scope Bob did not state. Ask a
-focused question if an unknown fact affects the meaning. Show the draft and
-ask whether Bob approves or wants to add details; create only the approved
-draft, and get approval again for a revised one. A project is optional.
-Draft approval does not authorize implementation, status changes or other
-follow-up actions.
+Report setup logs. Before retry inspect issue, branch, checkout and session;
+never overwrite or silently reuse work. Ask before In Progress; use
+LINEAR:SET-STATE with expected state and in_progress_state ID.
 
-If Bob authorized an incident handoff that starts with read-only
-verification, the issue gate need not delay that verification. While the
-issue draft awaits approval, use an existing suitable session and checkout
-or start a separate one with SESSIONS:CREATE and WORKTREE:CREATE (use
-:SETUP NIL if no dependencies are needed). State in the handoff what to
-verify and that code changes must wait for a confirmed issue and an
-authorized implementation handoff; don't borrow a closed issue for a
-related symptom just to pass the gate.
-
-  (task:create-issue title description)     in the current worktree
-  (task:start :issue \"BRA-123\")             new worktree and session
-  (task:start :title title :description text :labels (list \"Bug\"))
-  (task:start-child (mentat-kernel:session-id) :issue \"BRA-123\")
-                                            the same, as this session's sub-session
-
-CREATE-ISSUE makes a BRA issue assigned to Bob and changes nothing else.
-After a failed or canceled request, look for the approved issue before
-retrying. CREATE-ISSUE also refuses an exact title Bob used in the last day.
-Find label names with LINEAR:LIST-LABELS. Pass :PARENT \"BRA-123\" to create a
-sub-issue of that issue. LINEAR:ISSUE omits parent and children, so verify
-the link with a read-only LINEAR:GRAPHQL query for parent { identifier }.
-
-START fetches or creates the issue, fetches origin/main, creates a worktree
-on a branch named from the issue, links shared files, starts dependency setup
-in the background and starts an undisplayed Mentat session in the calling
-session's profile. Pass :ROLE to select a role; it is not inherited.
-START-CHILD does the same in a sub-session of PARENT-ID; see
-SESSIONS:CREATE and WORKTREE:CLEAN-CHILDREN.
-Its handoff tells it to wait for instructions; the
-result's session has its session_id.
-Use SESSIONS:LIST-SESSIONS on the directory to check session status.
-Report the setup log paths from the result; read those logs to check
-whether setup finished. After a failed or canceled start, inspect the issue,
-branch, worktree and session before retrying. Never delete, reset, overwrite,
-or silently reuse an existing branch or worktree. Starting does not authorize
-comments, commits, pushes, PRs or status changes. Ask Bob before moving the
-issue to In Progress. Use LINEAR:SET-STATE with the expected current state
-and the result's in_progress_state ID as the target.
-
-Before the first push, offer to squash unpushed commits that one later
-commit reverses, such as a migration or table that was dropped, so the PR
-never adds and removes it.  Call it \"rebase and squash\", not \"fold in\",
-which Bob reads as unclear.  Rewrite only with his approval:
-- Commit uncommitted work as a temporary WIP commit, never a stash, and
-  point a backup branch at it.
-- Run git rebase -i with GIT_SEQUENCE_EDITOR='cp TODO-FILE', reordering
-  picks so the reversed commits are fixups of the commit that keeps the
-  final design.
-- A modify/delete conflict on a file the final tree deletes resolves with
-  git rm.
-- Confirm git diff --quiet WIP HEAD, so the final tree is unchanged.
-- Amend each surviving message to describe the final design, since fixups
-  keep the first commit's message.
-- Report the backup branch and delete it only after Bob accepts.
-
-PRs: when PR creation is authorized, include the issue IDs and URLs in its
-description, written in the format (doc 'github) gives for PR descriptions;
-read it before gh pr create, since the repository's PR habits differ.  The
-Require Linear Issue check also needs a PR comment with a Linear issue URL;
-IDs in the title, description or branch do not pass. Check the live workflow
-before publishing. Get authorization for any comment not already covered. Do
-not use /linear to create a duplicate issue. When no issue exists, /linear
-creates one only if the PR title and description name no BRA ID; otherwise
-it links that issue, even a Done one, so refer to related PRs by number
-until it has run. Verify the links and a passing Require Linear Issue check
-before reporting a PR ready. If it fails, inspect and report why, even if
-the code checks passed.
-
-Read (doc 'merge-deploy) for merging. Clean up with WORKTREE:FINISH. For
-cleanup from your own live worktree session, have Bob run
-M-x bob/mentat-kill-session-and-worktree from that session. With C-u, it
-lists dirty files for explicit discard confirmation."))
+Before push or PR read (doc 'task \"publish\"); merge: (doc 'merge-deploy);
+cleanup: (doc 'worktree \"cleanup\")."))
 
 (in-package #:task)
 
@@ -285,12 +211,13 @@ passing Require Linear Issue check before reporting PR readiness."
           (or (map 'list (lambda (job) (jget job "log")) (jget worktree "setup")) '("none"))))
 
 (defun start (&key issue title description project labels role)
-  "Start a confirmed task: the existing ISSUE identifier, or a new issue from
-the approved TITLE, DESCRIPTION, optional PROJECT and LABELS.  Create its
-worktree and an independent, undisplayed Mentat session in the calling
-session's profile.  ROLE optionally selects a prompt.  Refuse to start
-without a configured profile or with an invalid role.  Return the issue,
-branch, directory, setup jobs, session and in_progress_state."
+  "Start a confirmed ISSUE or create one from approved TITLE and DESCRIPTION.
+Fetch origin/main, create the issue worktree, link shared files and start
+setup jobs. Open an undisplayed independent session in the calling profile;
+ROLE is explicit, not inherited. Refuse missing profiles and invalid roles.
+The handoff waits for instructions. Return issue, branch, directory, setup
+jobs, session (session_id) and in_progress_state. Check the job logs and
+SESSIONS:LIST-SESSIONS for that directory."
   (start-task nil issue title description project labels role))
 
 (defun start-child (parent-id &key issue title description project labels role)
