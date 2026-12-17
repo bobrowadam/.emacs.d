@@ -279,6 +279,33 @@
       (worktree:finish target :remote :keep)
       (assert (not (probe-file target))))))
 
+(defun test-finish-wait (main)
+  ;; :WAIT blocks instead of queuing a job, then verifies what was removed.
+  (let* ((target (jget (worktree:create main "feature/wait" :setup nil) "directory"))
+         (checks 0))
+    (with-stubs ((sessions:cleanup-state
+                   (lambda (&key session-id directory archive-displayed)
+                     (declare (ignore archive-displayed))
+                     (if session-id
+                         (mentat-http:obj "blockers" (if (equal session-id "stuck") #("Session stuck is displayed") #())
+                                          "roots" (vector (mentat-http:obj "session_id" session-id "directory" main "claims" #())))
+                         (progn (assert (equal (truename directory) (truename target)))
+                                (mentat-http:obj "blockers" (if (< (incf checks) 2) #("Session is busy") #())
+                                                 "roots" #())))))
+                 (sessions:kill (lambda (id &key report-blockers)
+                                  (declare (ignore report-blockers))
+                                  (mentat-http:obj "killed_session_ids" (vector id))))
+                 (sessions:list-sessions
+                   (lambda (&key directory)
+                     (assert (equal (truename directory) (truename main)))
+                     (vector (mentat-http:obj "session_id" "lingering"))))
+                 (sessions:claimed-sessions (constantly #()))
+                 (mentat-kernel:start-job (lambda (&rest args) (error "Queued a job: ~S" args))))
+      (worktree:finish target :remote :keep :wait t :timeout 10)
+      (assert (not (probe-file target)))
+      (expect-error "lingering is still registered" (lambda () (worktree:finish "lingering" :wait t)))
+      (expect-error "Session stuck is displayed" (lambda () (worktree:finish "stuck" :wait t :timeout 1))))))
+
 (defun test-finish-late-blocker-and-recovery (main)
   (let ((target (concatenate 'string main ".worktrees/pr-review-20/"))
         (ref "refs/mentat/review/20")
@@ -414,5 +441,6 @@
            (test-finish-session main)
            (test-finish-deferred-worktree main)
            (test-finish-late-blocker-and-recovery main)
+           (test-finish-wait main)
            (format t "Worktree skill tests passed.~%"))
       (uiop:delete-directory-tree (pathname root) :validate t :if-does-not-exist :ignore))))

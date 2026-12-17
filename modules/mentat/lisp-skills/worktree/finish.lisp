@@ -163,7 +163,21 @@
         (when (and main (same-directory-p main candidate))
           (values main number))))))
 
-(defun finish (target &key (remote :check) (timeout 300))
+(defun verify-finished (result directory worktree session-id)
+  "Return RESULT, or signal an error naming what cleanup left behind."
+  (unless (jget result "confirmation_required")
+    (let ((leftovers
+            (append (when (and worktree (path-exists-p worktree))
+                      (list (format nil "worktree directory ~A remains" worktree)))
+                    (when (and session-id
+                               (find session-id (sessions:list-sessions :directory directory)
+                                     :test #'equal :key (lambda (row) (jget row "session_id"))))
+                      (list (format nil "session ~A is still registered" session-id))))))
+      (when leftovers
+        (error "Cleanup of ~A did not finish:~{~%  ~A~}" (or session-id worktree) leftovers))))
+  result)
+
+(defun finish (target &key (remote :check) (timeout 300) wait)
   "Clean one approved registered session ID or .worktrees directory TARGET.
 For a worktree, remove it as CLEAN does, with its sessions and their
 non-durable descendants.  For a session outside a worktree, remove that
@@ -180,7 +194,14 @@ N-current unless another worktree uses them or another session claims the
 PR; the result lists review_refs_deleted and review_refs_kept.  When an
 earlier cleanup removed .worktrees/pr-review-N but left its session, pass
 the session ID to remove it and check the refs.  FINISH never forces
-cleanup, interrupts work, or changes windows."
+cleanup, interrupts work, or changes windows.
+
+WAIT true blocks up to TIMEOUT seconds instead of returning a job ID,
+then checks that the worktree directory is gone and SESSION-ID is no
+longer registered.  It signals an error naming the remaining blockers or
+leftovers, so pass it whenever you report cleanup as done; give the
+lisp call a timeout above TIMEOUT.  A confirmation_required result is
+returned unverified, since nothing was removed."
   (check-type target (or string pathname))
   (check-type remote (member :check :keep :delete))
   (check-type timeout (integer 1 *))
@@ -218,12 +239,17 @@ cleanup, interrupts work, or changes windows."
                      (finish-item (or worktree directory) main record session-id snapshot remote
                                   archive-displayed recovery-number))
                    (queue-cleanup ()
-                     (mentat-kernel:start-job
+                     (if wait
+                         (await-finish target timeout #'state #'complete)
+                         (mentat-kernel:start-job
                       (format nil "Finish ~A" (or session-id worktree))
                       (lambda () (await-finish target timeout #'state #'complete))
-                      :detached t :directory (or main (mentat-kernel:session-directory)))))
-            (let ((snapshot (if worktree (state) initial)))
-              (if (plusp (length (jget snapshot "blockers")))
-                  (queue-cleanup)
-                  (handler-case (complete snapshot)
-                    (blocked-cleanup () (queue-cleanup)))))))))))
+                      :detached t :directory (or main (mentat-kernel:session-directory))))))
+            (let* ((snapshot (if worktree (state) initial))
+                   (result (if (plusp (length (jget snapshot "blockers")))
+                               (queue-cleanup)
+                               (handler-case (complete snapshot)
+                                 (blocked-cleanup () (queue-cleanup))))))
+              (if wait
+                  (verify-finished result directory worktree session-id)
+                  result))))))))
