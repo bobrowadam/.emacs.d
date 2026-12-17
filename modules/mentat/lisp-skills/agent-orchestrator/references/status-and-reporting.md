@@ -3,8 +3,7 @@
 Status is read-only. Batch role-required unread inbox (`inbox:items`),
 `sessions:list-children` walked recursively (it takes only a parent ID; its rows carry no
 reply text) and `agent-orchestrator:latest-reply` for every registered descendant including
-idle and closed. Never report a child as unchanged without reading its latest reply. A named topic or
-recheck narrows scope. Verify actual task state; elapsed time and closed buffers aren't
+idle and closed; never call a child unchanged unread. A topic or recheck narrows scope. Verify actual task state; elapsed time and closed buffers aren't
 blockers. Sweep worktrees and read references/reconciliation.md for PRs, tracker, reminders
 and earlier answers. Poll only if requested: send each registered child a short request
 without resuming. Flag unfinished unregistered work as gone; offer a replacement.
@@ -15,6 +14,6 @@ order. No headings or closing prose. Link descriptive task and session, give res
 uncertainty, next action and recommended decision priority. Distinguish verified from
 reported.
 
-If role requires cards instead, read (doc 'questions). One authorization per item, purpose
-and reason in detail, session:ID and ref:ID links defined this reply. End choices with skip.
+If role requires cards instead, read (doc 'questions). One authorization per item with
+purpose and reason, links defined this reply. End choices with skip.
 Skips and unanswered items return updated next status; never forward them.
