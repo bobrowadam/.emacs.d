@@ -12,6 +12,11 @@
    verify with `(sessions:check-role "NAME")`.
 4. Show Bob the draft role text in a fenced block before writing it.
 
+To move a role, also update path mentions in role files and guides,
+re-evaluate its `mentat-define-extension` live, then, with Bob's approval,
+`sessions:reload` live sessions whose `role` in `sessions:list-sessions`
+matches: running sessions keep the old prompt.
+
 ## What a role can and cannot change
 
 - A role only appends its prompt file. It does not change tools, model, or
@@ -27,9 +32,7 @@
 
 ## Non-coding roles
 
-What makes a session behave like a coding agent is its context: Pi's base
-prompt and the starting directory's `AGENTS.md`. Starting a session in a
-repository invites exploration of that repository even for vague,
-non-coding prompts. For a general chat or research role, start sessions in
-a neutral directory with no project instructions, and keep `lisp` so the
-role can use `(doc 'web)` and `(doc 'writing)`.
+Pi's base prompt and the starting directory's `AGENTS.md` make a session
+act as a coding agent, so a repository invites exploring it even for
+vague prompts. Start chat or research roles in a neutral directory with no
+project instructions, and keep `lisp` for `(doc 'web)` and `(doc 'writing)`.
