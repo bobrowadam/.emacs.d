@@ -316,19 +316,22 @@ Include material caveats and blockers. Give fuller answers when asked.")
   (mentat-define-extension claude-bridge
     :source "npm:pi-claude-bridge@0.13.3")
   (mentat-define-extension gist-orchestrator
-    :prompt-file (expand-file-name "~/dotfiles/bradwell/gist-orchestrator-role.md"))
+    :prompt-file (expand-file-name "modules/mentat/roles/bradwell/gist-orchestrator-role.md"
+                                  user-emacs-directory))
   (mentat-define-extension gist-pr-reviewer
-    :prompt-file (expand-file-name "~/dotfiles/bradwell/gist-pr-reviewer-role.md"))
+    :prompt-file (expand-file-name "modules/mentat/roles/bradwell/gist-pr-reviewer-role.md"
+                                  user-emacs-directory))
   (mentat-define-extension on-call
-    :prompt-file (expand-file-name "~/dotfiles/bradwell/on-call-role.md"))
+    :prompt-file (expand-file-name "modules/mentat/roles/bradwell/on-call-role.md"
+                                  user-emacs-directory))
   (mentat-define-extension feature-orchestrator
-    :prompt-file (expand-file-name "modules/mentat/feature-orchestrator-role.md"
+    :prompt-file (expand-file-name "modules/mentat/roles/feature-orchestrator-role.md"
                                   user-emacs-directory))
   (mentat-define-extension chat
-    :prompt-file (expand-file-name "modules/mentat/chat-role.md"
+    :prompt-file (expand-file-name "modules/mentat/roles/chat-role.md"
                                   user-emacs-directory))
   (mentat-define-extension mentat-orchestrator
-    :prompt-file (expand-file-name "modules/mentat/mentat-orchestrator-role.md"
+    :prompt-file (expand-file-name "modules/mentat/roles/mentat-orchestrator-role.md"
                                   user-emacs-directory))
   ;; Loaded from the worktree so Work keeps running the main checkout.
   (mentat-define-extension lisp-kernel
