@@ -27,5 +27,5 @@ captureClientError or captureException; false is autocapture of an uncaught
 error, so look for a missing catch. Parse $exception_list with JZON and list
 in_app frames' resolved_name, source and line.
 
-An OfficeApiError in the user's Word language was thrown by Word itself;
-confirm no server 5xx and a later success from the same user.
+An OfficeApiError in the user's Word language, or an error whose frames are
+all in appsforoffice.microsoft.com, came from Office itself; confirm no server 5xx and a later success from the same user.
