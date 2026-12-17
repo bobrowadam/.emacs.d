@@ -14,6 +14,6 @@ Match stream and nonstream events against alert filters, direct SDK paths and wi
 cadence.
 
 When a PR moves production data to another model provider or account, flag its data terms
-(account type, training opt-out, retention) as a finding: the PR rarely states them. When it
-removes the old path, confirm the new CLI or binary is in the production image and its secret
+(account type, training opt-out, retention) as a finding. When it removes the old path,
+confirm the new CLI or binary is in the production image and its secret
 exists before deploy, since merge deploys with no fallback. Flag lost per-tool logging.
