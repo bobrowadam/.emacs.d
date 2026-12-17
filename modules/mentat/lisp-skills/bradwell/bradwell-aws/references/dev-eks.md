@@ -12,6 +12,13 @@
 - For Pending preview pods, describe one. "Insufficient cpu" means the
   pool is short: compare eks describe-nodegroup scalingConfig with the
   ASG's autoscaling describe-scheduled-actions before touching manifests.
+- For a Node Not Ready alert, first check whether the node still exists.
+  If it is gone, read autoscaling describe-scaling-activities for each
+  eks-* ASG and the node's last data in ES (MIN and MAX @timestamp WHERE
+  k8s.node.name == NODE, BY data_stream.dataset). A preview-pool
+  scale-in that matches its last data means the node was NotReady while
+  it shut down, which is expected. A terminated instance soon disappears
+  from ec2 describe-instances, so you can't look up a gone node there.
 
 ## Sizing
 - Size by CPU requests as well as memory: sum one environment's
