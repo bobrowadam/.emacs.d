@@ -8,20 +8,23 @@
 ## Health check
 - Check nodes -L eks.amazonaws.com/nodegroup, top nodes, pods -A not
   Running or Completed, bradwell deployments short of ready, and Warning
-  events. Readiness failures on minutes-old pods are a rollout starting.
+  events. Minutes-old pods failing readiness are a rollout.
 - For Pending preview pods, describe one. "Insufficient cpu" means the
   pool is short: compare eks describe-nodegroup scalingConfig with the
   ASG's autoscaling describe-scheduled-actions before touching manifests.
-- For a Node Not Ready alert, first check whether the node still exists.
-  If it is gone, read autoscaling describe-scaling-activities for each
+- For a Node Not Ready alert, check whether the node still exists; if
+  not, read autoscaling describe-scaling-activities for each
   eks-* ASG and the node's last data in ES (MIN and MAX @timestamp WHERE
   k8s.node.name == NODE, BY data_stream.dataset). A preview-pool
   scale-in that matches its last data means the node was NotReady while
-  it shut down, which is expected. A terminated instance soon disappears
-  from ec2 describe-instances, so you can't look up a gone node there.
+  it shut down, as expected. Gone instances soon vanish from ec2
+  describe-instances.
+- Off hours the preview pool is one full node, so a rollout restart stays
+  Pending; patch the pod in place or rollout undo. Kill test processes in a
+  pod by PID: pkill -f matches its own sh -c, -o the app's older watcher.
 
 - If a preview URL times out, try another *.dev.gist.legal host. If
-  all time out, local Twingate is down (it resolves them to 100.x):
+  all time out, local Twingate is down:
   curl --resolve HOST:443:ALB_IP returning 403 shows the ALB is up.
 
 ## Sizing
