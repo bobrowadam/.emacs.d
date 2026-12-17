@@ -1,14 +1,14 @@
 # Trace file writes, processing and viewing
 
-1. Trace `PutObject` through `S3ClientWrapper.saveFile*`, scoped streams and
-   direct writers like Fischer. Keep allowlist and signature checks beside
-   the common writer. Preserve streaming, aborts and conditional writes.
-   Opaque keys lack extensions. Count extension/MIME pairs in aggregate;
-   check scoped rules for legitimate generic MIME values.
-2. Measure PDF active content and unreadable files separately before
-   choosing rejection or sanitization. PDF JavaScript can pass GuardDuty.
-   Compare local parsing with `pypdf` in knowledge-py: copying, queues and
-   outages affect uploads. Check stored streams before release.
+1. Trace `PutObject` via `saveFile*`, scoped streams and Fischer. Share
+   extension/MIME JSON in `@bradwell/file-limits` across web, channels and
+   Python email import without widening scopes. Enforce signatures in
+   `FileStore`. Keep extensions for opaque keys; count generic MIME cases.
+   Preserve streaming, aborts and conditional writes.
+2. GuardDuty can miss PDF scripts. Count active and unreadable PDFs
+   separately before blocking. Benchmark local TypeScript first: CPU/PDF
+   and event-loop delay under load vs `pypdf` including transfer and queues.
+   Check streams before release.
 3. A clean verdict doesn't isolate parsers. Check pod access and limits
    for LibreOffice in files, Poppler and Pillow in knowledge-py, and archive
    expansion. Identify parsing before validation.
