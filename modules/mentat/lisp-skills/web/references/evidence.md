@@ -11,3 +11,10 @@ if HTML incomplete. Define decision and metric before selecting benchmarks. Comp
 agent runs on matched tasks, model and effort. Separate verified outcomes, total cost
 including failures and time to verified result. Replay tests client, not choices. Cheap
 pilots validate setup only.
+
+When sources propose changing an existing design, check whether their baseline matches
+ours before treating results as evidence against it. Before recommending the change, ask
+whether our own logs show the failure: count it mechanically (e.g. Pi transcripts under
+~/.pi/agent/sessions, parsed with jzon) rather than with a model judge, compare against a
+baseline rate, and inspect what the recovery step actually fetched. Recommend no change when
+the data shows the current design working; Bob prefers evidence over plausible upgrades.
