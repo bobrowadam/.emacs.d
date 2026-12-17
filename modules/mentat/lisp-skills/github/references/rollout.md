@@ -12,3 +12,8 @@ pre-output retries and verify effort per fallback. Mock pinned SDK HTTP 429 vs 2
 advance fake monotonic clock for backoff. Compare time to content and logged retry vs switch.
 Match stream and nonstream events against alert filters, direct SDK paths and window vs
 cadence.
+
+When a PR moves production data to another model provider or account, flag its data terms
+(account type, training opt-out, retention) as a finding: the PR rarely states them. When it
+removes the old path, confirm the new CLI or binary is in the production image and its secret
+exists before deploy, since merge deploys with no fallback. Flag lost per-tool logging.
