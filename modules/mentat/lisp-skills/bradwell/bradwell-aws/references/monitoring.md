@@ -23,8 +23,9 @@
 - Better Stack watches only the marketing site. An outside probe can
   check the SPA but not /api, where the ALB validates a JWT.
 - To triage an alarm's post, read describe-alarm-history
-  --history-item-type StateUpdate first: a new alarm posts a green OK on
-  its first INSUFFICIENT_DATA to OK transition, which needs no action;
+  --history-item-type StateUpdate first: a new alarm's first move from
+  INSUFFICIENT_DATA posts OK, or ALARM if it treats missing data as
+  breaching before its producer's first run; both clear unaided;
   git log origin/main -S ALARM-NAME finds its change. Keep OK actions:
   they post recoveries. For Route 53 health checks,
   get-health-check-last-failure-reason shows each region's result.
