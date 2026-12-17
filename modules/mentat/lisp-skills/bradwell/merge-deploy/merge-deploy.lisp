@@ -287,6 +287,8 @@ If a call fails or is cancelled, inspect PR and queue before retrying."
 
 (defun watch (pr approved-head &key (interval 30) (timeout 7200) (expect-deploy t) services)
   "Start one read-only monitoring job; return its job ID.
+PR is the PR number and APPROVED-HEAD its full head SHA, e.g.
+(watch 123 \"<40-hex SHA>\"); there is no repository argument.
 TIMEOUT is the observation window in seconds. Pass SERVICES as a short list
 of affected service names to count their Production errors after deployment."
   (pr-number pr)
