@@ -7,57 +7,23 @@
   (:export #:inspect-pull #:submit #:watch)
   (:documentation "Bradwell monorepo: inspect a PR, submit its approved head, and watch delivery.
 
-1. Read the GitHub skill. INSPECT-PULL reads live main rules, PR head,
-   approval and check state. Report differences from the pilot baseline:
-   squash, build concurrency 1, one entry per merge group and one approval.
-   CI Status, Require Linear Issue and Integration Tests are required.
-   Preview publishing is optional and PR-only. When Bob accepts a bot
-   review, gh pr edit PR --add-reviewer tbradwell: a workflow approves
-   when tbradwell is requested. A conditional approval such as \"merge if
-   an agent reviewed it\" counts once a review session reports the current
-   head clean: request tbradwell, wait for APPROVED, then SUBMIT.
-2. With Bob's exact merge approval, SUBMIT uses the approved full head SHA.
-   Compare INSPECT-PULL's head with the head the last report named: a
-   child can push after reporting. If it moved, read git diff -w of the
-   new commits and tell Bob what changed with the merge result.
-   Queue admission or auto-merge is not a merge. Never bypass the queue,
-   rebase just for queue freshness, or delete branches without approval.
-   Auto-merge enters the queue only after CI passes on the head, so read
-   the required checks before saying the PR is queued. If CI Status fails
-   on code main changed since the branch was cut, merge origin/main, fix,
-   run the failing check locally and push. Then get approval for the new
-   head, SUBMIT that SHA and start a new WATCH: the old job stops with
-   pr-head-changed.
-3. After submitting, WATCH starts one read-only kernel job
-   (7,200 seconds by default). Read the job preview with b, RET. Let the job
-   report back. Do not use a subagent or poll from the conversation. The job
-   follows queue rebuilds, then the actual merge SHA through Development and
-   Production. It does not dispatch, rerun, approve, cancel, roll back, or
-   requeue anything. If the PR leaves the queue without merging, inspect and
-   report the cause before any retry.
-
-Review Dev's live trigger paths before passing EXPECT-DEPLOY NIL. If the
-workflows change, inspect their definitions. Production's run head can be
-newer than the deployed source: WATCH verifies the compute-tag checkout
-instead. If logs cannot establish the source, it reports that explicitly.
-The job checks Slack notification warnings. A successful notification job
-does not prove delivery. Do not send test messages without approval.
-Pass affected SERVICES for Production error counts. They are log
-service.name values, such as golem-service, not service directory names:
-an unknown name counts zero errors. List them with
-(es:values-of \"logs-*\" \"service.name\" :since \"6h\" :n 40); the index and
-:since are required. Use the Elasticsearch
-skill to check for startup and recurring failures from deployment start and
-distinguish existing noise from regressions. Report unavailable logs as an
-incomplete runtime check. A failed Production run can deploy partially;
-a later run can reuse its tag with a different digest. If attribution is
-unclear, verify the live digest and report later deployments separately.
-Report queue/merge state, squash SHA, Development and Production results,
-run URLs, Slack outcome and runtime findings separately. Wait for MERGED
-before reporting the PR ready for worktree cleanup.
+1. Read the GitHub skill. INSPECT-PULL reads live main rules, head,
+   approval and checks. Report differences from the baseline in
+   (doc 'merge-deploy \"submit\"), which also covers bot approval,
+   stalled auto-merge and CI failures caused by main.
+2. With Bob's exact merge approval, SUBMIT the approved full head SHA. If
+   the head moved since the last report, read git diff -w of the new
+   commits and tell Bob what changed. Queue admission or auto-merge is not
+   a merge. Never bypass the queue, rebase just for queue freshness, or
+   delete branches without approval.
+3. After submitting, WATCH starts one read-only kernel job (7,200 seconds
+   by default) that reports back. Do not poll or use a subagent. If the PR
+   leaves the queue without merging, inspect and report the cause before
+   any retry. Read (doc 'merge-deploy \"watch\") before passing SERVICES or
+   EXPECT-DEPLOY NIL, and for the final report.
 
 For a PR that changes Terraform, read its CI prod plan before merging or
-reviewing; see references/terraform-plan.md."))
+reviewing: (doc 'merge-deploy \"terraform-plan\")."))
 
 (in-package #:merge-deploy)
 
