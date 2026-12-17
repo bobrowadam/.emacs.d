@@ -4,8 +4,8 @@ Status is read-only. Batch role-required unread inbox (`inbox:items`),
 `sessions:list-children` walked recursively (parent ID only; rows lack
 reply text) and `agent-orchestrator:latest-reply` for every registered descendant including
 idle and closed; never call a child unchanged unread. A topic or recheck narrows scope. Verify actual task state; elapsed time and closed buffers aren't blockers. Sweep worktrees and read references/reconciliation.md for PRs, tracker, reminders
-and earlier answers. Poll only if requested: send each registered child a short request
-without resuming. Flag unfinished unregistered work as gone; offer a replacement.
+and earlier answers. Poll only on request: send each child a short request without
+resuming. Flag unfinished unregistered work as gone; offer a replacement.
 
 One task: concise prose. Multiple: first line exactly `Status report`, then one line per task starting `- Decision: `, `- Blocked: `, `- Active: ` or `- Done: ` in that
 order. No headings or closing prose. Link task and session; give result, uncertainty,
