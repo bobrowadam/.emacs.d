@@ -1,9 +1,18 @@
 # Codex subscription integration
 
-Read [Codex authentication](https://developers.openai.com/codex/auth/) and [Codex App Server](https://developers.openai.com/codex/app-server/) before implementing or testing.
+Read the official Codex auth and App Server docs first.
 
-- Inspect `printf '%s\n' "${CODEX_HOME:-$HOME/.codex}"` in the actual launcher environment. If a fresh login still gives a refresh error, compare the launcher profile with the one used to log in. `codex login status` alone doesn't verify that a turn will work or that the launcher uses the intended account. For the default profile, probe with `env -u CODEX_HOME codex app-server --listen stdio://`; for another profile, set `CODEX_HOME` explicitly on that child only. Leave the shell, editor-wide environment, and other profiles alone.
-- Exchange one JSON object per line. Send `initialize` with your own `clientInfo`, then `initialized`. Call `account/read` and compare the returned account type and email to the intended account, reporting only whether they match. Do not read or transfer the credential file.
-- Send `thread/start` with `ephemeral: true`, `sandbox: "read-only"`, `approvalPolicy: "never"`, and a disposable `cwd`. Send `turn/start` with its thread ID and a text input asking for an exact harmless marker without tools. Collect `item/agentMessage/delta` until `turn/completed`; require completed status and the expected text. Handle JSON-RPC errors and terminate the probe subprocess on exit.
-- For a chat-only adapter, disable workspace access with `environments: []` on `thread/start` where the installed protocol supports it; `read-only` alone still permits reads. Check fields against `codex app-server generate-json-schema --out TEMP --experimental` when the installed CLI differs from the prose docs. Do not forward the host's tools or grant Codex approvals.
-- Repeat at the host request boundary, checking that both the text callback and completion result work. If the host is Emacs, use a batch probe first; if enabling live, don't move the user's point or switch buffers. Tell the user whether the adapter is active only in the live image or also on next launch.
+- Check CODEX_HOME in the actual launcher environment. login status doesn't prove a turn
+works. Probe with env -u CODEX_HOME codex app-server --listen stdio:// or set CODEX_HOME only
+on that child.
+- Send initialize with your clientInfo, then initialized. Compare account/read with the
+intended account, reporting only match or mismatch. Never read or transfer the credential
+file.
+- thread/start with ephemeral, read-only sandbox, approvalPolicy never and a disposable cwd;
+turn/start asking for an exact marker without tools. Require turn/completed and the text.
+Handle JSON-RPC errors and kill the child.
+- Chat-only adapters pass environments: [] where supported; read-only still allows reads.
+Verify fields with generate-json-schema --experimental. Never forward host tools or grant
+approvals.
+- Repeat at the host boundary. In Emacs probe in batch first. Say whether the adapter is
+active live only or also at next launch.

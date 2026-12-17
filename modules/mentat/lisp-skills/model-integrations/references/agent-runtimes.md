@@ -1,45 +1,23 @@
 # Agent runtimes for services
 
-Facts checked against pi-durable 1.10.0 and Effect 4.2.1. Recheck the
-versions before relying on them; both mark these APIs experimental or
-unstable.
+Checked against pi-durable 1.10.0 and Effect 4.2.1; recheck versions, both are experimental.
 
-## pi-durable (`@earendil-works/pi-durable`, MIT)
+## pi-durable
+- Harness.open(storage, { models, registry }), then root().submit(input).wait(). Tools via
+defineTool in defineExtension.
+- Built-ins are only read, write, edit and bash; read-only agents need their own grep, find
+and ls. Needs matching pi-ai and chord, Node >= 22.19.
+- Storage: Memory, SQLite, JSONL, IndexedDB or Chord StoreStorage; no Postgres. Custom
+backends must pass registerStorageConformance.
+- Single writer per store, no cross-process locks: one store per conversation plus routing or
+epoch-fenced leases. SQLite on EBS means one pod and Recreate deploys.
+- MemoryStorage keeps hooks, telemetry, usage and subagents, but no resume or durable history.
+- Resumed runs finish without the original caller, so effects like Slack posts must be driven
+from stored state.
 
-- Durable harness: `Harness.open(storage, { models, registry })`, then
-  `root().submit(input).wait()`. Tools come from `defineTool` with
-  pi-schema parameters inside `defineExtension`, installed in a registry.
-- Built-in tools are only read, write, edit and bash
-  (`/tools`). A read-only agent needs its own grep, find and ls.
-- Needs pi-ai and chord at the same version, and Node >= 22.19.
-- Storage: Memory, SQLite (node or Cloudflare Durable Object), JSONL,
-  IndexedDB, or Chord `StoreStorage`. No Postgres backend; a custom one
-  implements the large `Storage` interface and runs
-  `registerStorageConformance` from `/testing`.
-- One process writes a storage at a time, with no cross-process locking.
-  Scale-out means one store per conversation plus routing or a lease with
-  epoch fencing in the commit transaction; Cloudflare Durable Objects are
-  the reference host. SQLite on EBS forces one pod and `Recreate` deploys.
-- With `MemoryStorage` it keeps no state past the process, so it gains
-  embedding fit (no agent dir or resource loader), OTel telemetry,
-  `beforeTool`/`afterTool` hooks, usage tracking and subagents, but not
-  resume, parked tools or durable history.
-- A resumed run finishes inside the harness; the caller that waited on it
-  is gone, so the effect it should produce (a Slack post) must also be
-  driven from stored state.
-
-## Effect AI and durability (Effect 4)
-
-- Effect 4 folds AI, workflow, cluster and chat into the `effect` package;
-  the Effect 3 `@effect/ai` line has stalled. A service on Effect 3 must
-  migrate first.
-- AI: `LanguageModel`, `Tool`/`Toolkit`, `Chat` with `Chat.Persisted`, MCP
-  client and server, GenAI telemetry. Tool calls resolve one step; the
-  agent loop, repo tools and compaction are the host's to write.
-- Providers: `@effect/ai-openai` (has `apiUrl`), `@effect/ai-anthropic`,
-  `@effect/ai-amazon-bedrock` (Converse API, accepts a Bedrock API key).
-- Durability: `workflow` (Activity, DurableDeferred, DurableClock) and
-  `cluster` (sharded entities, SQL message and runner storage on Postgres,
-  Kubernetes runner discovery, `Singleton`, `ClusterCron`) give multi-pod
-  ownership on the service's own database. Retry granularity is the
-  activity, not the model request.
+## Effect 4
+- AI, workflow, cluster and chat live in effect; Effect 3 services must migrate first.
+- LanguageModel, Toolkit and Chat.Persisted resolve one step; the host writes the loop and
+compaction. Providers: ai-openai, ai-anthropic, ai-amazon-bedrock.
+- workflow and cluster give multi-pod durability on Postgres; retries are per activity, not
+per model request.
