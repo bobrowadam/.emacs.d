@@ -765,7 +765,7 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
   (use-package elisp-dev-mcp
     :init (setenv "EMACS_MCP_DEBUG_LOG" "/tmp/emacs-mcp-debug.log")
     :demand t
-    :after (:any eca mentat agent-shell)
+    :after (:any mentat agent-shell)
     :config
     (defconst mcp-server-lib-protocol-version "2024-11-05"
       "Patching the Current MCP protocol version supported by 'mcp-server-lib'.")
