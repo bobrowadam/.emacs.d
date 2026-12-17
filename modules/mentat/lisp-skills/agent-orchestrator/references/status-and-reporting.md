@@ -3,15 +3,13 @@
 Status is read-only. Batch role-required unread inbox (`inbox:items`),
 `sessions:list-children` walked recursively (it takes only a parent ID; its rows carry no
 reply text) and `agent-orchestrator:latest-reply` for every registered descendant including
-idle and closed; never call a child unchanged unread. A topic or recheck narrows scope. Verify actual task state; elapsed time and closed buffers aren't
-blockers. Sweep worktrees and read references/reconciliation.md for PRs, tracker, reminders
+idle and closed; never call a child unchanged unread. A topic or recheck narrows scope. Verify actual task state; elapsed time and closed buffers aren't blockers. Sweep worktrees and read references/reconciliation.md for PRs, tracker, reminders
 and earlier answers. Poll only if requested: send each registered child a short request
 without resuming. Flag unfinished unregistered work as gone; offer a replacement.
 
-One task: concise prose. Multiple: first line exactly `Status report`, then one unwrapped
-line per task starting `- Decision: `, `- Blocked: `, `- Active: ` or `- Done: ` in that
-order. No headings or closing prose. Link descriptive task and session, give result,
-uncertainty, next action and recommended decision priority. Distinguish verified from
+One task: concise prose. Multiple: first line exactly `Status report`, then one line per task starting `- Decision: `, `- Blocked: `, `- Active: ` or `- Done: ` in that
+order. No headings or closing prose. Link task and session; give result, uncertainty,
+next action and decision priority. Distinguish verified from
 reported.
 
 If role requires cards instead, read (doc 'questions). One authorization per item with
