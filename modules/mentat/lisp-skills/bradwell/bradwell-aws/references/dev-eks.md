@@ -20,6 +20,10 @@
   it shut down, which is expected. A terminated instance soon disappears
   from ec2 describe-instances, so you can't look up a gone node there.
 
+- If a preview URL times out, try another *.dev.gist.legal host. If
+  all time out, local Twingate is down (it resolves them to 100.x):
+  curl --resolve HOST:443:ALB_IP returning 403 shows the ALB is up.
+
 ## Sizing
 - Size by CPU requests as well as memory: sum one environment's
   container requests and subtract an empty node's DaemonSet requests
