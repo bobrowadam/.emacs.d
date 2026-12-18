@@ -20,3 +20,7 @@
 - delete_env is idempotent, so run it again for any environment whose
   delete was cut off. A namespace that has disappeared does not mean its
   other resources are gone.
+- After a batch delete, check every environment's log for its Cognito
+  [delete] line. A dropped API connection or an SSO token that expires
+  during a long run stops that environment's cleanup, and the loop goes
+  on. For your own environments, rerun scripts/dev-env.sh down NAME.
