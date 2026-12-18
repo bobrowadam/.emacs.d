@@ -14,8 +14,9 @@ review decisions to reviewed SHA. Re-review moved heads. Approval isn't merge.
 Read pr-preparation before PR edits, conflicts for pushed branches, checks after pushing
 (watch exact post-push SHA; never wait or poll), review-publication for reviews and
 review-sessions for coordination. Use review-validation before review or testing,
-merge-risk-review for infrastructure. Before fixes, readiness or merge read
-review-feedback; verify live head, checks, approvals and every inline thread.
+merge-risk-review for infrastructure, workflow-security for agent or bot CI.
+Before fixes, readiness or merge read review-feedback; verify live head, checks,
+approvals and every inline thread.
 
 Shared inbox poller runs every two minutes. Never duplicate or loop. POLL-ONCE refreshes,
 POLLER-STATUS diagnoses. Kernel subscriptions select repos/kinds; urgent kinds chime."))
