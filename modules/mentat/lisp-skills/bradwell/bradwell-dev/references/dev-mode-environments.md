@@ -10,19 +10,28 @@ Before starting, reaching or removing one, read
 - **Node memory.** Preview pods run only on `workload=preview` nodes, with
   no autoscaler, so pods stay Pending when requests are full. Check
   `kubectl describe nodes -l workload=preview | grep -E '^Name:|memory +[0-9]'`.
-- **ALB.** Previews join the ALB group `preview-group`; older ones may
-  still sit in `main-group` with shared dev. Each ALB allows 100 rules
-  (L-7EED9B64, adjustable, no published maximum) and 100 target groups
-  (not adjustable); count with `aws elbv2 describe-rules` and
+- **ALB.** Previews join the ALB group `preview-group`. Each ALB allows
+  100 rules (adjustable) and 100 target groups (not adjustable); count with `aws elbv2 describe-rules` and
   `describe-target-groups`. Going over fails
   every ingress in the group with FailedDeployModel "too many attached".
-  Per-path ingresses cost 17 rules and 10 target groups an environment;
-  the per-environment Envoy router in `k8s/overlays/dev-env/router.yaml`
-  cuts that to one of each.
+  Each environment's Envoy router (`k8s/overlays/dev-env/router.yaml`)
+  uses one rule and one target group.
 - **Disk.** Read `kubectl get --raw /api/v1/nodes/NODE/proxy/stats/summary`
   (`.node.fs`, `.node.runtime.imageFs`).
 
 Size nodes from `kubectl top pods -n NAMESPACE`, not requests.
+
+## Load tests and watch-command changes
+
+- Create test environments from a `main` worktree in start-job: per
+  NAME, `dev-env.sh up`, source its env file, ECR login, `dev-env.sh
+  migrate`, then `skaffold run -p dev-env` with the task's flags, not
+  the task's attached `skaffold dev`.
+- Before merging a `Dockerfile.local` command change, run it in a rebuilt
+  environment and compare `kubectl top pods --containers` with the limit
+  in `k8s/overlays/dev-env/resources.yaml`: each `tsc --watch` holds
+  350–450 MiB, and `npx` adds a ~115 MiB `npm exec` parent. Find OOM
+  kills via describe's `Last State`; split usage by process with VmRSS.
 
 ## Testing the router locally
 
