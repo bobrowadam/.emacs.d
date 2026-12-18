@@ -4,7 +4,12 @@ Assume the agent can be steered by any text it reads. Look for ways around the
 controls rather than trusting the prompts.
 
 - Agent pushes run in `pull_request` CI with its secrets and `id-token: write`,
-  before any later gate. Grep CI for `secrets.` and `id-token`.
+  before any later gate; checking only branch shape doesn't gate content. Grep
+  CI for `secrets.` and `id-token`, and check each job's real need: copy how
+  CI already handles untrusted heads such as Dependabot (dummy keys), and scope
+  `id-token` to the jobs that use it.
+- Preview deploys run PR scripts, manifests and pods with cloud credentials and
+  env secrets. A gate that runs after the preview doesn't protect it.
 - Read the live ruleset (`gh api repos/O/R/rules/branches/main`) for
   `dismiss_stale_reviews_on_push` and `require_last_push_approval`.
   `gh pr review --approve` doesn't pin a commit; the REST API's `commit_id` does.
