@@ -1,12 +1,9 @@
 # Evaluate latency changes against replayed baseline
 
-Group operation times (not turns) by scope and workload; give sample counts. Production
-replay requires approval, read-only, serial, strict timeouts. Dev inputs must be safe for dev
-tools and providers. Match filters, permissions, jurisdiction and tools. Separate original,
-replay baseline and variants. Credit only answered cases vs reproduced delay.
+Time operations, not turns; group by scope/workload with counts. Production replay: approval, read-only, serial, strict timeouts. Use dev-safe inputs. Match filters, permissions, jurisdiction and tools. Separate original, baseline and variants. Compare answered cases with reproduced delay.
 
-All timed out? Measure cumulative stages of one slow case instead of tuning limits. Separate
-DB timeout from caller cancellation. Without baseline results overlap is unknown. Term
-coverage isn't relevance. Verify actual calls, fallback budget and source support. Preserve quality once Bob's timing target is met.
+All time out? Time one case by stage. Distinguish DB timeout from cancellation. Overlap needs baseline results. Check calls, fallback budget and source support, not term coverage. Preserve quality at target latency.
 
-Test on-demand Mentat recall. Run Ledger in foreground Lisp for Pi tool context. Give a blind reader only selected evidence per question. Require both readers to cite a user turn with each answer. Separate selection recall from first citation accuracy: Ledger returns exchanges chronologically, not by relevance. Grade the answer against later corrections too; a gold turn can be obsolete. Repeat fixed cases before attributing variance to a model. Separate reader cost from scorer cost.
+On-demand recall: run Ledger in foreground Lisp for Pi context. Blind one reader to all but selected evidence. Both cite user turns. Score inclusion, first citation and correctness after later corrections separately: Ledger orders by time. Repeat fixed cases before attributing variance. Split scorer and reader costs.
+
+Measure Pi context growth from pre-evidence to final prompt (input + cacheRead + cacheWrite if disjoint). Summing prompts repeats prefixes; uncached input can rebill misses. Growth includes tool chatter. Use isolated questions, not batch averages, for typical overhead.
