@@ -3,9 +3,8 @@
 On timeout check sessions:outbox before resending via start-job. Check replyRequired,
 message-status and busy state. Delivery isn't execution. Find message ID without role filter,
 read forward through final answer and revisions, verify checkout and task after compaction.
-If no reply requested read the transcript. If latest-reply is a later follow-up, read back
-to the report. For earlier decisions use session-index search, then ledger:recall with
-:session. Recheck current issue or PR.
+If no reply requested read the transcript. If latest-reply is a follow-up, read back to the
+report. For old decisions use session-index search, then ledger:recall :session. Recheck current issue or PR.
 
 If no complete answer, inspect last assistant stopReason and errorMessage, not just
 latest-reply. For quota exhaustion check worktree status and commits, preserve reminders and
