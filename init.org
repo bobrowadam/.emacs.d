@@ -3560,6 +3560,8 @@ Mode for better syntax highlighting in `emacs-lisp-mode`
                          mentat-thinking-content-face mentat-mode-line-metadata-face
                          mentat-footer-detail-face mentat-code-block-label-face)
                         :foreground "#CDD2DA")
+                       ;; Dimmer than the #FFFDF7 shimmer band so its sweep shows.
+                       ((mentat-activity-face) :foreground "#7A7F87")
                        ((markdown-ts-bold) :weight semi-bold)
                        ((mentat-tool-header-face mentat-mode-line-model-face) :weight medium)))
         (dolist (face (car group))
