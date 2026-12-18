@@ -8,5 +8,9 @@ hold headers even at low effort; Bedrock Runtime clusters near 30 s and 60 s.
 single and bursts of four; count calls over 15 s.
 4. Check CloudWatch AWS/Bedrock TimeToFirstToken p95/p99 weekly on the called ModelId; p99 is
 a floor on stalls.
-5. Read git log -S on the base-URL setting before proposing a route change. Ship
+5. Check the installed SDK's retry loop before setting deadlines. A per-attempt timeout
+restarts on each retry and excludes backoff. Bound the whole call, including retries, at
+the batch boundary so one stall doesn't discard successful batches. Set the caller's wait
+above the sum of sequential pass budgets plus overhead. Keep limits in backend configuration.
+6. Read git log -S on the base-URL setting before proposing a route change. Ship
 cross-cutting fixes like hedging as their own issue.
