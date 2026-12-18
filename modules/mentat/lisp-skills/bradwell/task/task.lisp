@@ -26,6 +26,7 @@ never overwrite or silently reuse work. Ask before In Progress; use
 LINEAR:SET-STATE with expected state and in_progress_state ID.
 
 Before push or PR read (doc 'task \"publish\"); merge: (doc 'merge-deploy);
+closing or handing off superseded work: (doc 'task \"close\");
 cleanup: (doc 'worktree \"cleanup\")."))
 
 (in-package #:task)
