@@ -10,6 +10,8 @@ stale bytecode possible.
 
 CAPTURE-FRAME uses daemon PID and exact title, not window-id or region. Compare fresh frames
 with gpu-enable-on-startup set before creation; confirm gpu-decoration-supported-p. CA off is
-still Metal. For freezes record PID and absolute socket before each fresh case. Probe
+still Metal. Without Mentat, probe a raw decoration: make-frame needs (window-system . ns) or
+the daemon errors "Unknown terminal type". EVALs don't share buffer or window: keep the frame
+in a global, make markers in its buffer, anchor to (frame-selected-window FRAME). For freezes record PID and absolute socket before each fresh case. Probe
 recovery only via successful round trip there, never process heuristics. For crashes read
 native-crashes.md.
