@@ -15,6 +15,10 @@ rev-list --left-right --count main...HEAD against the actual target. For deploye
 fetch and inspect origin/main, not the topic. Setup runs asynchronously; report logs and
 inspect partial creations before retrying.
 
+For Mentat Pi work, run `corepack pnpm --dir pi-extensions install --frozen-lockfile`
+in the new worktree (add `--offline` with a warm cache). Don't symlink main's node_modules:
+pnpm may recreate it, and prepare patches the local TypeScript compiler.
+
 Before offering cleanup read references/cleanup.md. Exclude open PRs, unfinished issues and
 live tasks. Only clean items Bob approved. Use :remote :check unless he confirmed keep or
 delete. Force needs explicit approval to discard dirt. Never interrupt sessions, change
