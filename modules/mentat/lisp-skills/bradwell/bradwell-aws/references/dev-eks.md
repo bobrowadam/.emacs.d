@@ -22,9 +22,7 @@
 - Off hours the preview pool is one full node, so a rollout restart stays
   Pending; patch the pod in place or rollout undo. Kill test processes in a
   pod by PID: pkill -f matches its own sh -c, -o the app's older watcher.
-
-- If a preview URL times out, try another *.dev.gist.legal host. If
-  all time out, local Twingate is down:
+- If every *.dev.gist.legal host times out, local Twingate is down;
   curl --resolve HOST:443:ALB_IP returning 403 shows the ALB is up.
 
 ## Sizing
@@ -32,7 +30,8 @@
   container requests and subtract an empty node's DaemonSet requests
   from its allocatable, because requests decide scheduling.
 - Scheduled ASG actions own the preview pool's size (Terraform ignores
-  desired_size), and a missed action never fires late. After a deploy
-  that lands past the day's scale-up time, or at cutover, set the size
-  with aws eks update-nodegroup-config --scaling-config
-  minSize=1,maxSize=M,desiredSize=N; the next scheduled action resets it.
+  desired_size). They run Sunday to Thursday only, and a missed one never
+  fires late. To scale outside them, use autoscaling
+  set-desired-capacity or eks update-nodegroup-config; the next action
+  resets it, so a Friday scale-up lasts until Sunday night. Set it back
+  after a test.
