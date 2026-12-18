@@ -5,11 +5,10 @@ another. Prefer actual drawn glyph positions and baseline over second layout or 
 offset. Start patched bundle Contents/MacOS/Emacs -Q on private socket (helper uses installed
 app). Verify capability, native fixture and Mentat replay handle spanning label with visible
 sampled rect. Compare fixed-scale crop without shimmer vs full sweep: require highlight,
-check spill outside glyphs allowing antialiasing. Before asking Bob to confirm live, compare the
-band's fill with the label's drawn foreground: the band paints over text Emacs already drew, so
-equal colors hide both the sweep and any misplaced copy, and "no doubling" proves nothing. Read
-that foreground from the live buffer (get-char-property and text props at the label, which
-carry mentat-muted-face), not from caller code: misreading it blames colors for a geometry bug.
-If the live handle exists with contrasting colors but Bob sees no sweep, reproduce the same
-props in isolated Bmacs; if it sweeps there, capture Bob's frame (with approval) next. Separate mask creation timing from
-redisplay and scroll.
+check spill outside glyphs allowing antialiasing. The band paints over text Emacs already
+drew, so a band no brighter than the drawn label hides the sweep and any misplaced copy. Compare
+the live band :fill with the label's displayed color: face at the label (mentat-activity-face)
+resolved through the buffer's face-remapping-alist. face-foreground ignores remaps; Bob's
+contrast remaps brighten Mentat faces. If Bob sees no sweep, capture his frame (with approval),
+then briefly set the live handle's :fill to red and restore it: a moving red band proves
+geometry, leaving contrast. Separate mask creation timing from redisplay and scroll.
