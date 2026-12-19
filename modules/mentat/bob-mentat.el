@@ -172,6 +172,7 @@ Include material caveats and blockers. Give fuller answers when asked.")
   (mentat-show-routine-notices nil)
   (mentat-streaming-tool-display-state 'live-tail)
   (mentat-voice-transcript 'minimal)
+  (mentat-mobile-iphone-device "00008120-001A61360C87A01E")
   (mentat-pi-directory (expand-file-name "~/.pi/agent"))
   (mentat-enabled-extensions
    '(codex worktree-skills claude-bridge))
