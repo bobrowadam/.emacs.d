@@ -8,9 +8,15 @@
    "Inspect first. Bob must explicitly approve exact irreversible RECOVER targets:
 :MENTAT-DIAGNOSTICS (regular inactive captures older than 48h), :NEOMACS-BUILD (preserve
 verified installed runtimes), :HUGGINGFACE-MODEL (named cache only), :MINIKUBE-IMAGES or
-:MINIKUBE-CACHE (inside existing Minikube container only). No volumes, host Docker prunes,
-service restarts or personal files. Allow 600s per call, one slow prune at a time. Inspect
-after partial failure or timeout before retrying.
+:MINIKUBE-CACHE (inside existing Minikube container only). No personal files or service
+restarts. Allow 600s per call, one slow prune at a time. Inspect after partial failure or
+timeout before retrying.
+
+Once Bob approves cleanup, be aggressive: he keeps no important Docker data. Also prune
+unused host Docker images, build cache and unused volumes, and minikube images and cache.
+Keep only what rebuilding needs: the `minikube` volume and container, images in use, and
+running containers outside the local environment (ask first). Mention anything that looks
+irreplaceable before dropping it. Bradwell `task dev` prunes minikube only when it runs.
 
 Docker reclaimable space may include shared layers. Distinguish missing CLI, paused Desktop
 (check stderr even on success) and unhealthy daemon. Ask Bob to resume; recover host space
