@@ -9,3 +9,7 @@ transcript actions. Tell Bob exact control and whether rerun needed.
 Before adding robustness, compare observed failures with protected risk and Bob's reference
 design. If guard alone causes failures consider removal. Check which clients send a setting
 before restricting by surface. For timing comparisons see latency.md.
+
+When reviewing a branch for Bob, check every claim about why a change is correct (compile,
+macroexpand, run it) before stating it, and label what stays unverified. Start from the
+commit message's stated reason; don't soften it into a guess.
