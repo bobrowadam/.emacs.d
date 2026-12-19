@@ -1,9 +1,9 @@
-# Evaluate latency changes against replayed baseline
+# Evaluate latency and retrieval behavior
 
-Time operations, not turns; group by scope/workload with counts. Production replay: approval, read-only, serial, strict timeouts. Use dev-safe inputs. Match filters, permissions, jurisdiction and tools. Separate original, baseline and variants. Compare answered cases with reproduced delay.
+Production replay: approved, read-only, serial, strict timeouts. Match scope, tools and permissions. Compare answered slow cases by workload. Time operations; isolate stages on timeout. Check cancellation, overlap baseline, fallback budget and quality.
 
-All time out? Time one case by stage. Distinguish DB timeout from cancellation. Overlap needs baseline results. Check calls, fallback budget and source support, not term coverage. Preserve quality at target latency.
+Blind recall A/B: freeze eligible IDs before launch. Exclude parent and whole transcripts with eval markers, including tool results. Gate search and read alike to prevent sibling leaks. Verify gold exchanges remain readable. One fresh child per question and variant; vary only treatment.
 
-On-demand recall: run Ledger in foreground Lisp for Pi context. Blind one reader to all but selected evidence. Both cite user turns. Score inclusion, first citation and correctness after later corrections separately: Ledger orders by time. Repeat fixed cases before attributing variance. Split scorer and reader costs.
+Pair Pi calls and results by ID. Count executed invocations within batches, not validation failures. Reformulation needs a changed query after results; score scoping separately. Time user to final record. Summed totalTokens includes cached prefixes; measure context growth by prompt delta (input + disjoint cache reads/writes).
 
-Measure Pi context growth from pre-evidence to final prompt (input + cacheRead + cacheWrite if disjoint). Summing prompts repeats prefixes; uncached input can rebill misses. Growth includes tool chatter. Use isolated questions, not batch averages, for typical overhead.
+Run Ledger in foreground Lisp for Pi context. Blind reader to all but evidence. Require user turns; score inclusion, first citation and corrected facts separately (chronological order). Split scorer and reader costs. Repeat fixed cases before attributing variance.
