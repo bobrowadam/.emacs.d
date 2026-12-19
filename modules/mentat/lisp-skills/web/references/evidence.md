@@ -6,6 +6,12 @@ action, exact trigger and input; identify heuristics and extensions. Lead with c
 and example. Verify merge and subsequent removals. Attribute unofficial copies as possibly
 stale before quoting.
 
+For how an agent tool behaves, read the text its model sees (tool schemas, prompt builders
+in source), not user docs: docs often state rules the model never receives. Before
+concluding, search the upstream tracker for the failure (gh search issues --repo R
+"term1 term2" --include-prs); try several two-word queries, since long ones return
+nothing, and report open issues and unmerged PRs as unfixed.
+
 Check methods and results for denominator, sampling, comparisons and limits. Fetch linked PDF
 if HTML incomplete. Define decision and metric before selecting benchmarks. Compare live
 agent runs on matched tasks, model and effort. Separate verified outcomes, total cost
