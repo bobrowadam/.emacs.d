@@ -7,7 +7,8 @@
    xcodegen generate before xcodebuild. SwiftUI needs full Xcode; pure
    packages check with swift build.
 2. Simulator: xcodebuild for 'platform=iOS Simulator,id=UDID', then simctl
-   install/launch and io screenshot, headless. For UI work read
+   install/launch and io screenshot, headless. Design screens first with
+   (doc 'ios-apps \"design\"), then iterate with
    (doc 'ios-apps \"simulator-ui\")
 3. Signing: Bob adds his Apple ID in Xcode Accounts and creates an Apple
    Development cert. Read the Team ID as OU= from security
@@ -20,7 +21,7 @@
    Bob trusts the cert on first launch (VPN & Device Management). Free
    teams expire apps after 7 days: wrap the install in a script plus an
    Emacs command (compile buffer) whose device UDID is an explicit option
-   in Bob's config; he wants a command, not steps.
+   in Bob's config.
 5. Tailscale HTTPS: tailscale status must list the phone, else *.ts.net
    fails to resolve. Wrap tailscale serve --bg PORT in timeout 60:
    with Serve/HTTPS off it prints an enable link and blocks. A tokenless

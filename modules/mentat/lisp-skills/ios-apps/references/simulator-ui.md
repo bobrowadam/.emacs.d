@@ -17,12 +17,6 @@ screenshots.
    it returns; a parallel read races and fails.
 4. Install on the phone only once the simulator screenshots look right.
 
-Look: Bob wants Mentat apps to feel like his Emacs. Read his theme with
-emacs-eval (`custom-enabled-themes`, foreground/background of default,
-markdown-*, font-lock-* faces) and port that palette into one Theme.swift,
-forcing `.preferredColorScheme` to the theme's mode, instead of system
-colors.
-
 SwiftUI pitfalls:
 - `.disabled` dims a row; use `.allowsHitTesting(false)` for rows that
   shouldn't be tapped but should look normal.
