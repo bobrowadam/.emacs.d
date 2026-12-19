@@ -489,7 +489,9 @@ slice has no diff, or a runner is not signed in to *PROFILE*'s account."
   "Return a vector with one JSON object per job ID in IDS: its job ID, runner,
 slice, files, job status, worker outcome (completed, exit N or timed out),
 leads and log paths. A job still running has no leads; an unparseable output
-has an error instead. Leads are unverified."
+has an error instead. Leads are unverified. To wait within one turn, call
+MENTAT-KERNEL:WAIT-JOB on each ID first rather than polling COLLECT: completion
+notices arrive only after the turn ends."
   (map 'vector
        (lambda (id)
          (let ((record (or (gethash id *workers*) (error "Unknown review worker job ~A." id)))
