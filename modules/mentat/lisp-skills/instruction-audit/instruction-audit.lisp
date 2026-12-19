@@ -17,7 +17,9 @@ private skills, ordinary edits elsewhere.
 
 Place shell-tool guidance in Pi's global AGENTS.md: agents call native bash and RUN-COMMAND
 without reading docstrings. Bob prefers stating a fact (\"rg is available for shell
-commands\") over a flat rule, which misfires where the old tool fits better."))
+commands\") over a flat rule, which misfires where the old tool fits better. List only
+tools agents wouldn't assume; omit ubiquitous ones and alternate variants (GNU g-prefixed)
+that blur which tool to use."))
 
 (in-package "INSTRUCTION-AUDIT")
 
