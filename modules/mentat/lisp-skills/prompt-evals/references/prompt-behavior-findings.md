@@ -8,5 +8,7 @@ doesn't ban clarification. Test full reviews and drafting too. Don't mix teachin
 modes.
 
 Keep Standard behavior; restrict only Fast. One all-tool round can consume the only search
-before web fallback. Web-only Fast worked on prior slow cases. Check messaging channels,
+before web fallback. Web-only Fast worked on prior slow cases.
+Recall tools: a WHAT-only description already led agents to reformulate and scope; adding
+HOW-to-search text cost more tokens and caused early commitment to a wrong session. Check messaging channels,
 shared composer and add-ins before gating settings by surface.
