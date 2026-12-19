@@ -15,7 +15,9 @@ disable TLS checks or change CA config.
 
 ASK gives hosted summaries; check important citations. SEARCH or RESEARCH for primary
 sources. If search fails FETCH known public URLs independently. Read recipes or evidence
-references by task.
+references by task. To learn how another project does something, check its source as well
+as its docs, because they can disagree. When adopting its wording, quote it verbatim and
+change only the parts that don't fit.
 
 Pages persist; outlines show character offsets. Search, research, multi-fetch and ask reset
 numbers; reuse URLs across calls. Print intermediate results explicitly. PAGE-FIND body
