@@ -8,7 +8,7 @@ Report merged, live and cleaned separately.
 
 Before cleanup inspect merge, local work, notes, descendants and activity. Preserve notes,
 task status and transcripts. Check current parent, LIST-CHILDREN, git worktree list and
-branch. Call worktree:finish without :wait and follow the returned job; :wait blocks past the eval timeout while a blocker such as an unsent prompt persists. After lost IDs recheck inventories. Retry worktree:finish
+branch. Call worktree:finish without :wait and follow the returned job; :wait blocks past the eval timeout while a blocker such as an unsent prompt persists. To name a stalled job's blockers, call :wait t :timeout 20 inside a longer eval timeout; never clear Bob's draft, report it. After lost IDs recheck inventories. Retry worktree:finish
 :remote :keep only on eligible clean merged checkout or remaining session ID. Never force
 closure or move windows. Report blockers.
 
