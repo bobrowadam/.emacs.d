@@ -2,9 +2,15 @@
 ;;; This format is meant to be slightly human-readable;
 ;;; nevertheless, you probably don't want to edit it.
 ;;; -*- End Of Bookmark File Format Version Stamp -*-
-(("Gist Orchestrator"
-  (session-id . "01a2080c-00f3-73af-b471-070b7bf8934c")
-  (handler . mentat-bookmark-jump))
+(("Chats"
+  (filename . "~/chats/")
+  (front-context-string)
+  (rear-context-string . "Dec 14 11:54 ..\n")
+  (position . 116)
+  (last-modified 27423 48420 42112 0))
+("Gist Orchestrator"
+ (session-id . "01a2080c-00f3-73af-b471-070b7bf8934c")
+ (handler . mentat-bookmark-jump))
 ("Mentat Orchestrator"
  (session-id . "01a17dcb-ceea-77e7-84fa-c13871663ecf")
  (handler . mentat-bookmark-jump))
