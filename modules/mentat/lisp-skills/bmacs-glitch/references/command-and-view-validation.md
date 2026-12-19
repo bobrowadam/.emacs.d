@@ -1,22 +1,20 @@
 # Validate a new Mentat command, menu or view
 
-Edit worktree Elisp with :LOAD NIL and start a fresh MENTAT-INSTANCE with TITLE. Send probes
-to its returned evaluator, not EMACS-EVAL. Capture the frame by title when appearance matters.
+Edit with :LOAD NIL. Start a fresh MENTAT-INSTANCE with TITLE; use its evaluator, not
+EMACS-EVAL. Capture by title for visual checks.
 
-- MENTAT-INSTANCE sets a disposable mentat-registry-file; custom harnesses must too. -Q and a
-private socket don't isolate it. Redirect other state the test touches.
-- For restart persistence, run two instances in turn on the same temp files; reproduce the
-loss on base first.
-- Wrap probes in (progn ...). Build them as Elisp string templates filled with FORMAT ~S,
-never printed Lisp forms.
-- Finish setup, including compilation, before a window baseline. Compare window objects and
-window-buffer, not edges.
-- Record transient state with advice set before the command; a fixture peer can answer first.
-- Resolve bindings with key-binding, press with execute-kbd-macro. For hot activation, reload
-changed modules into an open buffer; never set keys by hand.
-- After a column change, refresh an open tabulated list and compare its format with entry
-lengths.
-- After a reflow, check logical rows at window-start and point; keep following the tail.
+- Redirect test state. MENTAT-INSTANCE isolates mentat-registry-file; custom harnesses
+must too (-Q doesn't).
+- Reproduce restart loss on base first: two successive instances, same temp files.
+- Build (progn ...) probes from Elisp templates with FORMAT ~S, not printed Lisp forms.
+- Compile and finish setup before comparing windows and window-buffer, not edges.
+- Save source and view before opening a panel: selection can change current-buffer.
+Read (buffer-local-value 'mentat--buffer-details-buffer source) after status events
+to verify the open panel updated without manual refresh.
+- Advise before invoking: a fixture peer may answer immediately.
+- Use key-binding and execute-kbd-macro. Test hot reload in an open buffer; never bind by hand.
+- Refresh open tabulated lists; compare format and entry lengths.
+- Check logical rows at window-start and point after reflow; verify tail following.
 - transient-get-suffix returns a layout list: (plist-get (cdr SUFFIX) :command).
 
 See footers, picker-probes and transcript-input.
