@@ -31,11 +31,11 @@
         (user-error "Cleanup would also forget transcript alias %s"
                     (mentat--registry-entry-session-id alias))))))
 
-(defun bob/mentat-worktree-cleanup-blockers (original entries directory archive-displayed)
+(defun bob/mentat-worktree-cleanup-blockers (original entries directory &rest args)
   "Check pending scope at both worktree preflights, before retirement."
   (when-let* ((scope (gethash directory bob/mentat-worktree-cleanup-scopes)))
     (apply #'bob/mentat-check-cleanup-scope entries scope))
-  (funcall original entries directory archive-displayed))
+  (apply original entries directory args))
 
 (defun bob/mentat-remove-scoped-worktree (directory main expected parent-id session-ids)
   "Return the usual removal starter, restricted to PARENT-ID's SESSION-IDS."
