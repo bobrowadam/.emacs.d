@@ -27,7 +27,8 @@ value until STATS BY that field shows its values.
 Multi-week queries take minutes: run them in START-JOB and compute inside
 the job. Long scans stall Kibana alerting, so narrow by service, severity
 and window first, and match body.text with == or IN: a LIKE on it scans
-every document and takes minutes even over an hour. Read esql-results for rows, limits and DOCUMENTS.
+every document and takes minutes even over an hour. Read esql-results for
+rows, limits and DOCUMENTS.
 
 MCP tools outside es:*read-only-tools* change state: call them only with
 Bob's approval for the exact call (:approved t). Read incident-impact
