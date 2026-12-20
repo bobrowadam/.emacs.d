@@ -12,6 +12,10 @@ must too (-Q doesn't).
 Read (buffer-local-value 'mentat--buffer-details-buffer source) after status events
 to verify the open panel updated without manual refresh.
 - Advise before invoking: a fixture peer may answer immediately.
+- Navigation commands: loop each direction until user-error and record every stop.
+A one-step test misses a marker property spanning a whole row, which stops per character.
+- Hand-built get_entries fixtures need a parentId chain to leafId; otherwise only the
+leaf renders. Prefer REPLAY-HISTORY or CAPTURE-RPC-FIXTURE.
 - Use key-binding and execute-kbd-macro. Test hot reload in an open buffer; never bind by hand.
 - Refresh open tabulated lists; compare format and entry lengths.
 - Check logical rows at window-start and point after reflow; verify tail following.
