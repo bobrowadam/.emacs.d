@@ -2,18 +2,18 @@
 
 1. Read the issue from system.error_tracking_issues by created_at; an event's
    $issue_name is not its issue's name, so join on $exception_issue_id.
-2. Find its events with toString(properties.$exception_values) LIKE '%text%'
-   over a short window; $exception_message is often null. Events can lag the
-   Slack post by minutes, so also list every $exception around created_at: a
-   sibling such as axios_request_failed is usually there already.
+2. Find its events by properties.$exception_issue_id; LIKE on
+   toString(properties.$exception_values) finds older ones ($exception_message
+   is often null). Events can lag the Slack post by minutes: if none match,
+   requery shortly. A known message as a new issue is often just regrouping.
 3. No $exception at all means a backend logger reported an error log. Find it
    in Elasticsearch: severity_number >= 17 around created_at, with message,
    service.name, attributes.userId and attributes.err.message, then read that
    user's logs for the turn and pods involved. Python services put the
    event name in message (file_processing_stage_failed has
    attributes.stage, file_id, user_id, attempt, error_type) but no stack:
-   take it from $exception_list frames. A permanent input error retried
-   to exhaustion is an error-mapping gap.
+   take it from $exception_list frames. Input errors retried to
+   exhaustion are an error-mapping gap.
 4. Report count, distinct users, first and last time and $current_url.
 5. If it blocked a user action, follow that $session_id past the exception
    before calling it noise: list related exceptions and completion events
