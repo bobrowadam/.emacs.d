@@ -1,0 +1,104 @@
+<!-- design-pages feedback widget: SERVE injects this at the end of the body. -->
+<style>
+  #dp-composer, #dp-sel, .dp-comment { --dp-card: var(--card, #fff); --dp-line: var(--line, #d8dee4);
+    --dp-muted: var(--muted, #6a737d); --dp-accent: var(--accent, #2f6fd6); --dp-fg: var(--fg, #1f2328); }
+  @media (prefers-color-scheme: dark) {
+    #dp-composer, #dp-sel, .dp-comment { --dp-card: var(--card, #1f2227); --dp-line: var(--line, #343a42);
+      --dp-muted: var(--muted, #9aa4ae); --dp-fg: var(--fg, #e6e6e6); }
+  }
+  section[data-section] { position: relative; }
+  body { padding-bottom: 170px; }
+  .dp-comment { position: absolute; top: 14px; right: 14px; border: 1px solid var(--dp-line);
+    background: transparent; color: var(--dp-muted); border-radius: 8px; padding: 3px 10px;
+    font-size: 13px; cursor: pointer; }
+  .dp-comment:hover { color: var(--dp-accent); border-color: var(--dp-accent); }
+  section.dp-flash { outline: 2px solid var(--dp-accent); }
+  #dp-sel { position: absolute; display: none; z-index: 10; background: var(--dp-accent); color: #fff;
+    border: 0; border-radius: 8px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  #dp-composer { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 20;
+    width: min(760px, calc(100% - 24px)); background: var(--dp-card); color: var(--dp-fg);
+    border: 1px solid var(--dp-line); border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.18);
+    padding: 12px 14px; font: 14px -apple-system, BlinkMacSystemFont, sans-serif; }
+  #dp-composer .dp-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  #dp-target { flex: 1; color: var(--dp-muted); font-size: 13px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; }
+  #dp-quote { display: none; color: var(--dp-muted); font-size: 13px; border-left: 3px solid var(--dp-line);
+    padding: 2px 8px; margin: 0 0 8px; max-height: 60px; overflow: auto; white-space: pre-wrap; }
+  #dp-composer button { border: 1px solid var(--dp-line); background: transparent; color: var(--dp-fg);
+    border-radius: 8px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+  #dp-composer button.on, #dp-send { background: var(--dp-accent) !important; color: #fff !important;
+    border-color: var(--dp-accent) !important; }
+  #dp-text { width: 100%; min-height: 56px; resize: vertical; border: 1px solid var(--dp-line);
+    border-radius: 10px; padding: 8px 10px; font: inherit; background: transparent; color: inherit; }
+  #dp-status { color: var(--dp-muted); font-size: 13px; flex: 1; }
+  #dp-status.err { color: #b3261e; }
+</style>
+<button id="dp-sel">Comment on selection</button>
+<div id="dp-composer">
+  <div class="dp-row">
+    <button data-kind="question" class="on">Ask</button><button data-kind="feedback">Feedback</button>
+    <span id="dp-target">General</span><button id="dp-clear">clear target</button>
+  </div>
+  <div id="dp-quote"></div>
+  <textarea id="dp-text" placeholder="Ask a question or give feedback… (⌘↩ to send)"></textarea>
+  <div class="dp-row" style="margin: 8px 0 0"><span id="dp-status"></span><button id="dp-send">Send to Mentat</button></div>
+</div>
+<script>
+(() => {
+  const TOKEN = "__DP_TOKEN__", $ = (id) => document.getElementById(id);
+  const st = { kind: "question", section: "", quote: "" };
+  const kinds = document.querySelectorAll("#dp-composer [data-kind]");
+  function target(section, quote) {
+    st.section = section || ""; st.quote = quote || "";
+    $("dp-target").textContent = st.section ? "On: " + st.section : "General";
+    $("dp-quote").style.display = st.quote ? "block" : "none";
+    $("dp-quote").textContent = st.quote;
+    document.querySelectorAll("section[data-section]").forEach(s =>
+      s.classList.toggle("dp-flash", s.dataset.section === st.section));
+    $("dp-text").focus();
+  }
+  document.querySelectorAll("section[data-section]").forEach(sec => {
+    const b = document.createElement("button");
+    b.className = "dp-comment"; b.textContent = "Comment";
+    b.onclick = () => target(sec.dataset.section, "");
+    sec.appendChild(b);
+  });
+  kinds.forEach(b => b.onclick = () => { st.kind = b.dataset.kind;
+    kinds.forEach(x => x.classList.toggle("on", x === b)); });
+  $("dp-clear").onclick = () => target("", "");
+  document.addEventListener("mouseup", (e) => {
+    if (e.target.closest("#dp-composer") || e.target.id === "dp-sel") return;
+    setTimeout(() => {
+      const sel = window.getSelection(), text = sel.toString().trim(), btn = $("dp-sel");
+      if (!text) { btn.style.display = "none"; return; }
+      const r = sel.getRangeAt(0).getBoundingClientRect();
+      btn.style.left = (scrollX + r.left) + "px"; btn.style.top = (scrollY + r.bottom + 6) + "px";
+      btn.style.display = "block";
+      const n = sel.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentElement);
+      const sec = el && el.closest("section[data-section]");
+      btn.onclick = () => { btn.style.display = "none";
+        target(sec ? sec.dataset.section : "", text); sel.removeAllRanges(); };
+    }, 0);
+  });
+  async function send() {
+    const text = $("dp-text").value.trim();
+    if (!text) return;
+    $("dp-send").disabled = true; $("dp-status").className = ""; $("dp-status").textContent = "Sending…";
+    try {
+      const res = await fetch("/feedback", { method: "POST",
+        headers: { "Content-Type": "application/json", "X-Mentat-Token": TOKEN },
+        body: JSON.stringify({ kind: st.kind, section: st.section, quote: st.quote, text }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "HTTP " + res.status);
+      $("dp-status").textContent = body.delivery === "follow-up"
+        ? "Queued as a follow-up; Mentat is busy." : "Sent to Mentat.";
+      $("dp-text").value = ""; target("", "");
+    } catch (err) {
+      $("dp-status").className = "err"; $("dp-status").textContent = "Not sent: " + err.message;
+    } finally { $("dp-send").disabled = false; }
+  }
+  $("dp-send").onclick = send;
+  $("dp-text").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } });
+})();
+</script>
