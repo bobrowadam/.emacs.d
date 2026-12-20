@@ -1,26 +1,21 @@
 # Webapp agent turn usage and latency
 
-- Webapp agent turns and caching: stream_timing also has
-  attributes.cache_read_tokens, cache_write_tokens, outcome and
-  first_content_ms. `webapp_agent_turn_usage` logs once per turn with
-  attributes.input_tokens (uncached only), cache_read_input_tokens,
-  cache_creation_input_tokens and output_tokens summed over the turn's
-  calls. It also has response_mode (fast, standard, deep; absent before
-  modes were logged), session_source (web_app, word_addin, outlook_addin,
-  teams, whatsapp, chrome_extension), request_to_first_text_ms,
-  request_to_stream_end_ms, iterations, completed_with_text and user_id,
-  so it answers per-mode or before/after-deploy speed questions in one
-  STATS: EVAL a period from a deploy timestamp, then report turns,
-  median first-text and end times, p90 end, share over 60 s and mean
-  output_tokens BY period, mode or source. Split by session_source,
-  because clients differ several-fold, and say these are latency, not
-  quality, figures. chats-service logs `Webapp agent request without a
-  response mode; using the default` when an old client omits the mode.
-  `webapp_agent_request` starts each turn with raw_message_count,
-  the messages sent after any compaction checkpoint, so a drop to 1 marks
-  the compacted turn. `tool_call_executed` has attributes.tool_name plus
-  tool-specific fields, such as requested, found, message_ids and
-  latency_ms for recall_conversation. chats-service's `Conversation
-  compacted` has camelCase fields (sessionId, inputTokens,
-  compactedInputTokens, compactedMessages, durationMs). Join to
-  research-service events by sessionId → session_id and timestamp.
+- `webapp_agent_turn_usage`, once per turn: input_tokens (uncached),
+  cache_read/cache_creation_input_tokens, output_tokens, response_mode
+  (absent before modes), session_source, request_to_first_text_ms,
+  request_to_stream_end_ms, iterations, completed_with_text, user_id,
+  session_id. No model: take per-model cost from Postgres
+  `ai_usage_events`. One STATS BY mode, source or a deploy-derived
+  period gives turns, median and p90 first-text and end times, share
+  over 60 s and output tokens. Split by session_source, since clients
+  differ several-fold; call these latency, not quality, figures.
+- stream_timing has cache_read/write tokens, outcome, first_content_ms.
+- `tool_call_executed` has tool_name, latency_ms and tool fields, but
+  no response_mode: STATS both events BY attributes.session_id, keep
+  sessions with one mode, and join in Lisp.
+- `webapp_agent_request` has raw_message_count; a drop to 1 marks the
+  compacted turn. chats logs `Webapp agent request without a response
+  mode; using the default` for old clients.
+- chats' `Conversation compacted` uses camelCase (sessionId,
+  inputTokens, compactedInputTokens, compactedMessages, durationMs);
+  join to research events by sessionId → session_id and timestamp.
