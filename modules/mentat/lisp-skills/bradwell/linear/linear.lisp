@@ -111,10 +111,11 @@ Return a JSON object with path and bytes. Refuse redirects and other hosts."
         (setf saved t)
         (obj "path" (namestring path) "bytes" (length body))))))
 
-(defun graphql (query variables)
-  "Run GraphQL QUERY with VARIABLES and return the whole data object.
-Signal an error for HTTP and GraphQL failures.  Use it only for reads."
-  (response-data (post query variables)))
+(defun graphql (query &optional variables)
+  "Run GraphQL QUERY with VARIABLES, a JSON object or NIL for none, and return
+the whole data object.  Signal an error for HTTP and GraphQL failures.  Use it
+only for reads."
+  (response-data (post query (or variables (make-hash-table :test 'equal)))))
 
 (defun query-field (query variables field)
   "Run GraphQL QUERY with VARIABLES and return the object at data.FIELD.
