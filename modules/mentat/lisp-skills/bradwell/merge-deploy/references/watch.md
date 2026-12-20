@@ -3,6 +3,9 @@
 - WATCH follows queue rebuilds, then the merge SHA through Development
   and Production. It never dispatches, reruns, approves, cancels, rolls
   back or requeues.
+- A transient GitHub error ends WATCH with status github-unavailable; it
+  does not retry. Check gh pr view PR --json state,headRefOid; if the PR
+  is still open at the approved head, start a new WATCH and say so.
 - Review Dev's live trigger paths before passing EXPECT-DEPLOY NIL.
 - Production's run head can be newer than the deployed source, so WATCH
   verifies the compute-tag checkout and says so when logs cannot.
