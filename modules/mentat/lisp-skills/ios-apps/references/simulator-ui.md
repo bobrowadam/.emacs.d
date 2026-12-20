@@ -14,7 +14,9 @@ screenshots.
    after the first load.
 3. Loop: define build, launch and screenshot helpers in the kernel once and
    rerun them after each edit. Read the PNG only after the call that wrote
-   it returns; a parallel read races and fails.
+   it returns; a parallel read races and fails. After changing a local
+   Swift package's public API, also `swift build` the package: the app
+   build skips its check targets, so their breakage goes unseen.
 4. Install on the phone only once the simulator screenshots look right.
 
 SwiftUI pitfalls:
