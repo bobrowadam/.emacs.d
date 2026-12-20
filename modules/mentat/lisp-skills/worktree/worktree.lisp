@@ -10,7 +10,8 @@
   (:import-from #:mentat-http #:obj #:jget)
   (:export #:create #:create-review #:finish #:clean #:clean-children #:*setup-functions* #:start-job)
   (:documentation
-   "Use absolute paths under the main checkout's .worktrees/. Verify handed-off bases with git
+   "Use absolute paths under the main checkout's .worktrees/: a relative path run
+from inside a worktree nests the new checkout there. Verify handed-off bases with git
 rev-list --left-right --count main...HEAD. For deployed behavior inspect origin/main.
 Setup is asynchronous; report logs and inspect partial creations before retrying. Test
 another file revision via git show REV:PATH > /tmp/...; git checkout -- . drops edits.
