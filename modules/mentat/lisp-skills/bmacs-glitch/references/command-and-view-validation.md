@@ -2,6 +2,7 @@
 
 Edit with :LOAD NIL. Start a fresh MENTAT-INSTANCE with TITLE; use its evaluator, not
 EMACS-EVAL. Capture by title for visual checks.
+No hand-launched Bmacs or bare screencapture: it shoots Bob's screen.
 
 - Redirect test state. MENTAT-INSTANCE isolates mentat-registry-file; custom harnesses
 must too (-Q doesn't).
