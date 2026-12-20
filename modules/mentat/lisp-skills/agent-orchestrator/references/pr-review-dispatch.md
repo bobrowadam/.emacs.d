@@ -1,19 +1,19 @@
 # Dispatch pinned PR reviews and refresh status
 
-Read PR metadata, size, body, base and head. Per PR combine
-worktree:create-review and sessions:create in one form: returned directory, :parent own ID,
-:subjects github-pr:OWNER/REPO#N, model claude-bridge/claude-opus-5-5, :handoff (not
-:prompt). Capture session_id. Mark dispatched requests read. Give Bob link, short SHA,
-summary and risks.
+Local: check origin/main for overlapping edits and new helpers. Give the reviewer the
+absolute implementation path; their clean base lacks edits. Pin HEAD and hash
+`git diff --binary HEAD` plus untracked names and contents. Recheck for drift after.
 
-Handoff: PR, author, scope, size, detached SHA from checkout, stacked diff against actual
-base, risks grounded in body. For prompt cuts supply eval evidence; flag only concrete
-non-inferable losses. Follow repo review skill, split separable large reviews with
-review-workers, validate via kernel jobs. Confirm live head, report full SHA and new-side
-permalinks. Full final reply; message only verdict, counts by severity and decisions. No
-posting, edits, commits, push, merge, deploy, tracker writes or cleanup.
+PR: combine worktree:create-review and sessions:create (returned directory, :parent own
+ID, :subjects github-pr:OWNER/REPO#N, claude-bridge/claude-opus-5-5, :handoff). Save
+session_id; mark dispatched requests read. Give Bob link, SHA, summary and risks.
 
-Refresh state, head and Bob's reviews together; search review-requested:@me. Reuse owner for
-moved open heads with both SHAs; dispatch new requests when authorized. After approval ask
-owner to recheck head and post. For merged or reviewed current heads follow cleanup policy;
-read FINISH result or queued job, don't repeat.
+Handoff: PR, author, scope, size, detached SHA, actual stack base, body risks. For prompt
+cuts give evals; flag only concrete non-inferable losses. Use repo review skill,
+review-workers for large splits, kernel jobs for checks. Read-only. Verify live head;
+full review with SHA and new-side permalinks. Message only verdict, severity counts and
+decisions.
+
+Refresh state, head, Bob's reviews and review-requested:@me. On head moves reuse owner
+with both SHAs. After Bob authorizes posting, owner rechecks head then posts. For merged
+or reviewed heads follow cleanup policy; read FINISH result or job, don't repeat.
