@@ -11,7 +11,9 @@ snapshot-format. Late captures need rpc-capture. Read pauses before profiling. U
 saved entries via history-replay; test named bindings via command-and-view-validation.
 Measure drawn state after redisplay via visual-comparison.
 
-Read isolation-policy and isolated-bmacs before daemon work. Trusted inputs only. Use
+Validate new commands in MENTAT-INSTANCE and shoot with CAPTURE-FRAME, never a hand-run
+`Emacs -Q` plus screencapture: frame window-id isn't a macOS window id, so it shoots Bob's
+screen. Read isolation-policy and isolated-bmacs before daemon work. Trusted inputs only. Use
 returned evaluator, not EMACS-EVAL. Keep frames nonfocusing and always STOP. Compare fresh
 instances at fix and integration tips; distinguish live code. Never install, replace or
 restart without approval."))
