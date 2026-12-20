@@ -19,7 +19,7 @@ scenarios, write them: a controls inventory alone doesn't answer.
    compare preview, stored decision, final content, recipients and outcome.
 4. Follow content beyond the reply: rendering (render-probe), saved
    history, delivery records, files, memory and traces, and what removes
-   each (disconnect, deletion, expiry). Trace payloads and log redaction use
-   different serializers.
+   each (disconnect, deletion, expiry; see retention-audit). Trace payloads
+   and log redaction use different serializers.
 5. Report per review-evidence. Read independent-reviewers before
    orchestrating several reviewers."))
