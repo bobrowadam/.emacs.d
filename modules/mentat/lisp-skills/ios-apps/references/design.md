@@ -11,7 +11,10 @@ chat app.
    reuse Mentat glyphs (› band, ▸ thinking, tool markers, footer). One
    Theme.swift palette, forced color scheme.
 3. Motion: port exact paths and timings from mentat-gpu-marks.el and
-   mentat-animation.el; tool markers in mentat-tool-view.el.
+   mentat-animation.el; tool markers in mentat-tool-view.el. Drive
+   loops (spinners, gears) from TimelineView(.animation) and the date:
+   an onAppear withAnimation(.repeatForever) also animates layout, so
+   in a toolbar the icon slides while it turns.
 4. Interaction: the composer takes prompts only. Put commands (; quick
    actions, saved prompts, abort) in a top-bar menu whose bridge route
    runs the Emacs command in the conversation buffer. Hide the composer

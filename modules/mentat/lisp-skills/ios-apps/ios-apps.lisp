@@ -15,11 +15,12 @@
    -allowProvisioningUpdates. Warn Bob of the first codesign keychain
    prompt: password, then Always Allow. A silent stall is codesign
    waiting on it (see ps): ask Bob to allow it; don't rerun.
-4. Device: first pairing needs a cable and Developer Mode. Install with
-   devicectl device install app; verify with devicectl device info apps.
-   Bob trusts the cert on first launch (VPN & Device Management). Free
-   teams expire apps in 7 days: wrap the install in a script and an Emacs
-   command (compile buffer) with the UDID as an option in Bob's config.
+4. Device: first pairing needs a cable and Developer Mode. Later
+   installs need the phone on the Mac's LAN: devicectl list devices
+   must say available (paired); Tailscale doesn't count. Install with
+   devicectl device install app, then process launch. Bob trusts the
+   cert on first launch. Free teams expire apps in 7 days: wrap the
+   install in a script with the UDID in Bob's config.
 5. Tailscale HTTPS: tailscale status must list the phone, else *.ts.net
    fails to resolve. Wrap tailscale serve --bg PORT in timeout 60:
    with Serve/HTTPS off it prints an enable link and blocks. A tokenless
