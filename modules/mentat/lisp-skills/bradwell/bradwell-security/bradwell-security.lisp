@@ -9,13 +9,13 @@
 2. Inventory controls in code, Terraform and live AWS (bradwell-aws). For
    headers, compare an unauthenticated curl -sI with the response path in
    code. Recheck gaps on main before drafting issues.
-3. Size the impact with an aggregate production query (postgres); never
-   read filenames or customer content. Trace affected consumers. Propose
-   measuring false positives and added user wait before enforcing new rules.
-4. Lead with reusable controls. Map gaps and remedies to acceptance criteria,
-   then give tradeoffs, a staged recommendation and open decisions. Put
-   enforcement at a shared boundary, not in each caller. Keep feature limits
-   separate from security policy.
+3. Size impact with an aggregate prod query (postgres), never customer
+   content; first check the feature has prod data. Propose measuring false
+   positives and user wait before enforcing new rules.
+4. Say whether the risk is new or already accepted on other surfaces, and
+   what the new one adds. Explain the threat in plain words. Lead with
+   reusable controls at a shared boundary; map remedies to acceptance
+   criteria, tradeoffs, user impact and open decisions.
 
 For files read (doc 'bradwell-security \"untrusted-files\"); for quoted
 third-party text read (doc 'bradwell-security

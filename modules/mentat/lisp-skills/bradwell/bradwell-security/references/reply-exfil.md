@@ -19,5 +19,8 @@ already block it.
    as `APP_BASE_URL`, plus URLs exactly as the turn's tools returned them)
    needs research-py to send those URLs to chats in a data part.
    Stripping query strings fails, because the path can carry data too.
+   Allowing URLs copied verbatim from inputs is safe: they predate the
+   private data. Only agent-built or edited URLs are lost. The database
+   can't measure that split, because tool results aren't stored.
 5. Flag the server-side fetches the `research` sub-agent makes as a
    separate exfiltration path.
