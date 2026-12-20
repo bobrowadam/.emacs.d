@@ -8,7 +8,8 @@
    actual use and auth: dead code is not a reachable vulnerability.
 2. Inventory controls in code, Terraform and live AWS (bradwell-aws). For
    headers, compare an unauthenticated curl -sI with the response path in
-   code. Recheck gaps on main before drafting issues.
+   code. Recheck gaps on main before drafting issues. Label claims
+   observed, documented or inferred, by environment.
 3. Size impact with an aggregate prod query (postgres), never customer
    content; first check the feature has prod data. Propose measuring false
    positives and user wait before enforcing new rules.
@@ -17,8 +18,7 @@
    reusable controls at a shared boundary; map remedies to acceptance
    criteria, tradeoffs, user impact and open decisions.
 
-For files read (doc 'bradwell-security \"untrusted-files\"); for quoted
-third-party text read (doc 'bradwell-security
-\"untrusted-text\"); for links or images in replies read
-(doc 'bradwell-security \"reply-exfil\"); for scan rollout
-also read (doc 'bradwell-security \"scan-ux\")."))
+Read (doc 'bradwell-security NAME): \"untrusted-files\"
+(files), \"untrusted-text\" (quoted third-party text), \"reply-exfil\"
+(links or images in replies), \"scan-ux\" (scan rollout) and
+\"email-auth\" (inbound email senders)."))
