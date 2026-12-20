@@ -118,7 +118,9 @@ only for reads."
   (response-data (post query (or variables (make-hash-table :test 'equal)))))
 
 (defun query-field (query variables field)
-  "Run GraphQL QUERY with VARIABLES and return the object at data.FIELD.
+  "Run GraphQL QUERY and return data.FIELD. Pass a JSON object for VARIABLES,
+even with no variables: use (make-hash-table), not NIL. Unlike GRAPHQL,
+QUERY-FIELD sends VARIABLES as supplied, and Linear rejects JSON null.
 Signal an error for HTTP and GraphQL failures or a missing result."
   (response-field (post query variables) field))
 
