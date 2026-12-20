@@ -13,7 +13,8 @@
    "Use absolute paths under the main checkout's .worktrees/. Verify handed-off bases with git
 rev-list --left-right --count main...HEAD against the actual target. For deployed behavior
 fetch and inspect origin/main, not the topic. Setup runs asynchronously; report logs and
-inspect partial creations before retrying.
+inspect partial creations before retrying. To test another revision of a file, write it to
+/tmp with git show REV:PATH; never restore with git checkout -- ., which drops unstaged edits.
 
 For Mentat Pi work, run `corepack pnpm --dir pi-extensions install --frozen-lockfile`
 in the new worktree (add `--offline` with a warm cache). Don't symlink main's node_modules:
