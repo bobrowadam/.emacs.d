@@ -17,5 +17,7 @@
    enforcement at a shared boundary, not in each caller. Keep feature limits
    separate from security policy.
 
-For files read (doc 'bradwell-security \"untrusted-files\"); for scan rollout
+For files read (doc 'bradwell-security \"untrusted-files\"); for forwarded or
+quoted text reaching the agent or memory read (doc 'bradwell-security
+\"untrusted-text\"); for scan rollout
 also read (doc 'bradwell-security \"scan-ux\")."))
