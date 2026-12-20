@@ -18,6 +18,11 @@ chat app.
    behind a floating button until writing. A transcript tap must close
    the keyboard: add .simultaneousGesture(TapGesture()) clearing focus,
    since SwiftUI only drag-dismisses and simultaneous keeps row taps.
-   Send optimistically: dim the
-   prompt row until recorded or queued; restore text on rejection.
-5. After approval, build in SwiftUI with (doc 'ios-apps "simulator-ui").
+   Send optimistically: dim the prompt row until recorded or queued;
+   restore text on rejection.
+5. Parity with an Emacs view: list its features from the Emacs
+   renderer first. Have the bridge compute derived data (work status,
+   parent labels, filter groups) with the same Emacs functions; the app
+   only renders. Live lists refresh on a timer, on foreground and on
+   return from detail, not only on pull, or status goes stale.
+6. After approval, build in SwiftUI with (doc 'ios-apps "simulator-ui").
