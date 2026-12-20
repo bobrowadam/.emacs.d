@@ -1,23 +1,20 @@
 # Read before designing or redesigning app UI
 
-Bob wants Mentat apps to look and move like Mentat in Emacs, not like a
-generic iOS chat app.
+Mentat apps should look and move like Mentat in Emacs, not a generic
+chat app.
 
-1. Prototype: asked for a design, build a clickable HTML prototype, not
-   a text mockup. One uncommitted file under ios/prototype/: a 390×844
-   phone frame, each screen with realistic sample data, tappable rows,
-   and a notes panel of interactions.
-2. Check it with agent-browser: screenshot each screen (a #hash can pick
-   one) and timed animation states, then run `errors`. Give Bob the
-   path; don't open his browser.
-3. Look: read the Mentat buffer's face runs and mentat-*-face colors
-   with emacs-eval. Reuse its flat transcript (no bubbles) and glyphs
-   (› prompt band, ▸ thinking, tool status markers, turn footer). Port
-   the Emacs theme palette into one Theme.swift and force
-   .preferredColorScheme.
-4. Motion: port native animations with exact paths, timings and colors
-   from mentat-gpu-marks.el (Lisp λ, script icon, preparing dot, queued
-   clock) and mentat-animation.el (gears, spinners). Markers per tool
-   state: mentat--buffer-tool-header in mentat-tool-view.el.
-5. Once Bob approves, build in SwiftUI with
-   (doc 'ios-apps "simulator-ui").
+1. Prototype: for a design request, build one uncommitted clickable
+   HTML file under ios/prototype/ (390×844 frame, realistic data).
+   Check screens and animation states with agent-browser, then
+   `errors`; give Bob the path.
+2. Look: read face colors with emacs-eval. Flat transcript, no bubbles;
+   reuse Mentat glyphs (› band, ▸ thinking, tool markers, footer). One
+   Theme.swift palette, forced color scheme.
+3. Motion: port exact paths and timings from mentat-gpu-marks.el and
+   mentat-animation.el; tool markers in mentat-tool-view.el.
+4. Interaction: the composer takes prompts only. Put commands (; quick
+   actions, saved prompts, abort) in a top-bar menu whose bridge route
+   runs the Emacs command in the conversation buffer. Hide the composer
+   behind a floating button until writing. Send optimistically: dim the
+   prompt row until recorded or queued; restore text on rejection.
+5. After approval, build in SwiftUI with (doc 'ios-apps "simulator-ui").
