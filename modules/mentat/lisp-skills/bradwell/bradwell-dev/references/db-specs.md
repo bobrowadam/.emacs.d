@@ -12,6 +12,8 @@ and look green, so when you change SQL they cover, run them yourself.
 3. From the service, run
    `INTEGRATIONS_TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55433/gist_test npx jest FILE`.
    The specs accept only host 127.0.0.1 and database `/gist_test`, and
-   each run uses its own schema.
+   each run uses its own schema. If every test fails with "Use the
+   disposable local gist_test database", the container or URL lacks
+   `gist_test`: rerun step 1 with `POSTGRES_DB` rather than debugging.
 4. Remove the container with `docker rm -f` in the same command, so a
    failure doesn't leave it running.
