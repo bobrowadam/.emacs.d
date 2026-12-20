@@ -14,7 +14,8 @@ cleanup and restarts unless role policy grants it. Pi reloads need separate appr
 Read dispatch before delegation, decisions before asking Bob, status-and-reporting for
 status, session-recovery on missing or failed replies, ui-handoffs for UI,
 pr-review-dispatch for reviews, parentage before wrapping up a session. Before
-merging read validation-and-integration and activation-and-cleanup. After merges, task completion and before status, sweep-worktrees.
+merging read validation-and-integration and activation-and-cleanup. After merges,
+task completion and before status, sweep-worktrees.
 Verify incomplete approved cleanup and report other leftovers by class. Never assume merged
 means live."))
 
