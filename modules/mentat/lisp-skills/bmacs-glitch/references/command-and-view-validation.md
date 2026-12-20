@@ -18,6 +18,9 @@ A one-step test misses a marker property spanning a whole row, which stops per c
 - Hand-built get_entries fixtures need a parentId chain to leafId; otherwise only the
 leaf renders. Prefer REPLAY-HISTORY or CAPTURE-RPC-FIXTURE.
 - Use key-binding and execute-kbd-macro. Test hot reload in an open buffer; never bind by hand.
+- Minibuffer commands: in minibuffer-with-setup-hook, set unread-command-events to the
+full keys (prefix, transient suffix, nested prompt input, RET) so they run in the real
+read loop; poll async results with a repeating timer, then queue RET to exit.
 - Refresh open tabulated lists; compare format and entry lengths.
 - Check logical rows at window-start and point after reflow; verify tail following.
 - transient-get-suffix returns a layout list: (plist-get (cdr SUFFIX) :command).
