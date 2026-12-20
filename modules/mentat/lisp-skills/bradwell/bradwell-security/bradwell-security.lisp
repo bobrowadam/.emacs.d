@@ -19,5 +19,6 @@
 
 For files read (doc 'bradwell-security \"untrusted-files\"); for quoted
 third-party text read (doc 'bradwell-security
-\"untrusted-text\"); for scan rollout
+\"untrusted-text\"); for links or images in replies read
+(doc 'bradwell-security \"reply-exfil\"); for scan rollout
 also read (doc 'bradwell-security \"scan-ux\")."))
