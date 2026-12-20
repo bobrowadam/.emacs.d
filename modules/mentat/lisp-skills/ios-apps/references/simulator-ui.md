@@ -5,21 +5,24 @@ screenshots.
 
 1. Real data, no typing: in `#if DEBUG`, read pairing values (URL, token)
    from `ProcessInfo.processInfo.environment` and use them for that run
-   only, without writing the Keychain. Launch with `SIMCTL_CHILD_NAME=…`
-   variables; simctl strips the prefix. Pass the token through
-   run-command's `:environment` from `auth-secret`, never as an argument,
-   and wrap the call in handler-case so a backtrace can't print it.
+   only, not the Keychain. Launch with `SIMCTL_CHILD_NAME=…` variables;
+   simctl strips the prefix. Pass the token through run-command's
+   `:environment` from `auth-secret`, never as an argument, and wrap the
+   call in handler-case so a backtrace can't print it. The simulator
+   resolves *.ts.net through the Mac: on "hostname could not be found",
+   `tailscale dns status` shows whether Use Tailscale DNS is off; ask Bob
+   before `tailscale set --accept-dns=true`.
 2. Reaching screens and actions: simctl can't tap or scroll, so add Debug
-   env variables (such as a session title) that push the screen onto a
-   `NavigationStack(path:)` after the first load, or fire the action a
-   tap or scroll would (such as loading an earlier page). To confirm the
-   app hit the Emacs bridge, advise the bridge handler via emacs-eval to
-   record its arguments, launch, then read and remove the advice.
+   env variables that push a screen onto `NavigationStack(path:)` after
+   the first load or fire the action a tap would. Preset `@AppStorage` state, such as a chosen
+   filter, with `xcrun simctl spawn booted defaults write BUNDLE KEY
+   VALUE` before launch. To confirm a request reached Emacs, temporarily
+   advise the bridge handler to record its arguments.
 3. Loop: define build, launch and screenshot helpers in the kernel once and
    rerun them after each edit. Read the PNG only after the call that wrote
-   it returns; a parallel read races and fails. After changing a local
-   Swift package's public API, also `swift build` the package: the app
-   build skips its check targets, so their breakage goes unseen.
+   it returns, never in the same parallel batch. After changing a local
+   Swift package's API, also build its check targets; the app build skips
+   them.
 4. Install on the phone only once the simulator screenshots look right.
 
 SwiftUI pitfalls:
