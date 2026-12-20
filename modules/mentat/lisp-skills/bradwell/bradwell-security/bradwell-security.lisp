@@ -18,5 +18,5 @@
 
 Read (doc 'bradwell-security NAME): \"untrusted-files\"
 (files), \"untrusted-text\" (quoted third-party text), \"reply-exfil\"
-(links or images in replies), \"scan-ux\" (scan rollout) and
-\"email-auth\" (inbound email senders)."))
+(reply links/images), \"scan-ux\" (rollout), \"email-auth\" (senders)
+and \"retention\" (expiry/deletion)."))
