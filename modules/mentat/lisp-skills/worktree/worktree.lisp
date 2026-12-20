@@ -11,26 +11,21 @@
   (:export #:create #:create-review #:finish #:clean #:clean-children #:*setup-functions* #:start-job)
   (:documentation
    "Use absolute paths under the main checkout's .worktrees/. Verify handed-off bases with git
-rev-list --left-right --count main...HEAD against the actual target. For deployed behavior
-fetch and inspect origin/main, not the topic. Setup runs asynchronously; report logs and
-inspect partial creations before retrying. To test another revision of a file, write it to
-/tmp with git show REV:PATH; never restore with git checkout -- ., which drops unstaged edits.
+rev-list --left-right --count main...HEAD. For deployed behavior inspect origin/main.
+Setup is asynchronous; report logs and inspect partial creations before retrying. Test
+another file revision via git show REV:PATH > /tmp/...; git checkout -- . drops edits.
 
-For Mentat Pi work, run `corepack pnpm --dir pi-extensions install --frozen-lockfile`
-in the new worktree (add `--offline` with a warm cache). Don't symlink main's node_modules:
-pnpm may recreate it, and prepare patches the local TypeScript compiler.
+For Mentat Pi work run `corepack pnpm --dir pi-extensions install --frozen-lockfile`
+(`--offline` with a warm cache). Don't symlink main's node_modules: pnpm may recreate it,
+and prepare patches the local TypeScript compiler.
 
 Before offering cleanup read references/cleanup.md. Exclude open PRs, unfinished issues and
-live tasks. Only clean items Bob approved. Use :remote :check unless he confirmed keep or
-delete. Force needs explicit approval to discard dirt. Never interrupt sessions, change
-windows or bypass commit preservation.
+live tasks; clean only what Bob approved. Use :remote :check unless he confirmed keep or
+delete. Force needs approval to discard dirt. Never interrupt sessions or change windows.
 
 Use FINISH for one item, CLEAN for force or outside paths, CLEAN-CHILDREN only for
-requested subtree cleanup. A job is pending until verified. For failures or exceptions read
-references/blocked.md before acting.
-
-See references/triage.md for audits, references/integration.md for transfers or retaining a
-Mentat checkout."))
+requested subtrees. A job is pending until verified. On failures read references/blocked.md;
+references/triage.md covers audits, references/integration.md transfers."))
 
 (in-package #:worktree)
 
