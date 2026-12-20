@@ -1,18 +1,18 @@
 # Verify retention and deletion across storage copies
 
-1. Match each promise in docs and product copy to the data it covers.
-   Trace writes through raw objects, queues and dead letters, processing
-   rows, retries and drafts. Separate content from metadata. Mark the
-   handoff to shared storage; don't redesign platform policy in a feature fix.
-2. For each copy, distinguish clearing on completion, timed expiry, unlink,
-   chat deletion and account deletion. Check foreign keys and actual delete
-   paths. A reply cached for retries can outlive the chat. Trace retry and
-   deduplication reads before recommending when to clear it.
-3. Follow each prune call back to startup. Check flags, missing credentials
-   and early returns with each channel disabled. Compare all writers to the
-   cleanup owner: one disabled poller can stop expiry for other channels.
-   Test that cleanup still runs without enabling message processing.
-4. Separate configured periods from deployed enforcement. When authorized,
-   verify live lifecycle rules, worker settings and aggregate overdue counts
-   using the actual expiry timestamp and sweep interval. A scheduling defect
-   alone doesn't establish that customer data exceeded its retention period.
+1. Map docs and product promises to raw objects, queues, dead letters,
+   processing rows and drafts. Separate content from metadata. Mark the
+   handoff to shared storage; keep platform policy out of feature fixes.
+2. Check each copy's foreign keys and delete paths for completion, expiry,
+   unlink, chat and account deletion. Retry caches can outlive the chat.
+3. Before proposing earlier deletion, trace retries before and after durable
+   delivery and on terminal failure. Check what prevents repeated actions:
+   a saved answer's presence may suppress a second operation even when no
+   one reads its text. Distinguish clearing the body from removing the record.
+4. Trace pruning to startup through flags and credential checks. Compare
+   writers to cleanup owners: one disabled poller can stop other channels'
+   expiry. Test cleanup with messaging off and with one store failing.
+5. Separate configured periods from enforcement. When authorized, verify
+   live lifecycle rules, worker settings and aggregate overdue counts using
+   the expiry timestamp and sweep interval. A scheduling defect alone
+   doesn't prove customer data exceeded its retention period.
