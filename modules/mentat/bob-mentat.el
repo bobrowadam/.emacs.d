@@ -318,6 +318,8 @@ Include material caveats and blockers. Give fuller answers when asked.")
     (keymap-set mentat-buffer-mode-map "C" #'bob/gpu-snapshot)
     (keymap-set mentat-buffer-mode-map "V" #'bob/gpu-record)
     (keymap-set mentat-buffer-mode-map "M-S" #'mentat-toggle-sessions-sidebar))
+  (with-eval-after-load 'mentat-ui
+    (transient-suffix-put 'mentat-menu 'mentat-rewrite-region :key "C-/"))
   (mentat-define-extension claude-bridge
     :source "npm:pi-claude-bridge@0.13.3")
   (mentat-define-extension gist-orchestrator

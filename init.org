@@ -757,7 +757,7 @@ Runs asynchronously so save isn't blocked. Output goes to *authinfo-backup*."
 #+begin_src elisp
   (use-package bob-mentat
     :ensure nil
-    :bind ("C-c C-;" . mentat-menu)
+    :bind* ("C-c C-;" . mentat-menu)
     :load-path "modules/mentat")
 #+end_src
 ** Elisp Dev MCP
