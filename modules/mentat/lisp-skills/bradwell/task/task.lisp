@@ -106,16 +106,25 @@ npm install && npm run build:services-common"
   (unless (listp labels) (error "Labels must be a list of names, not ~S." labels))
   (dolist (label labels) (require-text label "Label name")))
 
-(defun create-issue (title description &key project labels parent)
+(defparameter *priorities* '((:urgent . 1) (:high . 2) (:medium . 3) (:low . 4))
+  "Linear priority numbers for CREATE-ISSUE's PRIORITY keywords.")
+
+(defun create-issue (title description &key project labels parent priority cycle)
   "Create an approved BRA issue assigned to Bob and return its details.
 PROJECT is an optional project name; LABELS an optional list of exact label
 names; PARENT an optional parent issue identifier, making it a sub-issue.
+PRIORITY is :URGENT, :HIGH, :MEDIUM or :LOW.  CYCLE :CURRENT adds the issue
+to the team's active cycle; refuse when the team has none.
 Refuse a title Bob already used for a BRA issue in the last day.
 A cancelled or timed-out call may still have created the issue: look for it
 in LINEAR:ASSIGNED-ISSUES before retrying, because search indexes new issues
 late."
   (check-issue-fields title description project labels)
   (when parent (require-text parent "Parent issue"))
+  (when (and priority (not (assoc priority *priorities*)))
+    (error "Priority must be one of ~{~S~^, ~}, not ~S." (mapcar #'car *priorities*) priority))
+  (unless (member cycle '(nil :current))
+    (error "Cycle must be :CURRENT or NIL, not ~S." cycle))
   (let ((duplicates (recent-duplicates title)))
     (when (plusp (length duplicates))
       (error "You created ~A with this title in the last day (~A); refusing to create a duplicate."
@@ -125,7 +134,7 @@ late."
                         $byProject: Boolean!, $byLabel: Boolean!, $byParent: Boolean!) {
                    viewer { id }
                    issue(id: $parent) @include(if: $byParent) { id }
-                   teams(first: 2, filter: { key: { eq: $team } }) { nodes { id } }
+                   teams(first: 2, filter: { key: { eq: $team } }) { nodes { id activeCycle { id } } }
                    projects(first: 20, filter: { name: { eq: $project } }) @include(if: $byProject) {
                      nodes { id teams { nodes { id } } }
                    }
@@ -136,7 +145,8 @@ late."
                 (obj "team" *team-key* "project" (or project "") "labels" (coerce labels 'vector)
                      "parent" (or parent "") "byProject" (and project t) "byLabel" (and labels t)
                      "byParent" (and parent t))))
-         (team-id (jget (one (jget data "teams" "nodes") "team" *team-key*) "id"))
+         (team (one (jget data "teams" "nodes") "team" *team-key*))
+         (team-id (jget team "id"))
          (input (obj "title" title "description" description "teamId" team-id
                      "assigneeId" (jget data "viewer" "id"))))
     (when project
@@ -145,6 +155,13 @@ late."
       (setf (gethash "labelIds" input) (label-ids labels team-id (jget data "issueLabels" "nodes"))))
     (when parent
       (setf (gethash "parentId" input) (jget data "issue" "id")))
+    (when priority
+      (setf (gethash "priority" input) (cdr (assoc priority *priorities*))))
+    (when cycle
+      (let ((active (jget team "activeCycle")))
+        (unless (hash-table-p active)
+          (error "Team ~A has no active cycle." *team-key*))
+        (setf (gethash "cycleId" input) (jget active "id"))))
     (let ((identifier (jget (linear:mutate "mutation ($input: IssueCreateInput!) {
                                               issueCreate(input: $input) { success issue { identifier } }
                                             }"

@@ -43,6 +43,8 @@
   (expect-error "Issue description" (lambda () (task:create-issue "Title" " ")))
   (expect-error "Label name" (lambda () (task:create-issue "Title" "Text" :labels '(""))))
   (expect-error "Parent issue" (lambda () (task:create-issue "Title" "Text" :parent "")))
+  (expect-error "Priority must be" (lambda () (task:create-issue "Title" "Text" :priority 1)))
+  (expect-error "Cycle must be" (lambda () (task:create-issue "Title" "Text" :cycle t)))
   (expect-error "Issue identifier" (lambda () (task:start :issue "")))
   ;; Starting a task forwards the caller's profile without touching Linear,
   ;; Git, or Emacs in this test.
