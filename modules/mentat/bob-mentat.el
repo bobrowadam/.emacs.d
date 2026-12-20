@@ -320,6 +320,8 @@ Include material caveats and blockers. Give fuller answers when asked.")
     (keymap-set mentat-buffer-mode-map "M-S" #'mentat-toggle-sessions-sidebar))
   (with-eval-after-load 'mentat-ui
     (transient-suffix-put 'mentat-menu 'mentat-rewrite-region :key "C-/"))
+  (setopt mentat-rewrite-region-pi-arguments
+          '("--provider" "openai-codex" "--model" "gpt-6.2-sol" "--thinking" "low"))
   (mentat-define-extension claude-bridge
     :source "npm:pi-claude-bridge@0.13.3")
   (mentat-define-extension gist-orchestrator
