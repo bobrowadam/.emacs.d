@@ -27,6 +27,9 @@ secret for these accounts there, authenticator (TOTP) secrets included, and
 never in files, arguments, output, replies or shared stores such as SSM.
 Decrypting can wait on Bob's GPG passphrase prompt, so bound the call.
 
+These accounts are Bob's private setup: keep them out of the repo and
+shared tooling.
+
 Cognito group changes take effect at the next login. A dev account whose
 trial has ended is read-only and can't send chats; use the admin profile
 then. To switch accounts in one browser, clear localStorage first: auth
