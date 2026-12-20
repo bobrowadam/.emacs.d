@@ -15,6 +15,9 @@ chat app.
 4. Interaction: the composer takes prompts only. Put commands (; quick
    actions, saved prompts, abort) in a top-bar menu whose bridge route
    runs the Emacs command in the conversation buffer. Hide the composer
-   behind a floating button until writing. Send optimistically: dim the
+   behind a floating button until writing. A transcript tap must close
+   the keyboard: add .simultaneousGesture(TapGesture()) clearing focus,
+   since SwiftUI only drag-dismisses and simultaneous keeps row taps.
+   Send optimistically: dim the
    prompt row until recorded or queued; restore text on rejection.
 5. After approval, build in SwiftUI with (doc 'ios-apps "simulator-ui").
