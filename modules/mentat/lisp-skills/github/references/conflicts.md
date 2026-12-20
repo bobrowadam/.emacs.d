@@ -9,3 +9,11 @@ than rebase even if repo prefers rebase. Rewrites require Bob's force-push appro
 Verify parents PR then main. Compare git patch-id --stable first fields for git diff
 M^2...M^1 and git diff M^2 M. Repeat -U0 for context differences. Always inspect git show
 --remerge-diff M and overlapping hunks for placement and whitespace.
+
+Compare `git diff --stat M^2 M` to the intended PR after committing: hooks can
+reformat unrelated incoming files. For an unpushed merge with only that noise,
+restore those paths from M^2 in index and worktree, amend, and verify again.
+If Lefthook reapplies the formatting, exclude just that formatter for the
+restore-only amend. Run Biome on the actual PR diff against M^2. If Mentat
+also checks incoming files, verify failures on unchanged base files separately
+and report them instead of widening the PR.
