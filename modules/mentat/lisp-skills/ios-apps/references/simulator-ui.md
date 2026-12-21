@@ -23,6 +23,7 @@ screenshots.
    ENOENT or the previous image. After changing a local package's API,
    also build its check targets; the app build skips them.
 4. Install on the phone only once the simulator screenshots look right.
+   For motion or stutter, read (doc 'ios-apps "motion").
 
 SwiftUI pitfalls:
 - `.disabled` dims a row; use `.allowsHitTesting(false)` to keep it
