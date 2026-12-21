@@ -8,7 +8,8 @@ bmacs-glitch--worktree, root/test and Elpaca dependency paths, treesit-extra-loa
 text. Silence waiting, urgent and error sounds. Bind bmacs-glitch--frame. Use clean export if
 stale bytecode possible.
 
-CAPTURE-FRAME uses daemon PID and exact title, not window-id or region. Compare fresh frames
+CAPTURE-FRAME uses daemon PID and exact title, not window-id or region. After
+SET-FRAME-SIZE the macOS title gains "  —  (COLS × ROWS)"; list kCGWindowName for the PID. Compare fresh frames
 with gpu-enable-on-startup set before creation; confirm gpu-decoration-supported-p. CA off is
 still Metal. Without Mentat, probe a raw decoration: make-frame needs (window-system . ns) or
 the daemon errors "Unknown terminal type". EVALs don't share buffer or window: keep the frame
