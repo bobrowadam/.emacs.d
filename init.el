@@ -60,3 +60,4 @@
 
 (load bob/generated-init-file nil 'nomessage)
 (put 'list-timers 'disabled nil)
+(put 'magit-clean 'disabled nil)
